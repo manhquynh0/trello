@@ -14,6 +14,7 @@ import GroupAddIcon from '@mui/icons-material/GroupAdd'
 import DoneIcon from '@mui/icons-material/Done'
 import NotInterestedIcon from '@mui/icons-material/NotInterested'
 import PersonIcon from '@mui/icons-material/Person'
+import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined'
 import { useDispatch, useSelector } from 'react-redux'
 import { socketIoInstance } from '~/socketClient'
 import { selectCurrentUser } from '~/redux/user/userSlice'
@@ -71,14 +72,27 @@ function Notifications() {
       }
     }
 
+    const onReceiveAutomationNotification = (payload) => {
+      if (!payload) return
+      const automationNotification = {
+        ...payload,
+        _id: payload?._id || `automation-notif-${Date.now()}`,
+        createdAt: payload?.createdAt || new Date().toISOString()
+      }
+      dispatch(addCurrentnotifications(automationNotification))
+      setNewNotification(true)
+    }
+
     // Lắng nghe một sự kiện realtime có tên là BE_USER_INVITED_TO_BOARD từ server gửi về
     socketIoInstance.on('BE_USER_INVITED_TO_BOARD', onRecevieNewInvation)
     socketIoInstance.on('BE_USER_JOINED_CARD', onReceiveUserJoinedCard)
+    socketIoInstance.on('BE_AUTOMATION_NOTIFICATION', onReceiveAutomationNotification)
 
     //CleanUp sự kiện để ngăn chặn bị lặp lại event
     return () => {
       socketIoInstance.off('BE_USER_INVITED_TO_BOARD', onRecevieNewInvation)
       socketIoInstance.off('BE_USER_JOINED_CARD', onReceiveUserJoinedCard)
+      socketIoInstance.off('BE_AUTOMATION_NOTIFICATION', onReceiveAutomationNotification)
     }
   }, [dispatch, currentUser._id])
   const updateBoardInvitation = (notificationId, status) => {
@@ -93,11 +107,25 @@ function Notifications() {
     <Box>
       <Tooltip title="Notifications">
         <Badge
-          color="warning"
+          color="error"
           // variant="none"
           // variant="dot"
           variant={newNotification ? 'dot' : 'none'}
-          sx={{ cursor: 'pointer' }}
+          sx={{
+            cursor: 'pointer',
+            p: 0.75,
+            borderRadius: '999px',
+            transition: 'background-color 0.2s ease',
+            '&:hover': {
+              backgroundColor: 'action.hover'
+            },
+            '& .MuiBadge-dot': {
+              width: 7,
+              height: 7,
+              minWidth: 7,
+              borderRadius: '50%'
+            }
+          }}
           id="basic-button-open-notification"
           aria-controls={open ? 'basic-notification-drop-down' : undefined}
           aria-haspopup="true"
@@ -105,8 +133,7 @@ function Notifications() {
           onClick={handleClickNotificationIcon}
         >
           <NotificationsNoneIcon sx={{
-            // color: 'white'
-            color: (theme) => newNotification ? '#EAB308' : theme.palette.mode === 'dark' ? '#FFFFFF' : '#344B6B'
+            color: (theme) => newNotification ? theme.palette.text.primary : theme.palette.text.secondary
           }} />
         </Badge>
       </Tooltip>
@@ -121,6 +148,42 @@ function Notifications() {
       >
         {(!notifications || notifications.length === 0) && <MenuItem sx={{ minWidth: 200 }}>You do not have any new notifications.</MenuItem>}
         {notifications?.map((notification, index) => {
+          if (notification?.type === 'OVERDUE_AUTOMATION') {
+            return (
+              <Box key={notification._id || index}>
+                <MenuItem
+                  onClick={() => {
+                    handleClose()
+                    if (notification?.boardId) {
+                      navigate(`/boards/${notification.boardId}`)
+                    }
+                  }}
+                  sx={{
+                    minWidth: 200,
+                    maxWidth: 360,
+                    overflowY: 'auto'
+                  }}
+                >
+                  <Box sx={{ maxWidth: '100%', wordBreak: 'break-word', whiteSpace: 'pre-wrap', display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                      <Box sx={{ mt: 0.25 }}><AccessTimeOutlinedIcon fontSize="small" sx={{ color: 'error.main' }} /></Box>
+                      <Box sx={{ color: 'text.primary' }}>
+                        <Box component="span">{notification?.message || 'Thẻ đã quá hạn:'} </Box>
+                        {notification?.cardTitle && <strong>{notification.cardTitle}</strong>}
+                      </Box>
+                    </Box>
+                    <Box sx={{ textAlign: 'right' }}>
+                      <Typography variant="span" sx={{ fontSize: '12px', color: 'text.secondary' }}>
+                        {moment(notification?.createdAt).format('llll')}
+                      </Typography>
+                    </Box>
+                  </Box>
+                </MenuItem>
+                {index !== (notifications?.length - 1) && <Divider />}
+              </Box>
+            )
+          }
+
           if (notification?.type === 'CARD_NOTIFICATION') {
             const inviterName = notification?.user?.displayName || 'Someone'
             const actionText = notification?.action === 'ADD' ? 'joined card' : 'left card'
@@ -175,7 +238,7 @@ function Notifications() {
                         className="interceptor-loading"
                         type="submit"
                         variant="contained"
-                        color="success"
+                        color="primary"
                         size="small"
                         onClick={() => updateBoardInvitation(notification?._id, BOARD_INVITATION_STATUS.ACCEPTED)}
                       >
@@ -184,8 +247,7 @@ function Notifications() {
                       <Button
                         className="interceptor-loading"
                         type="submit"
-                        variant="contained"
-                        color="secondary"
+                        variant="outlined"
                         size="small"
                         onClick={() => updateBoardInvitation(notification?._id, BOARD_INVITATION_STATUS.REJECTED)}
                       >
@@ -197,17 +259,35 @@ function Notifications() {
                     {/* Khi Status của thông báo này là ACCEPTED hoặc REJECTED thì sẽ hiện thông tin đó lên */}
                     {notification?.boardInvitation?.status === BOARD_INVITATION_STATUS.ACCEPTED &&
 
-                      <Chip icon={<DoneIcon />} label="Accepted" color="success" size="small" />
+                      <Chip
+                        icon={<DoneIcon sx={{ color: 'success.main !important', fontSize: '0.95rem' }} />}
+                        label="Accepted"
+                        size="small"
+                        sx={{
+                          bgcolor: (theme) => theme.palette.obsidian.chip,
+                          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                          color: 'text.primary'
+                        }}
+                      />
                     }
                     {notification?.boardInvitation?.status === BOARD_INVITATION_STATUS.REJECTED &&
-                      <Chip icon={<NotInterestedIcon />} label="Rejected" size="small" />
+                      <Chip
+                        icon={<NotInterestedIcon sx={{ color: 'text.secondary !important', fontSize: '0.95rem' }} />}
+                        label="Rejected"
+                        size="small"
+                        sx={{
+                          bgcolor: (theme) => theme.palette.obsidian.chip,
+                          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                          color: 'text.secondary'
+                        }}
+                      />
                     }
                   </Box>
 
 
                   {/* Thời gian của thông báo */}
                   <Box sx={{ textAlign: 'right' }}>
-                    <Typography variant="span" sx={{ fontSize: '13px' }}>
+                    <Typography variant="span" sx={{ fontSize: '12px', color: 'text.secondary' }}>
                       {moment(notification?.createdAt).format('llll')}
                     </Typography>
                   </Box>

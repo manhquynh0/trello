@@ -69,13 +69,17 @@ const RecentlyTab = () => {
               <Card
                 sx={{
                   height: '100%',
-                  borderRadius: 3,
+                  borderRadius: '16px',
                   overflow: 'hidden',
-                  transition: 'all 0.3s ease',
+                  bgcolor: (theme) => theme.palette.obsidian.card,
+                  border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                  boxShadow: (theme) => theme.palette.obsidian.shadowCard,
+                  transition: 'all 0.2s ease',
                   cursor: 'pointer',
                   '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: 6
+                    transform: 'translateY(-2px)',
+                    boxShadow: (theme) => theme.palette.obsidian.shadowCardHover,
+                    borderColor: (theme) => theme.palette.obsidian.borderStrong
                   }
                 }}
               >
@@ -93,11 +97,11 @@ const RecentlyTab = () => {
                       position: 'absolute',
                       bottom: 8,
                       left: 8,
-                      backgroundColor: 'rgba(0,0,0,0.6)',
-                      color: 'white',
-                      px: 1.2,
+                      backgroundColor: 'rgba(12, 12, 13, 0.65)',
+                      color: '#FFFFFF',
+                      px: 1.25,
                       py: 0.4,
-                      borderRadius: '12px',
+                      borderRadius: '999px',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 0.5,
@@ -112,7 +116,7 @@ const RecentlyTab = () => {
 
                 {/* Card Content */}
                 <CardContent sx={{ pb: 1 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 600, mb: 0.5 }}>
                     {board.title}
                   </Typography>
                   <Typography variant="body2" sx={{ color: 'text.secondary', minHeight: 40 }}>
@@ -124,12 +128,12 @@ const RecentlyTab = () => {
                     sx={{
                       display: 'block',
                       textAlign: 'right',
-                      color: 'primary.main',
+                      color: 'text.primary',
                       fontWeight: 600,
                       fontSize: '14px',
                       textDecoration: 'none',
                       mt: 1,
-                      '&:hover': { textDecoration: 'underline' }
+                      '&:hover': { color: 'text.secondary', textDecoration: 'underline' }
                     }}
                   >
                     Mở Board →
@@ -147,7 +151,7 @@ const RecentlyTab = () => {
                   </AvatarGroup>
                   <IconButton size="small" onClick={() => toggleFavorite(board)}>
                     {board.isFavorite ? (
-                      <FavoriteIcon fontSize="small" sx={{ color: '#FFC107' }} />
+                      <FavoriteIcon fontSize="small" sx={{ color: 'warning.main' }} />
                     ) : (
                       <FavoriteBorderIcon fontSize="small" />
                     )}

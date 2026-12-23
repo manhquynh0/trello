@@ -103,13 +103,13 @@ const Account = () => {
       <Box sx={{ py: 4, px: { xs: 2, sm: 4 } }}>
         <Card
           sx={{
-            borderRadius: 4,
+            borderRadius: '20px',
             maxWidth: 600,
             mx: 'auto',
             p: 4,
-            backgroundColor: '#1A2540',
-            border: '1px solid rgba(59, 130, 246, 0.1)',
-            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.3)'
+            backgroundColor: (theme) => theme.palette.obsidian.card,
+            border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+            boxShadow: (theme) => theme.palette.obsidian.shadowCard
           }}
         >
           {/* Profile Section */}
@@ -118,14 +118,15 @@ const Account = () => {
               src={currentUser?.avatar}
               alt={currentUser?.displayName}
               sx={{
-                width: 100,
-                height: 100,
+                width: 96,
+                height: 96,
                 mx: 'auto',
                 mb: 2,
-                background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)',
+                bgcolor: (theme) => theme.palette.obsidian.chip,
+                color: 'text.primary',
+                border: (theme) => `1px solid ${theme.palette.obsidian.borderStrong}`,
                 fontSize: '2rem',
-                fontWeight: 'bold',
-                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
+                fontWeight: 600
               }}
             >
               {currentUser?.displayName?.charAt(0)?.toUpperCase()}
@@ -134,7 +135,7 @@ const Account = () => {
             <Typography
               variant='h6'
               sx={{
-                color: '#F8FAFC',
+                color: 'text.primary',
                 fontWeight: 600,
                 mb: 0.5
               }}
@@ -145,7 +146,7 @@ const Account = () => {
             <Typography
               variant='body2'
               sx={{
-                color: '#CBD5E1',
+                color: 'text.secondary',
                 mb: 2
               }}
             >
@@ -157,12 +158,16 @@ const Account = () => {
               <Button
                 disabled={isLoading}
                 component="label"
-                variant="contained"
+                variant="outlined"
                 startIcon={<CloudUploadIcon />}
+                sx={{
+                  borderRadius: '999px',
+                  px: 2.5
+                }}
               >
                 {isLoading ? (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <CircularProgress size={20} sx={{ color: '#FFFFFF' }} />
+                    <CircularProgress size={18} sx={{ color: 'inherit' }} />
                     Đang cập nhật...
                   </Box>
                 ) : (
@@ -185,7 +190,7 @@ const Account = () => {
               <Typography
                 variant='body2'
                 sx={{
-                  color: '#CBD5E1',
+                  color: 'text.secondary',
                   mb: 1,
                   fontWeight: 500,
                   fontSize: '0.875rem'
@@ -200,26 +205,25 @@ const Account = () => {
                 value={currentUser?.email}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position='start' sx={{ mr: 0.5, color: '#3B82F6' }}>
-                      <EmailIcon />
+                    <InputAdornment position='start' sx={{ mr: 0.5, color: 'text.secondary' }}>
+                      <EmailIcon fontSize='small' />
                     </InputAdornment>
                   )
                 }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    color: '#F8FAFC',
-                    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                    border: '1px solid rgba(59, 130, 246, 0.2)',
-                    borderRadius: '8px',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      borderColor: 'rgba(59, 130, 246, 0.4)',
-                      backgroundColor: 'rgba(15, 23, 42, 0.7)'
+                    color: 'text.primary',
+                    backgroundColor: (theme) => theme.palette.obsidian.soft,
+                    borderRadius: '12px',
+                    '& fieldset': {
+                      borderColor: (theme) => theme.palette.obsidian.border
                     },
-                    '&.Mui-focused': {
-                      borderColor: '#3B82F6',
-                      backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                      boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
+                    '&:hover fieldset': {
+                      borderColor: (theme) => theme.palette.obsidian.borderStrong
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: 'text.primary',
+                      borderWidth: '1px'
                     }
                   },
                   '& .MuiOutlinedInput-input': {
@@ -235,7 +239,7 @@ const Account = () => {
               <Typography
                 variant='body2'
                 sx={{
-                  color: '#CBD5E1',
+                  color: 'text.secondary',
                   mb: 1,
                   fontWeight: 500,
                   fontSize: '0.875rem'
@@ -250,26 +254,25 @@ const Account = () => {
                 value={currentUser?.userName}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position='start' sx={{ mr: 0.5, color: '#3B82F6' }}>
-                      <PersonIcon />
+                    <InputAdornment position='start' sx={{ mr: 0.5, color: 'text.secondary' }}>
+                      <PersonIcon fontSize='small' />
                     </InputAdornment>
                   )
                 }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    color: '#F8FAFC',
-                    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                    border: '1px solid rgba(59, 130, 246, 0.2)',
-                    borderRadius: '8px',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      borderColor: 'rgba(59, 130, 246, 0.4)',
-                      backgroundColor: 'rgba(15, 23, 42, 0.7)'
+                    color: 'text.primary',
+                    backgroundColor: (theme) => theme.palette.obsidian.soft,
+                    borderRadius: '12px',
+                    '& fieldset': {
+                      borderColor: (theme) => theme.palette.obsidian.border
                     },
-                    '&.Mui-focused': {
-                      borderColor: '#3B82F6',
-                      backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                      boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
+                    '&:hover fieldset': {
+                      borderColor: (theme) => theme.palette.obsidian.borderStrong
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: 'text.primary',
+                      borderWidth: '1px'
                     }
                   },
                   '& .MuiOutlinedInput-input': {
@@ -285,7 +288,7 @@ const Account = () => {
               <Typography
                 variant='body2'
                 sx={{
-                  color: '#CBD5E1',
+                  color: 'text.secondary',
                   mb: 1,
                   fontWeight: 500,
                   fontSize: '0.875rem'
@@ -303,26 +306,25 @@ const Account = () => {
                 })}
                 InputProps={{
                   startAdornment: (
-                    <InputAdornment position='start' sx={{ mr: 0.5, color: '#3B82F6' }}>
-                      <BadgeIcon />
+                    <InputAdornment position='start' sx={{ mr: 0.5, color: 'text.secondary' }}>
+                      <BadgeIcon fontSize='small' />
                     </InputAdornment>
                   )
                 }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    color: '#F8FAFC',
-                    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                    border: '1px solid rgba(59, 130, 246, 0.2)',
-                    borderRadius: '8px',
-                    transition: 'all 0.3s ease',
-                    '&:hover': {
-                      borderColor: 'rgba(59, 130, 246, 0.4)',
-                      backgroundColor: 'rgba(15, 23, 42, 0.7)'
+                    color: 'text.primary',
+                    backgroundColor: (theme) => theme.palette.obsidian.soft,
+                    borderRadius: '12px',
+                    '& fieldset': {
+                      borderColor: (theme) => theme.palette.obsidian.border
                     },
-                    '&.Mui-focused': {
-                      borderColor: '#3B82F6',
-                      backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                      boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
+                    '&:hover fieldset': {
+                      borderColor: (theme) => theme.palette.obsidian.borderStrong
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: 'text.primary',
+                      borderWidth: '1px'
                     }
                   },
                   '& .MuiOutlinedInput-input': {
@@ -340,31 +342,18 @@ const Account = () => {
             fullWidth
             type='submit'
             variant='contained'
+            color='primary'
             disabled={isLoading}
             sx={{
-              background: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)',
-              color: '#FFFFFF',
-              py: 1.5,
-              fontSize: '1rem',
+              py: 1.35,
+              fontSize: '0.95rem',
               fontWeight: 600,
-              textTransform: 'none',
-              borderRadius: '8px',
-              position: 'relative',
-              '&:hover:not(:disabled)': {
-                background: 'linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%)',
-                boxShadow: '0 8px 16px rgba(59, 130, 246, 0.4)',
-                transform: 'translateY(-2px)'
-              },
-              '&:disabled': {
-                background: 'rgba(59, 130, 246, 0.5)',
-                color: '#CBD5E1'
-              },
-              transition: 'all 0.3s ease'
+              borderRadius: '999px'
             }}
           >
             {isLoading ? (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <CircularProgress size={20} sx={{ color: '#FFFFFF' }} />
+                <CircularProgress size={18} sx={{ color: 'primary.contrastText' }} />
                 Đang cập nhật...
               </Box>
             ) : (

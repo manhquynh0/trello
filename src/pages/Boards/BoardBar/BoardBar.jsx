@@ -14,7 +14,19 @@ import { usePopover } from '~/customHooks/usePopover'
 import BoardBarAutomationPopover from './BoardBarAutomationPopover'
 import BoardBarFilterPopover from './BoardBarFilterPopover'
 const MENU_STYLES = {
-  padding: 1
+  height: 34,
+  px: 0.75,
+  borderRadius: '999px',
+  bgcolor: (theme) => theme.palette.obsidian.chip,
+  color: 'text.primary',
+  border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+  '& .MuiChip-icon': {
+    color: 'text.secondary',
+    fontSize: '1.05rem'
+  },
+  '&:hover': {
+    bgcolor: (theme) => theme.palette.obsidian.chipHover
+  }
 }
 function BoardBar({ board, filters, onApplyFilters }) {
   const { anchorPopoverElement: anchorAutomation, isOpenPopover: isOpenAutomation, handleTogglePopover: handleToggleAutomation } = usePopover()
@@ -28,9 +40,10 @@ function BoardBar({ board, filters, onApplyFilters }) {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      bgcolor: (theme) => theme.palette.mode === 'dark' ? '#0F1626' : '#FFFFFF',
-      borderBottom: (theme) => theme.palette.mode === 'dark' ? '1px solid rgba(255,255,255,0.06)' : '1px solid #D9E2F1',
-      padding: '10px',
+      height: (theme) => theme.trello.boardBarHeight,
+      bgcolor: (theme) => theme.palette.obsidian.bar,
+      borderBottom: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+      px: 2.5,
       overflowX: 'auto',
       gap: 2
     }}>

@@ -12,20 +12,25 @@ import Checkbox from '@mui/material/Checkbox'
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import Box from '@mui/material/Box'
-import { useState } from 'react'
+import Tooltip from '@mui/material/Tooltip'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchCardDetailsAPI, updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
-import { selectCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
+import { selectCurrentActiveBoard, updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
+import { updateCardDetaislApi } from '~/apis'
+import { toast } from 'react-toastify'
+import { launchFireworks } from '~/utils/confetti'
 import Chip from '@mui/material/Chip'
 import Stack from '@mui/material/Stack'
 import Avatar from '@mui/material/Avatar'
 import AvatarGroup from '@mui/material/AvatarGroup'
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined'
+import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined'
+import LinearProgress from '@mui/material/LinearProgress'
 function Cards({ card }) {
   const dispatch = useDispatch()
   const board = useSelector(selectCurrentActiveBoard)
 
-  const [isChecked, setIsChecked] = useState(false)
+  const isComplete = Boolean(card?.isComplete)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card?._id,
     data: { ...card },
@@ -36,8 +41,7 @@ function Cards({ card }) {
     touchAction: 'none',
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : undefined,
-    border: isDragging ? '1px solid #0F172A ' : undefined
+    opacity: isDragging ? 0.5 : undefined
   }
   const isActiveLabel = card?.labels?.filter(label => label.isActive === true)
   const dueDate = card?.dueDate || card?.dueDateAt || card?.deadline
@@ -49,14 +53,48 @@ function Cards({ card }) {
     const name = typeof member === 'object' ? (member.displayName || member.username || member.email || '') : ''
     return { name, initials: name ? name.slice(0, 2).toUpperCase() : String(index + 1) }
   }
+  const totalChecklistItems = (card?.checkList || []).reduce((sum, cl) => sum + (cl?.subItems?.length || 0), 0)
+  const doneChecklistItems = (card?.checkList || []).reduce(
+    (sum, cl) => sum + (cl?.subItems?.filter(item => item.isSuccess).length || 0),
+    0
+  )
+  const hasChecklist = !!card?.checkList?.length || totalChecklistItems > 0
+  const isChecklistAllDone = totalChecklistItems > 0 && doneChecklistItems === totalChecklistItems
+  const checklistPct = totalChecklistItems ? Math.round((doneChecklistItems / totalChecklistItems) * 100) : 0
+
   const ShouldShowCardActions = () => {
-    return !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length || !!card?.description?.length
+    return !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length || !!card?.description?.length || hasChecklist
   }
   const setActiveCard = () => {
     // 1. Cập nhật card tạm thời vào redux để mở Modal ngay tức thì cho giao diện mượt
     dispatch(updateCurrentActiveCard(card))
     // 2. Đồng thời gọi API fetchCardDetailsAPI để lấy dữ liệu mới nhất (bao gồm cả mảng members được populate từ backend)
     dispatch(fetchCardDetailsAPI(card._id))
+  }
+
+  const handleToggleComplete = async (event) => {
+    event.stopPropagation()
+    const nextIsComplete = event.target.checked
+    const prevSnapshot = { ...card, isComplete }
+
+    if (nextIsComplete) {
+      const rect = event.currentTarget?.getBoundingClientRect?.()
+      launchFireworks(
+        rect ? rect.left + rect.width / 2 : event.clientX,
+        rect ? rect.top + rect.height / 2 : event.clientY
+      )
+    }
+
+    // Optimistic update: cập nhật UI & đẩy card xuống cuối cột ngay lập tức
+    dispatch(updateCardInCurrentActiveBoard({ ...card, isComplete: nextIsComplete }))
+
+    try {
+      const updatedCard = await updateCardDetaislApi(card._id, { isComplete: nextIsComplete })
+      dispatch(updateCardInCurrentActiveBoard(updatedCard))
+    } catch {
+      dispatch(updateCardInCurrentActiveBoard(prevSnapshot))
+      toast.error('Cập nhật trạng thái thẻ thất bại!')
+    }
   }
 
   return (
@@ -70,18 +108,20 @@ function Cards({ card }) {
       sx={{
         userSelect: 'none',
         display: card?.FE_PlaceholderCard ? 'none' : 'block',
-        overflow: 'unset',
-        bgcolor: (theme) => theme.palette.mode === 'dark' ? '#10264C' : '#FFFFFF',
-        border: (theme) => theme.palette.mode === 'dark' ? '1px solid #1B3D70' : '1px solid #D8E3F2',
-        borderRadius: '7px',
+        overflow: 'hidden',
+        bgcolor: isComplete ? 'obsidian.soft' : 'obsidian.card',
+        border: (theme) => `1px solid ${isDragging ? theme.palette.obsidian.borderStrong : theme.palette.obsidian.border}`,
+        borderRadius: '16px',
         width: '100%',
-        transition: isDragging ? 'none' : 'all 0.2s ease-in-out',
+        opacity: isDragging ? 0.5 : (isComplete ? 0.86 : 1),
+        boxShadow: (theme) => theme.palette.obsidian.shadowCard,
+        transition: isDragging ? 'none' : 'transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease',
         cursor: 'pointer',
         '&:hover': isDragging ? {} : {
-          bgcolor: (theme) => theme.palette.mode === 'dark' ? '#142E59' : '#F4F8FF',
-          borderColor: (theme) => theme.palette.mode === 'dark' ? '#3563A8' : '#8FB5EF',
-          transform: 'translateY(-2px)',
-          boxShadow: '0 8px 20px rgba(1, 12, 34, 0.42)'
+          borderColor: (theme) => theme.palette.obsidian.borderStrong,
+          opacity: 1,
+          transform: 'translateY(-1px)',
+          boxShadow: (theme) => theme.palette.obsidian.shadowCardHover
         }
       }}
     >
@@ -91,41 +131,55 @@ function Cards({ card }) {
           image={card.cover}
           alt={card.title}
           sx={{
-            height: 160,
+            height: 156,
             objectFit: 'cover',
-            borderTopLeftRadius: 8,
-            borderTopRightRadius: 8
+            borderBottom: (theme) => `1px solid ${theme.palette.obsidian.border}`
           }}
         />
       )}
       {isActiveLabel?.length > 0 && (
-        <Box sx={{ px: 1, pt: 1, pb: 0.25 }}>
+        <Box sx={{ px: 1.5, pt: 1.25, pb: 0.25 }}>
           <Stack
             direction="row"
-            spacing={0.5}
+            spacing={0.75}
             flexWrap="wrap"
             useFlexGap
           >
             {isActiveLabel?.map(item => (
               <Chip
                 key={item._id}
-                label={item.name}
                 size="small"
+                icon={
+                  <Box
+                    component="span"
+                    sx={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: '50%',
+                      bgcolor: item.color || 'text.secondary',
+                      ml: '7px !important',
+                      flexShrink: 0
+                    }}
+                  />
+                }
+                label={item.name}
                 sx={{
-                  backgroundColor: item.color,
-                  color: '#fff',
-                  height: 18,
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  borderRadius: '5px',
+                  bgcolor: 'obsidian.chip',
+                  color: 'text.primary',
+                  border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                  height: 22,
+                  fontSize: '0.6875rem',
+                  fontWeight: 500,
+                  borderRadius: '999px',
                   cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-
+                  transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                  '& .MuiChip-label': {
+                    px: 1,
+                    pl: 0.75
+                  },
                   '&:hover': {
-                    backgroundColor: item.color,
-                    filter: 'brightness(1.2)',
-                    transform: 'translateY(-1px)',
-                    boxShadow: `0 3px 10px ${item.color}66`
+                    bgcolor: 'obsidian.chipHover',
+                    borderColor: (theme) => theme.palette.obsidian.borderStrong
                   }
                 }}
               />
@@ -133,7 +187,7 @@ function Cards({ card }) {
           </Stack>
         </Box>
       )}
-      <CardContent sx={{ gap: 1, px: 1, pt: 0.75, pb: 0.75, '&:last-child': { pb: 0.75 } }}>
+      <CardContent sx={{ gap: 1, px: 1.5, pt: 1.15, pb: 1.15, '&:last-child': { pb: 1.15 } }}>
         <Box
           sx={{
             display: 'flex',
@@ -145,39 +199,46 @@ function Cards({ card }) {
             }
           }}
         >
-          <Checkbox
-            className="checkbox-card"
-            checked={isChecked}
-            onChange={(e) => setIsChecked(e.target.checked)}
-            icon={<RadioButtonUncheckedIcon />}
-            checkedIcon={<CheckCircleIcon />}
-            size="small"
-            sx={{
-              p: 0.5,
-              opacity: 0,
-              width: 0,
-              marginRight: 0,
-              transform: 'scale(0.8)',
-              overflow: 'hidden',
-              transition: 'opacity 0.2s ease-in-out, width 0.2s ease-in-out, margin-right 0.2s ease-in-out, transform 0.2s ease-in-out',
-              '&.Mui-checked': {
-                opacity: 1,
-                color: 'success.main',
-                transform: 'scale(1)',
-                width: '28px',
-                marginRight: '6px'
-              }
-            }}
-          />
+          <Tooltip title={isComplete ? 'Đánh dấu chưa hoàn thành' : 'Đánh dấu hoàn thành'} placement="top">
+            <Checkbox
+              className="checkbox-card"
+              data-no-dnd="true"
+              checked={isComplete}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              onChange={handleToggleComplete}
+              icon={<RadioButtonUncheckedIcon sx={{ fontSize: '18px !important' }} />}
+              checkedIcon={<CheckCircleIcon sx={{ fontSize: '18px !important' }} />}
+              size="small"
+              sx={{
+                p: 0.35,
+                opacity: isComplete ? 1 : 0,
+                width: isComplete ? '26px' : 0,
+                marginRight: isComplete ? '6px' : 0,
+                color: 'text.secondary',
+                transform: isComplete ? 'scale(1)' : 'scale(0.85)',
+                overflow: 'hidden',
+                flexShrink: 0,
+                transition: 'opacity 0.18s ease, width 0.18s ease, margin-right 0.18s ease, transform 0.18s ease',
+                '&.Mui-checked': {
+                  opacity: 1,
+                  color: 'success.main',
+                  transform: 'scale(1)',
+                  width: '26px',
+                  marginRight: '6px'
+                }
+              }}
+            />
+          </Tooltip>
           <Typography
             variant="body2"
             data-no-dnd="true"
             sx={{
-              color: (theme) => isChecked ? '#7890BB' : theme.palette.mode === 'dark' ? '#F1F5FF' : '#172B4D',
-              fontSize: '12px',
-              lineHeight: 1.4,
-              fontWeight: 600,
-              textDecoration: isChecked ? 'line-through' : 'none',
+              color: isComplete ? 'text.disabled' : 'text.primary',
+              fontSize: '0.84375rem',
+              lineHeight: 1.45,
+              fontWeight: 500,
+              textDecoration: isComplete ? 'line-through' : 'none',
               transition: 'color 0.2s ease-in-out'
             }}
 
@@ -190,19 +251,44 @@ function Cards({ card }) {
         </Box>
 
       </CardContent>
-      {(ShouldShowCardActions() || dueDate) && <CardActions disableSpacing sx={{ px: 1, pt: 0, pb: 1, minHeight: 28, justifyContent: 'space-between' }}>
-        {!!cardMembers.length && <AvatarGroup max={3} sx={{ '& .MuiAvatar-root': { width: 20, height: 20, fontSize: 8, border: '1px solid #10264C', bgcolor: '#657CA8' } }}>
+      {(ShouldShowCardActions() || dueDate) && <CardActions disableSpacing sx={{ px: 1.5, pt: 0, pb: 1.25, minHeight: 28, justifyContent: 'space-between' }}>
+        {!!cardMembers.length && <AvatarGroup max={3} sx={{ '& .MuiAvatar-root': { width: 22, height: 22, fontSize: 10, border: (theme) => `1.5px solid ${theme.palette.obsidian.card}`, bgcolor: 'obsidian.chip', color: 'text.primary' } }}>
           {cardMembers.map((member, index) => {
             const display = formatMember(member, index)
             return <Avatar key={member._id} alt={display.name} src={member?.avatar || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTR_yi80uKEijqvut7Wq4j66q7Pgva_tQAgzPaBlSTDB0nsMvnfuR0e9g0E34yBoJJxntHaFAFWOUA7yAbaU22tZ3qOwI_BYQl65mHo7tNe&s=10'}>{display.initials}</Avatar>
           })}
         </AvatarGroup>}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, color: '#9AB1DA', ml: 'auto' }}>
-          {dueDate && <Box sx={{ display: 'flex', alignItems: 'center', mr: 0.5, fontSize: 10 }}><CalendarMonthOutlinedIcon sx={{ fontSize: '13px !important', mr: 0.25 }} />{new Date(dueDate).toLocaleDateString('vi-VN')}</Box>}
-          {!!card?.attachments?.length && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: 10, mr: 0.5 }}><AttachmentOutlinedIcon sx={{ fontSize: '13px !important', mr: 0.25 }} />{card.attachments.length}</Box>}
-          {!!card?.comments?.length && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: 10 }}><ChatOutlinedIcon sx={{ fontSize: '13px !important', mr: 0.25 }} />{card.comments.length}</Box>}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', ml: 'auto' }}>
+          {dueDate && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><CalendarMonthOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{new Date(dueDate).toLocaleDateString('vi-VN')}</Box>}
+          {hasChecklist && (
+            <Box sx={{
+              display: 'flex',
+              alignItems: 'center',
+              fontSize: '0.75rem',
+              fontWeight: isChecklistAllDone ? 600 : 400,
+              color: isChecklistAllDone ? 'success.main' : 'text.secondary'
+            }}>
+              <CheckBoxOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />
+              {doneChecklistItems}/{totalChecklistItems}
+            </Box>
+          )}
+          {!!card?.attachments?.length && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><AttachmentOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{card.attachments.length}</Box>}
+          {!!card?.comments?.length && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><ChatOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{card.comments.length}</Box>}
         </Box>
       </CardActions>}
+      {totalChecklistItems > 0 && (
+        <LinearProgress
+          variant="determinate"
+          value={checklistPct}
+          sx={{
+            height: 3,
+            bgcolor: 'obsidian.chip',
+            '& .MuiLinearProgress-bar': {
+              bgcolor: isChecklistAllDone ? 'success.main' : 'text.secondary'
+            }
+          }}
+        />
+      )}
 
     </Card>
   )

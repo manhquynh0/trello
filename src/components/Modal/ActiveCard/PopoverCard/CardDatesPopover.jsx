@@ -37,10 +37,39 @@ function DateField({ icon, label, value, enabled, onToggle, onChange }) {
   return (
     <Box sx={{ mb: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 1 }}>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>{icon}<Box><Typography sx={{ fontWeight: 600, fontSize: '15px' }}>{label}</Typography><Typography sx={{ color: '#9CA3AF', fontSize: '13px' }}>{enabled ? 'Chọn ngày và giờ' : 'Chưa thiết lập'}</Typography></Box></Box>
-        <Switch checked={enabled} onChange={onToggle} size="small" inputProps={{ 'aria-label': `Bật ${label}` }} sx={{ '& .MuiSwitch-switchBase.Mui-checked': { color: '#0EA5E9' }, '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: '#0EA5E9' } }} />
+        <Box sx={{ display: 'flex', gap: 1.5 }}>{icon}<Box><Typography sx={{ fontWeight: 600, fontSize: '15px', color: 'text.primary' }}>{label}</Typography><Typography sx={{ color: 'text.secondary', fontSize: '13px' }}>{enabled ? 'Chọn ngày và giờ' : 'Chưa thiết lập'}</Typography></Box></Box>
+        <Switch
+          checked={enabled}
+          onChange={onToggle}
+          size="small"
+          inputProps={{ 'aria-label': `Bật ${label}` }}
+          sx={{
+            '& .MuiSwitch-switchBase.Mui-checked': { color: 'primary.main' },
+            '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: 'primary.main' }
+          }}
+        />
       </Box>
-      {enabled && <TextField type="datetime-local" value={value} onChange={onChange} fullWidth size="small" inputProps={{ step: 900 }} sx={{ ml: 4, width: 'calc(100% - 32px)', backgroundColor: '#1F2937', borderRadius: '6px', '& input': { color: 'white' }, '& input::-webkit-calendar-picker-indicator': { filter: 'invert(1)' }, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' } }} />}
+      {enabled && (
+        <TextField
+          type="datetime-local"
+          value={value}
+          onChange={onChange}
+          fullWidth
+          size="small"
+          inputProps={{ step: 900 }}
+          sx={{
+            ml: 4,
+            width: 'calc(100% - 32px)',
+            backgroundColor: 'obsidian.soft',
+            borderRadius: '12px',
+            '& input': { color: 'text.primary' },
+            '& input::-webkit-calendar-picker-indicator': {
+              filter: (theme) => theme.palette.mode === 'dark' ? 'invert(1)' : 'none',
+              cursor: 'pointer'
+            }
+          }}
+        />
+      )}
     </Box>
   )
 }
@@ -61,8 +90,15 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
   }, [card, isOpen])
 
   const syncCard = (updatedCard) => {
-    dispatch(updateCurrentActiveCard(updatedCard))
-    dispatch(updateCardInCurrentActiveBoard(updatedCard))
+    const mergedCard = {
+      ...card,
+      ...updatedCard,
+      labels: updatedCard.labels ?? card.labels,
+      members: updatedCard.members ?? card.members,
+      activities: updatedCard.activities ?? card.activities
+    }
+    dispatch(updateCurrentActiveCard(mergedCard))
+    dispatch(updateCardInCurrentActiveBoard(mergedCard))
   }
 
   const handleSave = async () => {
@@ -73,8 +109,8 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
     setSaving(true)
     try {
       const updatedCard = await updateCardDetaislApi(card._id, {
-        startDate: startEnabled && startDate ? new Date(startDate).toISOString() : null,
-        dueDate: dueEnabled && dueDate ? new Date(dueDate).toISOString() : null
+        startDate: startEnabled && startDate ? new Date(startDate).getTime() : null,
+        dueDate: dueEnabled && dueDate ? new Date(dueDate).getTime() : null
       })
       syncCard(updatedCard)
       toast.success('Cập nhật ngày thành công!')
@@ -105,18 +141,35 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
     : undefined
 
   return (
-    <Popover open={isOpen} anchorEl={anchorEl} onClose={onClose} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }} sx={{ '& .MuiPaper-root': { backgroundColor: '#111827', color: 'white', borderRadius: '12px', width: '420px', maxWidth: 'calc(100vw - 24px)', border: '1px solid #374151', padding: '16px' } }}>
+    <Popover
+      open={isOpen}
+      anchorEl={anchorEl}
+      onClose={onClose}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      sx={{
+        '& .MuiPaper-root': {
+          backgroundColor: 'obsidian.card',
+          color: 'text.primary',
+          borderRadius: '18px',
+          width: '420px',
+          maxWidth: 'calc(100vw - 24px)',
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: (theme) => theme.palette.obsidian.shadowModal,
+          padding: '16px'
+        }
+      }}
+    >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-        <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <WatchLaterOutlinedIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Dates</Typography>
-        <IconButton size="small" onClick={onClose} sx={{ color: '#9CA3AF' }}>
+        <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
+          <WatchLaterOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Dates</Typography>
+        <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </Box>
-      <Typography sx={{ color: '#9CA3AF', fontSize: '14px', mb: 3 }}>Thiết lập ngày bắt đầu và ngày kết thúc để theo dõi thời gian.</Typography>
+      <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 3 }}>Thiết lập ngày bắt đầu và ngày kết thúc để theo dõi thời gian.</Typography>
       <DateField icon={<CalendarTodayIcon
         sx={{
-          color: '#9CA3AF',
+          color: 'text.secondary',
           fontSize: '20px',
           mt: 0.5
         }} />}
@@ -127,7 +180,7 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
       onChange={event => setStartDate(event.target.value)} />
       <DateField icon={<OutlinedFlagIcon
         sx={{
-          color: '#9CA3AF',
+          color: 'text.secondary',
           fontSize: '22px',
           mt: 0.5
         }} />}
@@ -136,22 +189,58 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
       enabled={dueEnabled}
       onToggle={() => setDueEnabled(value => !value)}
       onChange={event => setDueDate(event.target.value)} />
-      <Box sx={{ backgroundColor: '#1F2937', borderRadius: '8px', p: 2, mb: 3 }}>
-        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1 }}>Lịch xem trước</Typography>
-        <Box sx={{
+      <Box sx={{
+        backgroundColor: 'obsidian.soft',
+        border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+        borderRadius: '14px',
+        p: 2,
+        mb: 3
+      }}>
+        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1, color: 'text.primary' }}>Lịch xem trước</Typography>
+        <Box sx={(theme) => ({
           display: 'flex',
           justifyContent: 'center',
-          '& .rdp-root': { '--rdp-accent-color': '#0EA5E9', '--rdp-accent-background-color': 'rgba(14, 165, 233, 0.2)', '--rdp-day-height': '32px', '--rdp-day-width': '32px', margin: 0 }
-        }}>
+          '& .rdp-root': {
+            '--rdp-accent-color': theme.palette.primary.main,
+            '--rdp-accent-background-color': theme.palette.action.selected,
+            '--rdp-range_middle-background-color': theme.palette.action.hover,
+            '--rdp-range_middle-color': theme.palette.text.primary,
+            '--rdp-selected-color': theme.palette.primary.contrastText,
+            '--rdp-day-height': '32px',
+            '--rdp-day-width': '32px',
+            color: theme.palette.text.primary,
+            margin: 0
+          },
+          '& .rdp-selected .rdp-day_button': {
+            backgroundColor: theme.palette.primary.main,
+            color: theme.palette.primary.contrastText
+          },
+          '& .rdp-range_middle .rdp-day_button': {
+            backgroundColor: theme.palette.action.selected,
+            color: theme.palette.text.primary
+          }
+        })}>
           <DayPicker mode="range" selected={range} defaultMonth={range?.from} />
         </Box>
-        <Typography sx={{ color: '#9CA3AF', fontSize: '12px', textAlign: 'center', mt: 1 }}>
+        <Typography sx={{ color: 'text.secondary', fontSize: '12px', textAlign: 'center', mt: 1 }}>
           {startEnabled || dueEnabled ? `${formatDate(startEnabled ? startDate : dueDate)} - ${formatDate(dueEnabled ? dueDate : startDate)}` : 'Chưa chọn ngày'}
         </Typography>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Button variant="outlined" startIcon={<DeleteOutlineIcon />} onClick={handleClear} disabled={saving || (!startEnabled && !dueEnabled)} sx={{ color: '#EF4444', borderColor: '#4B5563', textTransform: 'none' }}>Xóa ngày</Button>
-        <Button variant="contained" onClick={handleSave} disabled={saving || !card?._id} sx={{ backgroundColor: '#0EA5E9', textTransform: 'none', px: 4, '&:hover': { backgroundColor: '#0284C7' } }}>{saving ? 'Đang lưu...' : 'Lưu'}</Button>
+        <Button
+          variant="outlined"
+          startIcon={<DeleteOutlineIcon />}
+          onClick={handleClear}
+          disabled={saving || (!startEnabled && !dueEnabled)}
+          sx={{
+            color: 'error.main',
+            borderColor: 'obsidian.borderStrong',
+            '&:hover': { borderColor: 'error.main', backgroundColor: 'action.hover' }
+          }}
+        >
+          Xóa ngày
+        </Button>
+        <Button variant="contained" onClick={handleSave} disabled={saving || !card?._id} sx={{ px: 4 }}>{saving ? 'Đang lưu...' : 'Lưu'}</Button>
       </Box>
     </Popover>
   )

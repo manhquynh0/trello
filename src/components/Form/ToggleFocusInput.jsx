@@ -37,8 +37,9 @@ function ToggleFocusInput({ value, onChangedValue, inputFontSize = '16px', ...pr
       // Magic here :D
       sx={{
         '& label': {},
-        '& input': { fontSize: inputFontSize, fontWeight: 'bold' },
+        '& input': { fontSize: inputFontSize, fontWeight: 600, color: 'text.primary' },
         '& .MuiOutlinedInput-root': {
+          borderRadius: '10px',
           backgroundColor: 'transparent',
           '& fieldset': { borderColor: 'transparent' }
         },
@@ -47,8 +48,8 @@ function ToggleFocusInput({ value, onChangedValue, inputFontSize = '16px', ...pr
           '& fieldset': { borderColor: 'transparent' }
         },
         '& .MuiOutlinedInput-root.Mui-focused': {
-          backgroundColor: (theme) => theme.palette.mode === 'dark' ? '#33485D' : 'white',
-          '& fieldset': { borderColor: 'primary.main' }
+          backgroundColor: (theme) => theme.palette.obsidian.card,
+          '& fieldset': { borderColor: (theme) => theme.palette.obsidian.borderStrong }
         },
         '& .MuiOutlinedInput-input': {
           px: '6px',

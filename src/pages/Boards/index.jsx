@@ -54,16 +54,15 @@ const Boards = () => {
     <Box sx={{ flexGrow: 1, width: '100%' }}>
       <Appbar />
       <TabContext value={activeTab}>
-        <Box sx={{ display: 'flex', minHeight: 'calc(100vh - 80px)' }}>
+        <Box sx={{ display: 'flex', minHeight: (theme) => `calc(100vh - ${theme.trello.appBarHeight})`, bgcolor: 'background.default' }}>
           {/* SIDEBAR */}
           <Box
             sx={{
-              width: 250,
-              padding: 3,
-              borderRight: '1px solid',
-              borderColor: 'divider',
+              width: 248,
+              p: 2.5,
+              borderRight: (theme) => `1px solid ${theme.palette.obsidian.border}`,
               overflowY: 'auto',
-              backgroundColor: 'background.paper'
+              backgroundColor: (theme) => theme.palette.obsidian.bar
             }}
           >
             {/* New Board Button */}
@@ -72,12 +71,13 @@ const Boards = () => {
               onClick={() => setOpenCreateBoard(true)}
               startIcon={<QueueIcon />}
               variant="contained"
+              color="primary"
               sx={{
-                backgroundColor: 'primary.main',
-                marginBottom: 3,
-                textTransform: 'none',
-                fontSize: '1rem',
-                padding: '10px'
+                borderRadius: '999px',
+                mb: 2.5,
+                py: 1.1,
+                fontSize: '0.9375rem',
+                fontWeight: 500
               }}
             >
               New Board
@@ -89,27 +89,30 @@ const Boards = () => {
               orientation="vertical"
               onChange={handleTabChange}
               sx={{
-                borderRight: 1,
-                borderColor: 'divider',
                 '& .MuiTab-root': {
                   justifyContent: 'flex-start',
                   textTransform: 'none',
-                  fontSize: '0.95rem',
-                  padding: '12px 16px',
-                  color: 'text.primary',
-                  transition: 'all 0.2s ease',
+                  fontSize: '0.925rem',
+                  fontWeight: 500,
+                  minHeight: 44,
+                  px: 2,
+                  py: 1,
+                  mb: 0.5,
+                  borderRadius: '999px',
+                  color: 'text.secondary',
+                  transition: 'background-color 0.2s ease, color 0.2s ease',
                   '&:hover': {
-                    backgroundColor: 'rgba(168, 85, 247, 0.1)'
+                    backgroundColor: 'action.hover',
+                    color: 'text.primary'
                   },
                   '&.Mui-selected': {
-                    backgroundColor: 'rgba(168, 85, 247, 0.15)',
-                    color: 'primary.main',
+                    backgroundColor: 'action.selected',
+                    color: 'text.primary',
                     fontWeight: 600
                   }
                 },
                 '& .MuiTabs-indicator': {
-                  left: 0,
-                  width: 4
+                  display: 'none'
                 }
               }}
             >

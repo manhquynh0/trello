@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useColorScheme } from '@mui/material/styles'
+import { useColorScheme, useTheme } from '@mui/material/styles'
 import MDEditor from '@uiw/react-md-editor'
 import rehypeSanitize from 'rehype-sanitize'
 import Box from '@mui/material/Box'
@@ -15,6 +15,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDes }) {
   // Lấy giá trị 'dark', 'light' hoặc 'system' mode từ MUI để support phần Markdown bên dưới: data-color-mode={mode}
   // https://www.npmjs.com/package/@uiw/react-md-editor#support-dark-modenight-mode
   const { mode } = useColorScheme()
+  const theme = useTheme()
 
   // State xử lý chế độ Edit và chế độ View
   const [markdownEditMode, setMarkdownEditMode] = useState(false)
@@ -47,18 +48,22 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDes }) {
             className="interceptor-loading"
             type="button"
             variant="contained"
-            size="small"
-            color="info">
+            size="small">
             Save
           </Button>
         </Box>
         : <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           <Button
-            sx={{ alignSelf: 'flex-end', color: '#B9D1FC', border: '1px solid #315B98', backgroundColor: '#173564', '&:hover': { backgroundColor: '#245193' } }}
+            sx={{
+              alignSelf: 'flex-end',
+              color: 'text.primary',
+              borderColor: 'obsidian.borderStrong',
+              backgroundColor: 'obsidian.card',
+              '&:hover': { backgroundColor: 'obsidian.chipHover', borderColor: 'obsidian.borderStrong' }
+            }}
             onClick={() => setMarkdownEditMode(true)}
             type="button"
-            variant="contained"
-            color="info"
+            variant="outlined"
             size="small"
             startIcon={<EditNoteIcon />}>
             Edit
@@ -69,10 +74,10 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDes }) {
               style={{
                 whiteSpace: 'pre-wrap',
                 padding: cardDescription ? '14px 16px' : '0px',
-                color: '#D5E3FF',
-                backgroundColor: cardDescription ? 'rgba(16, 42, 83, 0.45)' : 'transparent',
-                border: cardDescription ? '1px solid #244879' : 'none',
-                borderRadius: '9px',
+                color: theme.palette.text.primary,
+                backgroundColor: cardDescription ? theme.palette.obsidian.card : 'transparent',
+                border: cardDescription ? `1px solid ${theme.palette.obsidian.border}` : 'none',
+                borderRadius: '14px',
                 lineHeight: 1.7
               }}
             />

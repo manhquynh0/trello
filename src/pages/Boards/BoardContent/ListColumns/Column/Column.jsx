@@ -11,12 +11,12 @@ import ContentPaste from '@mui/icons-material/ContentPaste'
 import Tooltip from '@mui/material/Tooltip'
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded'
 import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import ListCards from './ListCards/ListCards'
 const COLUMN_HEADER_HEIGHT = '48px'
 const COLUMN_FOOTER_HEIGHT = '48px'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import TextField from '@mui/material/TextField'
 import CloseIcon from '@mui/icons-material/Close'
 import InputAdornment from '@mui/material/InputAdornment'
@@ -67,16 +67,7 @@ function Column({ column }) {
     }
     targetColumn.cards.push(createdCard)
     targetColumn.cardOrderIds.push(createdCard._id)
-    toast.success('Created Successfully', {
-      style: {
-        borderRadius: '12px',
-        background: '#16A34A',
-        color: '#fff'
-      },
-      icon: () => (
-        <span style={{ color: '#fff', fontSize: '20px' }}>✓</span>
-      )
-    })
+    toast.success('Created Successfully')
     dispatch(updateCurrentActiveBoard(newBoard))
     toggleOpenNewCardForm()
     setNewCardTitle('')
@@ -98,16 +89,7 @@ function Column({ column }) {
       )
       await deleteColumnApi(column._id)
       dispatch(updateCurrentActiveBoard(newBoard))
-      toast.success('Deleted Successfully', {
-        style: {
-          borderRadius: '12px',
-          background: '#16A34A',
-          color: '#fff'
-        },
-        icon: () => (
-          <span style={{ color: '#fff', fontSize: '20px' }}>✓</span>
-        )
-      })
+      toast.success('Deleted Successfully')
     }
 
   }
@@ -155,11 +137,11 @@ function Column({ column }) {
         sx={{
           minWidth: '282px',
           maxWidth: '282px',
-          ml: 1,
-          borderRadius: '10px',
-          bgcolor: (theme) => theme.palette.mode === 'dark' ? '#0B1B3B' : '#FFFFFF',
-          border: (theme) => theme.palette.mode === 'dark' ? '1px solid #18376B' : '1px solid #D5E1F2',
-          boxShadow: (theme) => theme.palette.mode === 'dark' ? '0 12px 28px rgba(2, 12, 35, 0.28)' : '0 8px 22px rgba(38, 72, 125, 0.10)',
+          ml: 0.5,
+          borderRadius: '22px',
+          bgcolor: 'obsidian.column',
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           height: 'fit-content',
@@ -169,16 +151,17 @@ function Column({ column }) {
         <Box {...listeners}
           sx={{
             px: 1.5,
-            py: 1,
-            maxHeight: COLUMN_HEADER_HEIGHT,
-            height: COLUMN_HEADER_HEIGHT + 24 // tăng chiều cao nếu cần
+            pt: 1.25,
+            pb: 0.75,
+            minHeight: COLUMN_HEADER_HEIGHT
           }}
         >
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between'
+              justifyContent: 'space-between',
+              gap: 0.5
             }}
           >
             {/* <Typography variant='h6' sx={{
@@ -192,31 +175,40 @@ function Column({ column }) {
               onChangedValue={onUpdateColumnTitle}
               data-no-dnd='true'
               inputFontSize="14px"
-              sx={{ '& input': { color: '#F2F6FF', fontWeight: 700 }, '& .MuiOutlinedInput-root': { minHeight: 30 } }}
+              sx={{ '& input': { color: 'text.primary', fontWeight: 600 }, '& .MuiOutlinedInput-root': { minHeight: 30 } }}
 
             />
-            <Typography sx={{ color: '#8EA6D8', fontSize: 12, mx: 1 }}>{column.cards?.filter(card => !card.FE_PlaceholderCard).length || 0}</Typography>
+            <Typography
+              sx={{
+                color: 'text.secondary',
+                bgcolor: 'obsidian.chip',
+                borderRadius: '999px',
+                px: 1,
+                py: 0.25,
+                fontSize: '0.75rem',
+                fontWeight: 500,
+                lineHeight: 1.2,
+                flexShrink: 0
+              }}
+            >
+              {column.cards?.filter(card => !card.FE_PlaceholderCard).length || 0}
+            </Typography>
             <Box>
               <Tooltip title="More" placement="top">
-                <MoreHorizIcon
+                <IconButton
+                  size="small"
                   onClick={handleClick}
                   aria-label="show more"
                   sx={{
-                    cursor: 'pointer',
-                    color: (theme) => theme.palette.mode === 'dark' ? '#A9BCE5' : '#526782',
-                    fontSize: '20px',
-                    borderRadius: '50%',
-                    transition: 'all 0.2s ease',
-
+                    color: 'text.secondary',
                     '&:hover': {
-                      backgroundColor: 'rgba(0,0,0,0.08)',
-                      color: 'primary.main',
-                      transform: 'scale(1.1)'
+                      bgcolor: 'action.hover',
+                      color: 'text.primary'
                     }
                   }}
                 >
-                  <ExpandMoreIcon />
-                </MoreHorizIcon>
+                  <MoreHorizIcon fontSize="small" />
+                </IconButton>
               </Tooltip>
 
               <Menu
@@ -251,14 +243,13 @@ function Column({ column }) {
 
                     '&:hover': {
                       color: 'error.main',
-                      fontWeight: 700,
-                      bgcolor: 'error.lighter',
+                      bgcolor: 'action.hover',
 
                       '& .delete-item-icon': {
                         color: 'error.main'
                       },
                       '& .MuiListItemText-primary': {
-                        fontWeight: 700
+                        fontWeight: 600
                       }
                     }
                   }}
@@ -282,13 +273,13 @@ function Column({ column }) {
 
         {/* Footer */}
         <Box sx={{
-          px: 1,
-          py: 0.75,
+          px: 1.25,
+          py: 1,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           minHeight: COLUMN_FOOTER_HEIGHT,
-          borderTop: '1px solid rgba(87, 133, 219, 0.14)'
+          borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}`
         }}>
           {!openNewCardForm
             ?
@@ -297,20 +288,18 @@ function Column({ column }) {
                 onClick={toggleOpenNewCardForm}
                 startIcon={<QueueIcon sx={{ color: 'inherit', fontSize: '16px !important' }} />}
                 variant="text"
+                fullWidth
                 sx={{
-                  width: '100%',
-                  justifyContent: 'center',
-                  color: '#91B5FF',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  background: 'transparent !important',
-                  '&.MuiButton-root:hover': {
-                    background: 'rgba(72, 122, 232, 0.13) !important',
-                    color: '#C4D7FF'
-                  },
-                  backgroundColor: '#16A34A', // màu mặc định khi chưa hover
+                  justifyContent: 'flex-start',
+                  px: 1.5,
+                  py: 0.75,
+                  borderRadius: '999px',
+                  color: 'text.secondary',
+                  fontSize: '0.8125rem',
+                  fontWeight: 500,
                   '&:hover': {
-                    backgroundColor: '#22C55E'// sáng hơn khi hover
+                    bgcolor: 'obsidian.chipHover',
+                    color: 'text.primary'
                   }
                 }}
               >
@@ -320,17 +309,13 @@ function Column({ column }) {
             :
             <Box sx={{
               overflow: 'unset',
-              borderRadius: 2,
+              borderRadius: '14px',
               width: '100%',
-              transition: 'all 0.2s ease-in-out',
-              cursor: 'pointer'
-
-
+              transition: 'all 0.2s ease-in-out'
             }}>
               <Box sx={{
                 display: 'flex',
                 alignItems: 'center',
-                mb: 1,
                 width: '100%',
                 gap: 1
               }}>
@@ -344,12 +329,21 @@ function Column({ column }) {
                   fullWidth
                   value={newCardTitle}
                   onChange={(e) => setNewCardTitle(e.target.value)}
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      bgcolor: 'obsidian.card'
+                    }
+                  }}
                   InputProps={{
                     endAdornment: (
                       <InputAdornment position="end">
                         <CloseIcon
                           fontSize="small"
-                          sx={{ cursor: 'pointer' }}
+                          sx={{
+                            cursor: 'pointer',
+                            color: 'text.secondary',
+                            '&:hover': { color: 'text.primary' }
+                          }}
                           onClick={toggleOpenNewCardForm}
                         />
                       </InputAdornment>
@@ -362,10 +356,13 @@ function Column({ column }) {
                   onClick={addNewCard}
                   startIcon={<QueueIcon sx={{ color: 'inherit' }} />}
                   variant="contained"
+                  color="primary"
                   sx={{
                     flexShrink: 0,
-                    backgroundColor: '#16A34A',
-                    '&:hover': { backgroundColor: '#22C55E' }
+                    borderRadius: '999px',
+                    px: 1.75,
+                    py: 0.85,
+                    fontWeight: 600
                   }}
                 >
                   ADD

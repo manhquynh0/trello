@@ -185,15 +185,18 @@ const BoardsTab = () => {
 
             }}
             sx={{
-              height: 38,
-              borderRadius: '20px',
+              height: 36,
+              borderRadius: '999px',
               backgroundColor: 'primary.main',
-              color: 'white',
+              color: 'primary.contrastText',
               fontWeight: 600,
-              fontSize: '0.9rem',
-              boxShadow: '0 4px 12px rgba(59, 130, 246, 0.25)',
+              fontSize: '0.875rem',
+              '&:hover': {
+                backgroundColor: 'primary.main',
+                opacity: 0.9
+              },
               '& .MuiChip-label': {
-                px: 2.5
+                px: 2.25
               }
             }}
           />
@@ -204,35 +207,36 @@ const BoardsTab = () => {
             deleteIcon={
               <FavoriteIcon
                 sx={{
-                  color: '#FFC107',
-                  fontSize: 20
+                  color: 'warning.main',
+                  fontSize: 18
                 }}
               />
             }
             onDelete={() => { }}
             variant="outlined"
             sx={{
-              height: 38,
-              borderRadius: '20px',
-              fontSize: '0.9rem',
+              height: 36,
+              borderRadius: '999px',
+              fontSize: '0.875rem',
               fontWeight: 500,
-              borderColor: (theme) =>
-                theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.12)',
+              bgcolor: (theme) => theme.palette.obsidian.chip,
+              borderColor: (theme) => theme.palette.obsidian.border,
               color: 'text.primary',
               '& .MuiChip-label': {
-                pl: 2.5,
-                pr: 1.5
+                pl: 2.25,
+                pr: 1.25
               },
               '& .MuiChip-deleteIcon': {
-                color: '#FFC107',
+                color: 'warning.main',
                 mr: 1,
                 '&:hover': {
-                  color: '#FFB300'
+                  color: 'warning.main',
+                  opacity: 0.8
                 }
               },
               '&:hover': {
-                backgroundColor: (theme) =>
-                  theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)'
+                backgroundColor: (theme) => theme.palette.obsidian.chipHover,
+                borderColor: (theme) => theme.palette.obsidian.borderStrong
               }
             }}
           />
@@ -242,19 +246,19 @@ const BoardsTab = () => {
             onClick={filterPrivate}
             variant="outlined"
             sx={{
-              height: 38,
-              borderRadius: '20px',
-              fontSize: '0.9rem',
+              height: 36,
+              borderRadius: '999px',
+              fontSize: '0.875rem',
               fontWeight: 500,
-              borderColor: (theme) =>
-                theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.12)',
+              bgcolor: (theme) => theme.palette.obsidian.chip,
+              borderColor: (theme) => theme.palette.obsidian.border,
               color: 'text.primary',
               '& .MuiChip-label': {
-                px: 2.5
+                px: 2.25
               },
               '&:hover': {
-                backgroundColor: (theme) =>
-                  theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)'
+                backgroundColor: (theme) => theme.palette.obsidian.chipHover,
+                borderColor: (theme) => theme.palette.obsidian.borderStrong
               }
             }}
           />
@@ -264,19 +268,19 @@ const BoardsTab = () => {
             onClick={filterPublic}
             variant="outlined"
             sx={{
-              height: 38,
-              borderRadius: '20px',
-              fontSize: '0.9rem',
+              height: 36,
+              borderRadius: '999px',
+              fontSize: '0.875rem',
               fontWeight: 500,
-              borderColor: (theme) =>
-                theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.12)',
+              bgcolor: (theme) => theme.palette.obsidian.chip,
+              borderColor: (theme) => theme.palette.obsidian.border,
               color: 'text.primary',
               '& .MuiChip-label': {
-                px: 2.5
+                px: 2.25
               },
               '&:hover': {
-                backgroundColor: (theme) =>
-                  theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)'
+                backgroundColor: (theme) => theme.palette.obsidian.chipHover,
+                borderColor: (theme) => theme.palette.obsidian.borderStrong
               }
             }}
           />
@@ -332,13 +336,17 @@ const BoardsTab = () => {
               <Card
                 sx={{
                   height: '100%',
-                  borderRadius: 3,
+                  borderRadius: '16px',
                   overflow: 'hidden',
-                  transition: 'all 0.3s ease',
+                  bgcolor: (theme) => theme.palette.obsidian.card,
+                  border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                  boxShadow: (theme) => theme.palette.obsidian.shadowCard,
+                  transition: 'all 0.2s ease',
                   cursor: 'pointer',
                   '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: 6
+                    transform: 'translateY(-2px)',
+                    boxShadow: (theme) => theme.palette.obsidian.shadowCardHover,
+                    borderColor: (theme) => theme.palette.obsidian.borderStrong
                   }
                 }}
               >
@@ -352,7 +360,7 @@ const BoardsTab = () => {
                       objectFit: 'cover',
                       transition: 'transform 0.3s ease',
                       '&:hover': {
-                        transform: 'scale(1.05)'
+                        transform: 'scale(1.04)'
                       }
                     }}
                   />
@@ -364,10 +372,12 @@ const BoardsTab = () => {
                       position: 'absolute',
                       top: 8,
                       right: 8,
-                      backgroundColor: 'rgba(0,0,0,0.5)',
-                      color: 'white',
+                      backgroundColor: 'rgba(12, 12, 13, 0.55)',
+                      color: '#FFFFFF',
+                      backdropFilter: 'blur(6px)',
                       '&:hover': {
-                        backgroundColor: 'rgba(0,0,0,0.7)'
+                        backgroundColor: 'rgba(12, 12, 13, 0.78)',
+                        color: '#FFFFFF'
                       }
                     }}
                   >
@@ -398,7 +408,10 @@ const BoardsTab = () => {
                       onClick={() => onHandleDelete(board)}
                       sx={{
                         '&:hover': {
-                          color: 'error.main'
+                          color: 'error.main',
+                          '& .MuiListItemIcon-root': {
+                            color: 'error.main'
+                          }
                         }
                       }}
                     >
@@ -415,7 +428,7 @@ const BoardsTab = () => {
                   <Typography
                     variant="h6"
                     sx={{
-                      fontWeight: 700,
+                      fontWeight: 600,
                       marginBottom: 0.5
                     }}
                   >
@@ -435,14 +448,14 @@ const BoardsTab = () => {
                     sx={{
                       display: 'block',
                       textAlign: 'right',
-                      color: 'primary.main',
+                      color: 'text.primary',
                       fontWeight: 600,
                       fontSize: '14px',
                       textDecoration: 'none',
                       marginBottom: 1,
 
                       '&:hover': {
-                        color: 'primary.dark',
+                        color: 'text.secondary',
                         textDecoration: 'underline'
                       }
                     }}
@@ -480,7 +493,7 @@ const BoardsTab = () => {
                   <IconButton
                     size="small"
                     sx={{
-                      color: board?.isFavorite ? '#FFC107' : 'inherit'
+                      color: board?.isFavorite ? 'warning.main' : 'text.secondary'
                     }}
                   >
                     <FavoriteIcon

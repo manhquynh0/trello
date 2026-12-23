@@ -29,8 +29,7 @@ const initialTemplates = [
     title: 'Project Management',
     category: 'Engineering',
     description: 'Structure complex projects into manageable tasks, deadlines, and milestones.',
-    icon: <AccountTreeIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+    icon: <AccountTreeIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '1.4k teams'
   },
   {
@@ -38,8 +37,7 @@ const initialTemplates = [
     title: 'Content Calendar',
     category: 'Marketing',
     description: 'Plan, schedule, and review social media and blog content effortlessly.',
-    icon: <CalendarMonthIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
+    icon: <CalendarMonthIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '980 teams'
   },
   {
@@ -47,8 +45,7 @@ const initialTemplates = [
     title: 'Product Roadmap',
     category: 'Product',
     description: 'Align your engineering team on product goals, features, and release schedules.',
-    icon: <MapIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+    icon: <MapIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '2.1k teams'
   },
   {
@@ -56,8 +53,7 @@ const initialTemplates = [
     title: 'Sprint Planning',
     category: 'Engineering',
     description: 'Agile framework setup with Backlog, In Progress, Review, and Done columns.',
-    icon: <SpeedIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+    icon: <SpeedIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '3.5k teams'
   },
   {
@@ -65,8 +61,7 @@ const initialTemplates = [
     title: 'Bug Tracking',
     category: 'Engineering',
     description: 'Capture, categorize, and resolve software bugs systematically.',
-    icon: <BugReportIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
+    icon: <BugReportIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '1.1k teams'
   },
   {
@@ -74,8 +69,7 @@ const initialTemplates = [
     title: 'Marketing Campaign',
     category: 'Marketing',
     description: 'Coordinate campaign deliverables, ad assets, and influencer outreach.',
-    icon: <CampaignIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #9333ea 0%, #c084fc 100%)',
+    icon: <CampaignIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '870 teams'
   },
   {
@@ -83,8 +77,7 @@ const initialTemplates = [
     title: 'Event Planning',
     category: 'Operations',
     description: 'Organize speakers, catering, venues, and schedule for your next event.',
-    icon: <EventIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #0891b2 0%, #06b6d4 100%)',
+    icon: <EventIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '650 teams'
   },
   {
@@ -92,8 +85,7 @@ const initialTemplates = [
     title: 'Personal Organizer',
     category: 'Personal',
     description: 'Manage daily routines, habits, fitness goals, and personal notes.',
-    icon: <PersonIcon sx={{ fontSize: 32, color: 'white' }} />,
-    bg: 'linear-gradient(135deg, #64748b 0%, #475569 100%)',
+    icon: <PersonIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
     boardCount: '4.2k users'
   }
 ]
@@ -144,27 +136,46 @@ const TemplatesTab = () => {
           onChange={(e) => setSearchQuery(e.target.value)}
           InputProps={{
             startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: 'text.secondary' }} />
+              <InputAdornment position="start" sx={{ pl: 0.5 }}>
+                <SearchIcon sx={{ color: 'text.secondary', fontSize: '1.1rem' }} />
               </InputAdornment>
             )
           }}
-          sx={{ minWidth: 280, flex: 1 }}
+          sx={{
+            minWidth: 280,
+            flex: 1,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '999px',
+              bgcolor: (theme) => theme.palette.obsidian.soft
+            }
+          }}
         />
 
         {/* Category Chips */}
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          {categories.map((cat) => (
-            <Chip
-              key={cat}
-              label={cat}
-              clickable
-              onClick={() => setSelectedCategory(cat)}
-              color={selectedCategory === cat ? 'primary' : 'default'}
-              variant={selectedCategory === cat ? 'filled' : 'outlined'}
-              sx={{ borderRadius: '16px', fontWeight: 600 }}
-            />
-          ))}
+          {categories.map((cat) => {
+            const isSelected = selectedCategory === cat
+            return (
+              <Chip
+                key={cat}
+                label={cat}
+                clickable
+                onClick={() => setSelectedCategory(cat)}
+                variant={isSelected ? 'filled' : 'outlined'}
+                sx={{
+                  borderRadius: '999px',
+                  fontWeight: 500,
+                  bgcolor: isSelected ? 'primary.main' : (theme) => theme.palette.obsidian.chip,
+                  color: isSelected ? 'primary.contrastText' : 'text.primary',
+                  borderColor: (theme) => theme.palette.obsidian.border,
+                  '&:hover': {
+                    bgcolor: isSelected ? 'primary.main' : (theme) => theme.palette.obsidian.chipHover,
+                    opacity: isSelected ? 0.9 : 1
+                  }
+                }}
+              />
+            )
+          })}
         </Box>
       </Box>
 
@@ -175,41 +186,62 @@ const TemplatesTab = () => {
             <Card
               sx={{
                 height: '100%',
-                borderRadius: 3,
+                borderRadius: '16px',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-                transition: 'all 0.3s ease',
+                bgcolor: (theme) => theme.palette.obsidian.card,
+                border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                boxShadow: (theme) => theme.palette.obsidian.shadowCard,
+                transition: 'all 0.2s ease',
                 '&:hover': {
-                  transform: 'translateY(-4px)',
-                  boxShadow: 6
+                  transform: 'translateY(-2px)',
+                  boxShadow: (theme) => theme.palette.obsidian.shadowCardHover,
+                  borderColor: (theme) => theme.palette.obsidian.borderStrong
                 }
               }}
             >
-              {/* Header Gradient & Icon */}
+              {/* Flat Neutral Header & Icon */}
               <Box
                 sx={{
-                  background: tpl.bg,
-                  p: 3,
+                  bgcolor: (theme) => theme.palette.obsidian.soft,
+                  borderBottom: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                  p: 2.5,
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center'
                 }}
               >
-                <Box sx={{ p: 1, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(4px)' }}>
+                <Box
+                  sx={{
+                    p: 1.25,
+                    borderRadius: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    bgcolor: (theme) => theme.palette.obsidian.card,
+                    border: (theme) => `1px solid ${theme.palette.obsidian.border}`
+                  }}
+                >
                   {tpl.icon}
                 </Box>
                 <Chip
                   label={tpl.category}
                   size="small"
-                  sx={{ backgroundColor: 'rgba(255,255,255,0.25)', color: 'white', fontWeight: 600 }}
+                  sx={{
+                    bgcolor: (theme) => theme.palette.obsidian.chip,
+                    border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                    color: 'text.secondary',
+                    fontWeight: 500,
+                    borderRadius: '999px'
+                  }}
                 />
               </Box>
 
               {/* Card Body */}
               <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: 2.5 }}>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
                     {tpl.title}
                   </Typography>
                   <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.875rem', mb: 2 }}>
@@ -217,18 +249,19 @@ const TemplatesTab = () => {
                   </Typography>
                 </Box>
 
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 1.5, borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}` }}>
                   <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
                     {tpl.boardCount}
                   </Typography>
                   <Button
                     size="small"
                     variant="contained"
+                    color="primary"
                     onClick={() => {
                       setSelectedTemplate(tpl)
                       setNewBoardName(tpl.title)
                     }}
-                    sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
+                    sx={{ borderRadius: '999px', px: 2, fontWeight: 500 }}
                   >
                     Use Template
                   </Button>
@@ -259,11 +292,11 @@ const TemplatesTab = () => {
             />
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setSelectedTemplate(null)} color="inherit">
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setSelectedTemplate(null)} variant="outlined" size="small">
             Cancel
           </Button>
-          <Button onClick={handleUseTemplate} variant="contained">
+          <Button onClick={handleUseTemplate} variant="contained" color="primary" size="small">
             Create Board
           </Button>
         </DialogActions>

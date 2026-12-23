@@ -11,6 +11,7 @@ import LockIcon from '@mui/icons-material/Lock'
 import VpnKeyIcon from '@mui/icons-material/VpnKey'
 import PasswordIcon from '@mui/icons-material/Password'
 import ShieldIcon from '@mui/icons-material/Shield'
+import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined'
 import InputAdornment from '@mui/material/InputAdornment'
 import { useForm } from 'react-hook-form'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -58,21 +59,21 @@ const Security = () => {
             maxWidth: 600,
             mx: 'auto',
             p: 4,
-            backgroundColor: '#1A2540',
-            borderRadius: 4,
-            border: '1px solid rgba(59, 130, 246, 0.1)',
-            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.3)'
+            backgroundColor: (theme) => theme.palette.obsidian.card,
+            borderRadius: '20px',
+            border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+            boxShadow: (theme) => theme.palette.obsidian.shadowCard
           }}
         >
           {/* Header */}
           <Box sx={{ mb: 4 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-              <LockIcon sx={{ color: '#3B82F6', fontSize: '1.8rem' }} />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.75 }}>
+              <LockIcon sx={{ color: 'text.primary', fontSize: '1.6rem' }} />
               <Typography
                 variant='h6'
                 sx={{
-                  color: '#F8FAFC',
-                  fontWeight: 700
+                  color: 'text.primary',
+                  fontWeight: 600
                 }}
               >
                 Bảo mật tài khoản
@@ -81,7 +82,7 @@ const Security = () => {
             <Typography
               variant='body2'
               sx={{
-                color: '#CBD5E1',
+                color: 'text.secondary',
                 ml: 4.5
               }}
             >
@@ -89,16 +90,16 @@ const Security = () => {
             </Typography>
           </Box>
 
-          <Divider sx={{ borderColor: 'rgba(59, 130, 246, 0.1)', mb: 4 }} />
+          <Divider sx={{ borderColor: (theme) => theme.palette.obsidian.border, mb: 4 }} />
 
           {/* Change Password Section */}
           <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-              <VpnKeyIcon sx={{ color: '#EC4899' }} />
+              <VpnKeyIcon sx={{ color: 'text.secondary' }} />
               <Typography
                 variant='subtitle1'
                 sx={{
-                  color: '#F8FAFC',
+                  color: 'text.primary',
                   fontWeight: 600
                 }}
               >
@@ -112,7 +113,7 @@ const Security = () => {
                 <Typography
                   variant='body2'
                   sx={{
-                    color: '#CBD5E1',
+                    color: 'text.secondary',
                     mb: 1,
                     fontWeight: 500,
                     fontSize: '0.875rem'
@@ -136,8 +137,8 @@ const Security = () => {
                   })}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position='start' sx={{ mr: 0.5, color: '#EC4899' }}>
-                        <LockIcon />
+                      <InputAdornment position='start' sx={{ mr: 0.5, color: 'text.secondary' }}>
+                        <LockIcon fontSize='small' />
                       </InputAdornment>
                     ),
                     endAdornment: (
@@ -153,19 +154,18 @@ const Security = () => {
                   }}
                   sx={{
                     '& .MuiOutlinedInput-root': {
-                      color: '#F8FAFC',
-                      backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                      border: '1px solid rgba(59, 130, 246, 0.2)',
-                      borderRadius: '8px',
-                      transition: 'all 0.3s ease',
-                      '&:hover': {
-                        borderColor: 'rgba(59, 130, 246, 0.4)',
-                        backgroundColor: 'rgba(15, 23, 42, 0.7)'
+                      color: 'text.primary',
+                      backgroundColor: (theme) => theme.palette.obsidian.soft,
+                      borderRadius: '12px',
+                      '& fieldset': {
+                        borderColor: (theme) => theme.palette.obsidian.border
                       },
-                      '&.Mui-focused': {
-                        borderColor: '#3B82F6',
-                        backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                        boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
+                      '&:hover fieldset': {
+                        borderColor: (theme) => theme.palette.obsidian.borderStrong
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: 'text.primary',
+                        borderWidth: '1px'
                       }
                     },
                     '& .MuiOutlinedInput-input': {
@@ -173,7 +173,7 @@ const Security = () => {
                       fontSize: '0.95rem'
                     },
                     '& .MuiOutlinedInput-input::placeholder': {
-                      color: '#64748B',
+                      color: 'text.disabled',
                       opacity: 1
                     }
                   }}
@@ -186,7 +186,7 @@ const Security = () => {
                 <Typography
                   variant='body2'
                   sx={{
-                    color: '#CBD5E1',
+                    color: 'text.secondary',
                     mb: 1,
                     fontWeight: 500,
                     fontSize: '0.875rem'
@@ -208,7 +208,7 @@ const Security = () => {
                   })}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position='start' sx={{ mr: 0.5, color: '#EC4899' }}>
+                      <InputAdornment position='start' sx={{ mr: 0.5, color: 'text.secondary' }}>
                         <PasswordIcon fontSize='small' />
                       </InputAdornment>
                     ),
@@ -225,19 +225,18 @@ const Security = () => {
                   }}
                   sx={{
                     '& .MuiOutlinedInput-root': {
-                      color: '#F8FAFC',
-                      backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                      border: '1px solid rgba(59, 130, 246, 0.2)',
-                      borderRadius: '8px',
-                      transition: 'all 0.3s ease',
-                      '&:hover': {
-                        borderColor: 'rgba(59, 130, 246, 0.4)',
-                        backgroundColor: 'rgba(15, 23, 42, 0.7)'
+                      color: 'text.primary',
+                      backgroundColor: (theme) => theme.palette.obsidian.soft,
+                      borderRadius: '12px',
+                      '& fieldset': {
+                        borderColor: (theme) => theme.palette.obsidian.border
                       },
-                      '&.Mui-focused': {
-                        borderColor: '#3B82F6',
-                        backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                        boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
+                      '&:hover fieldset': {
+                        borderColor: (theme) => theme.palette.obsidian.borderStrong
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: 'text.primary',
+                        borderWidth: '1px'
                       }
                     },
                     '& .MuiOutlinedInput-input': {
@@ -245,7 +244,7 @@ const Security = () => {
                       fontSize: '0.95rem'
                     },
                     '& .MuiOutlinedInput-input::placeholder': {
-                      color: '#64748B',
+                      color: 'text.disabled',
                       opacity: 1
                     }
                   }}
@@ -258,7 +257,7 @@ const Security = () => {
                 <Typography
                   variant='body2'
                   sx={{
-                    color: '#CBD5E1',
+                    color: 'text.secondary',
                     mb: 1,
                     fontWeight: 500,
                     fontSize: '0.875rem'
@@ -282,7 +281,7 @@ const Security = () => {
                   })}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position='start' sx={{ mr: 0.5, color: '#EC4899' }}>
+                      <InputAdornment position='start' sx={{ mr: 0.5, color: 'text.secondary' }}>
                         <ShieldIcon fontSize='small' />
                       </InputAdornment>
                     ),
@@ -299,19 +298,18 @@ const Security = () => {
                   }}
                   sx={{
                     '& .MuiOutlinedInput-root': {
-                      color: '#F8FAFC',
-                      backgroundColor: 'rgba(15, 23, 42, 0.5)',
-                      border: '1px solid rgba(59, 130, 246, 0.2)',
-                      borderRadius: '8px',
-                      transition: 'all 0.3s ease',
-                      '&:hover': {
-                        borderColor: 'rgba(59, 130, 246, 0.4)',
-                        backgroundColor: 'rgba(15, 23, 42, 0.7)'
+                      color: 'text.primary',
+                      backgroundColor: (theme) => theme.palette.obsidian.soft,
+                      borderRadius: '12px',
+                      '& fieldset': {
+                        borderColor: (theme) => theme.palette.obsidian.border
                       },
-                      '&.Mui-focused': {
-                        borderColor: '#3B82F6',
-                        backgroundColor: 'rgba(15, 23, 42, 0.8)',
-                        boxShadow: '0 0 0 3px rgba(59, 130, 246, 0.1)'
+                      '&:hover fieldset': {
+                        borderColor: (theme) => theme.palette.obsidian.borderStrong
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: 'text.primary',
+                        borderWidth: '1px'
                       }
                     },
                     '& .MuiOutlinedInput-input': {
@@ -319,7 +317,7 @@ const Security = () => {
                       fontSize: '0.95rem'
                     },
                     '& .MuiOutlinedInput-input::placeholder': {
-                      color: '#64748B',
+                      color: 'text.disabled',
                       opacity: 1
                     }
                   }}
@@ -333,27 +331,19 @@ const Security = () => {
               fullWidth
               disabled={isLoading}
               variant='contained'
+              color='primary'
               type='submit'
               sx={{
                 mt: 3,
-                background: 'linear-gradient(135deg, #EC4899 0%, #DB2777 100%)',
-                color: '#FFFFFF',
-                py: 1.5,
-                fontSize: '1rem',
+                py: 1.35,
+                fontSize: '0.95rem',
                 fontWeight: 600,
-                textTransform: 'none',
-                borderRadius: '8px',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #F472B6 0%, #EC4899 100%)',
-                  boxShadow: '0 8px 16px rgba(236, 72, 153, 0.4)',
-                  transform: 'translateY(-2px)'
-                },
-                transition: 'all 0.3s ease'
+                borderRadius: '999px'
               }}
             >
               {isLoading ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <CircularProgress size={20} sx={{ color: 'pink' }} />
+                  <CircularProgress size={18} sx={{ color: 'primary.contrastText' }} />
                   Đang cập nhật...
                 </Box>
               ) : (
@@ -363,32 +353,34 @@ const Security = () => {
           </Box>
 
           {/* Security Tips */}
-          <Box sx={{ mt: 4, pt: 3, borderTop: '1px solid rgba(59, 130, 246, 0.1)' }}>
-            <Typography
-              variant='subtitle2'
-              sx={{
-                color: '#F8FAFC',
-                fontWeight: 600,
-                mb: 1.5
-              }}
-            >
-              💡 Lời khuyên bảo mật
-            </Typography>
+          <Box sx={{ mt: 4, pt: 3, borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}` }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+              <LightbulbOutlinedIcon fontSize='small' sx={{ color: 'text.secondary' }} />
+              <Typography
+                variant='subtitle2'
+                sx={{
+                  color: 'text.primary',
+                  fontWeight: 600
+                }}
+              >
+                Lời khuyên bảo mật
+              </Typography>
+            </Box>
             <Stack spacing={1.2}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#CBD5E1' }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#3B82F6' }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
                 <Typography variant='body2'>Sử dụng mật khẩu mạnh tối thiểu 8 ký tự.</Typography>
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#CBD5E1' }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#EC4899' }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
                 <Typography variant='body2'>Kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt.</Typography>
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#CBD5E1' }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#3B82F6' }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
                 <Typography variant='body2'>Tránh dùng thông tin cá nhân dễ đoán.</Typography>
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#CBD5E1' }}>
-                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: '#EC4899' }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
+                <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
                 <Typography variant='body2'>Thay đổi mật khẩu định kỳ mỗi 3–6 tháng.</Typography>
               </Box>
             </Stack>
