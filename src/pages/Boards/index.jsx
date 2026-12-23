@@ -7,10 +7,12 @@ import GroupIcon from '@mui/icons-material/Group'
 import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import DeleteIcon from '@mui/icons-material/Delete'
 import CollectionsBookmarkIcon from '@mui/icons-material/CollectionsBookmark'
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined'
 import Tab from '@mui/material/Tab'
 import TabContext from '@mui/lab/TabContext'
 import TabList from '@mui/lab/TabList'
 import BoardsTab from '~/components/BoardTab/Boards'
+import PersonalCalendarTab from '~/components/BoardTab/PersonalCalendarTab'
 import MembersTab from '~/components/BoardTab/MembersTab'
 import RecentlyTab from '~/components/BoardTab/RecentlyTab'
 import TemplatesTab from '~/components/BoardTab/TemplatesTab'
@@ -26,6 +28,7 @@ import { useLanguage } from '~/i18n'
 
 const TABS = {
   BOARDS_TAB: 'boards',
+  CALENDAR_TAB: 'calendar',
   MEMBER_TAB: 'members',
   RECENTLY_TAB: 'recently',
   TEMPLATE_TAB: 'templates',
@@ -38,6 +41,8 @@ const Boards = () => {
   const location = useLocation()
   const dispatch = useDispatch()
   const getDefaultURL = () => {
+    if (location.pathname.includes(TABS.CALENDAR_TAB)) return TABS.CALENDAR_TAB
+    if (location.pathname.includes(TABS.MEMBER_TAB)) return TABS.MEMBER_TAB
     if (location.pathname.includes(TABS.RECENTLY_TAB)) return TABS.RECENTLY_TAB
     if (location.pathname.includes(TABS.TEMPLATE_TAB)) return TABS.TEMPLATE_TAB
     if (location.pathname.includes(TABS.TRASH_TAB)) return TABS.TRASH_TAB
@@ -128,6 +133,14 @@ const Boards = () => {
               />
 
               <Tab
+                icon={<CalendarMonthOutlinedIcon />}
+                iconPosition="start"
+                label={tr('Lịch cá nhân', 'My Calendar')}
+                value={TABS.CALENDAR_TAB}
+                component={Link} to='/boards/calendar'
+              />
+
+              <Tab
                 icon={<GroupIcon />}
                 iconPosition="start"
                 label={tr('Thành viên', 'Members')}
@@ -177,6 +190,10 @@ const Boards = () => {
               <BoardsTab
               // refreshKey={boardsRefreshKey}
               />
+            </TabPanel>
+
+            <TabPanel value={TABS.CALENDAR_TAB} sx={{ p: { xs: 1.5, md: 2.5 } }}>
+              <PersonalCalendarTab />
             </TabPanel>
 
             <TabPanel value={TABS.MEMBER_TAB}>

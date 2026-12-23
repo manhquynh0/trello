@@ -4,6 +4,8 @@ import Container from '@mui/material/Container'
 import BoardBar from './BoardBar/BoardBar'
 import AppBar from '~/components/AppBar'
 import BoardContent from './BoardContent/BoardContent'
+import BoardCalendarView from './BoardViews/BoardCalendarView'
+import BoardTimelineView from './BoardViews/BoardTimelineView'
 import { updateBoardDetaislApi, updateColumnDetaislApi, moveCardtoDifferentColumnApi, fetchFilteredBoardApi, fetchBoardAutomationsApi } from '~/apis'
 import React from 'react'
 import { cloneDeep } from 'lodash'
@@ -41,6 +43,7 @@ function Board() {
   const { boardId } = useParams()
   const [filters, setFilters] = React.useState(EMPTY_FILTERS)
   const [filteredBoard, setFilteredBoard] = React.useState(null)
+  const [viewMode, setViewMode] = React.useState('board')
   const automationRulesRef = React.useRef([])
   const dragSyncTimerRef = React.useRef(null)
 
@@ -79,6 +82,7 @@ function Board() {
     dispatch(fetchBoardDetailsAPI(boardId))
     setFilters(EMPTY_FILTERS)
     setFilteredBoard(null)
+    setViewMode('board')
   }, [dispatch, boardId])
 
   const hasActiveFilters = Object.entries(filters).some(([key, value]) => key === 'search' ? value.trim() : value !== 'all' && value !== 'any')
@@ -276,13 +280,29 @@ function Board() {
     }}>
       {card && < ActiveCard />}
       <AppBar />
-      <BoardBar board={board} filters={filters} onApplyFilters={setFilters} />
-      <BoardContent board={filteredBoard || board}
-        isFiltering={hasActiveFilters}
-        moveColumns={moveColumns}
-        moveCards={moveCards}
-        moveCardBetweenDifferentColumns={moveCardBetweenDifferentColumns}
+      <BoardBar
+        board={board}
+        filters={filters}
+        onApplyFilters={setFilters}
+        viewMode={viewMode}
+        onChangeViewMode={setViewMode}
+        onCardRestored={() => dispatch(fetchBoardDetailsAPI(boardId))}
       />
+      {viewMode === 'board' && (
+        <BoardContent
+          board={filteredBoard || board}
+          isFiltering={hasActiveFilters}
+          moveColumns={moveColumns}
+          moveCards={moveCards}
+          moveCardBetweenDifferentColumns={moveCardBetweenDifferentColumns}
+        />
+      )}
+      {viewMode === 'calendar' && (
+        <BoardCalendarView board={filteredBoard || board} />
+      )}
+      {viewMode === 'timeline' && (
+        <BoardTimelineView board={filteredBoard || board} />
+      )}
     </Container >
   )
 }

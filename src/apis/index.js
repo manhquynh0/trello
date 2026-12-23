@@ -4,7 +4,15 @@ export {
   fetchFilteredBoardApi, archiveBoardApi, undoBoardApi, createdNewBoardsApi,
   inviteUserToBoardApi
 } from './boardApi'
-export { updateCardDetaislApi, createdNewCardAPI, archiveCardApi } from './cardApi'
+export {
+  updateCardDetaislApi,
+  createdNewCardAPI,
+  archiveCardApi,
+  fetchArchivedCardsApi,
+  restoreCardApi,
+  deleteCardPermanentlyApi,
+  fetchMyCalendarCardsApi
+} from './cardApi'
 export { deleteColumnApi, updateColumnDetaislApi, createdNewColumnAPI } from './columnApi'
 export { createdAttachmentApi, deleteAttachmentApi } from './attachmemtApi'
 export {

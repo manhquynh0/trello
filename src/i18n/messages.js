@@ -105,6 +105,8 @@ export const MESSAGE_PAIRS = [
   ['columnId không hợp lệ!', 'Invalid columnId!'],
   ['ruleId không hợp lệ!', 'Invalid ruleId!'],
   ['Card Not Found!', 'Không tìm thấy thẻ!'],
+  ['Cột gốc không còn tồn tại để khôi phục thẻ!', 'The original column no longer exists!'],
+  ['Chỉ có thể xóa vĩnh viễn thẻ đã lưu trữ!', 'Only archived cards can be permanently deleted!'],
   ['Board Not Found', 'Không tìm thấy bảng!'],
   ['Board not Found!!!', 'Không tìm thấy bảng!'],
   ['Invitation not Found!!!', 'Không tìm thấy lời mời!'],

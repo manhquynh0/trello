@@ -24,9 +24,17 @@ import Stack from '@mui/material/Stack'
 import Avatar from '@mui/material/Avatar'
 import AvatarGroup from '@mui/material/AvatarGroup'
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined'
+import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined'
 import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined'
 import LinearProgress from '@mui/material/LinearProgress'
 import { useLanguage } from '~/i18n'
+
+const PRIORITY_META = {
+  P0: { color: '#C24136', vi: 'Khẩn cấp', en: 'Critical' },
+  P1: { color: '#B8791F', vi: 'Cao', en: 'High' },
+  P2: { color: '#3B82F6', vi: 'Trung bình', en: 'Medium' },
+  P3: { color: 'text.secondary', vi: 'Thấp', en: 'Low' }
+}
 function Cards({ card }) {
   const { lang } = useLanguage()
   const tr = (vi, en) => (lang === 'en' ? en : vi)
@@ -64,9 +72,11 @@ function Cards({ card }) {
   const hasChecklist = !!card?.checkList?.length || totalChecklistItems > 0
   const isChecklistAllDone = totalChecklistItems > 0 && doneChecklistItems === totalChecklistItems
   const checklistPct = totalChecklistItems ? Math.round((doneChecklistItems / totalChecklistItems) * 100) : 0
+  const hasEstimatedHours = card?.estimatedHours !== null && card?.estimatedHours !== undefined
+  const priorityInfo = card?.priority ? PRIORITY_META[card.priority] : null
 
   const ShouldShowCardActions = () => {
-    return !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length || !!card?.description?.length || hasChecklist
+    return !!card?.memberIds?.length || !!card?.comments?.length || !!card?.attachments?.length || !!card?.description?.length || hasChecklist || !!card?.priority || hasEstimatedHours
   }
   const setActiveCard = () => {
     // 1. Cập nhật card tạm thời vào redux để mở Modal ngay tức thì cho giao diện mượt
@@ -256,14 +266,56 @@ function Cards({ card }) {
         </Box>
 
       </CardContent>
-      {(ShouldShowCardActions() || dueDate) && <CardActions disableSpacing sx={{ px: 1.5, pt: 0, pb: 1.25, minHeight: 28, justifyContent: 'space-between' }}>
+      {(ShouldShowCardActions() || dueDate) && <CardActions disableSpacing sx={{ px: 1.5, pt: 0, pb: 1.25, minHeight: 28, justifyContent: 'space-between', flexWrap: 'wrap', gap: 0.75 }}>
         {!!cardMembers.length && <AvatarGroup max={3} sx={{ '& .MuiAvatar-root': { width: 22, height: 22, fontSize: 10, border: (theme) => `1.5px solid ${theme.palette.obsidian.card}`, bgcolor: 'obsidian.chip', color: 'text.primary' } }}>
           {cardMembers.map((member, index) => {
             const display = formatMember(member, index)
             return <Avatar key={member._id} alt={display.name} src={member?.avatar || 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTR_yi80uKEijqvut7Wq4j66q7Pgva_tQAgzPaBlSTDB0nsMvnfuR0e9g0E34yBoJJxntHaFAFWOUA7yAbaU22tZ3qOwI_BYQl65mHo7tNe&s=10'}>{display.initials}</Avatar>
           })}
         </AvatarGroup>}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', ml: 'auto' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, color: 'text.secondary', ml: 'auto' }}>
+          {card?.priority && (
+            <Tooltip title={priorityInfo ? `${card.priority} · ${tr(priorityInfo.vi, priorityInfo.en)}` : card.priority} placement="top">
+              <Chip
+                size="small"
+                icon={
+                  <Box
+                    component="span"
+                    sx={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      bgcolor: priorityInfo?.color || 'text.secondary',
+                      ml: '6px !important',
+                      flexShrink: 0
+                    }}
+                  />
+                }
+                label={card.priority}
+                sx={{
+                  height: 20,
+                  bgcolor: 'obsidian.chip',
+                  color: 'text.primary',
+                  border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                  fontSize: '0.6875rem',
+                  fontWeight: 600,
+                  borderRadius: '999px',
+                  '& .MuiChip-label': {
+                    px: 0.85,
+                    pl: 0.6
+                  }
+                }}
+              />
+            </Tooltip>
+          )}
+          {hasEstimatedHours && (
+            <Tooltip title={tr('Giờ ước tính', 'Estimated hours')} placement="top">
+              <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}>
+                <AccessTimeOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />
+                {card.estimatedHours}h
+              </Box>
+            </Tooltip>
+          )}
           {dueDate && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><CalendarMonthOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{new Date(dueDate).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN')}</Box>}
           {hasChecklist && (
             <Tooltip title={tr('Tiến độ checklist', 'Checklist progress')} placement="top">

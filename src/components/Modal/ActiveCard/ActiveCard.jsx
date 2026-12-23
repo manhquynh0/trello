@@ -31,6 +31,10 @@ import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutl
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
+import TextFieldsIcon from '@mui/icons-material/TextFields'
+import NumbersIcon from '@mui/icons-material/Numbers'
+import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined'
+import LinkIcon from '@mui/icons-material/Link'
 
 import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 import VisuallyHiddenInput from '~/components/Form/VisuallyHiddenInput'
@@ -85,6 +89,83 @@ const SidebarItem = styled(Box)(({ theme }) => ({
     borderColor: theme.palette.primary.main
   }
 }))
+
+const PRIORITY_META = {
+  P0: { color: '#C24136', vi: 'Khẩn cấp', en: 'Critical' },
+  P1: { color: '#B8791F', vi: 'Cao', en: 'High' },
+  P2: { color: '#3B82F6', vi: 'Trung bình', en: 'Medium' },
+  P3: { color: 'text.secondary', vi: 'Thấp', en: 'Low' }
+}
+
+const renderCustomFieldIcon = (type) => {
+  switch (type) {
+  case 'number':
+    return <NumbersIcon sx={{ fontSize: '15px !important' }} />
+  case 'checkbox':
+    return <CheckBoxOutlinedIcon sx={{ fontSize: '15px !important' }} />
+  case 'date':
+    return <CalendarMonthOutlinedIcon sx={{ fontSize: '15px !important' }} />
+  case 'url':
+    return <LinkIcon sx={{ fontSize: '15px !important' }} />
+  default:
+    return <TextFieldsIcon sx={{ fontSize: '15px !important' }} />
+  }
+}
+
+const renderCustomFieldValue = (field, lang, tr) => {
+  if (field.type === 'checkbox') {
+    return (
+      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: field.value ? 'success.main' : 'text.secondary' }}>
+        {field.value ? tr('Có', 'Yes') : tr('Không', 'No')}
+      </Typography>
+    )
+  }
+  if (field.type === 'date') {
+    const parsed = field.value ? new Date(field.value) : null
+    const formatted = parsed && !Number.isNaN(parsed.getTime())
+      ? parsed.toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN')
+      : '—'
+    return <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: 'text.primary' }}>{formatted}</Typography>
+  }
+  if (field.type === 'url') {
+    const urlText = typeof field.value === 'string' ? field.value.trim() : ''
+    const isSafeHttp = /^https?:\/\//i.test(urlText)
+    if (isSafeHttp) {
+      return (
+        <Typography
+          component="a"
+          href={urlText}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          sx={{
+            display: 'block',
+            fontSize: 13.5,
+            fontWeight: 600,
+            color: 'primary.main',
+            textDecoration: 'underline',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap'
+          }}
+        >
+          {urlText}
+        </Typography>
+      )
+    }
+    return (
+      <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: urlText ? 'text.primary' : 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {urlText || '—'}
+      </Typography>
+    )
+  }
+  const hasVal = field.value !== null && field.value !== undefined && field.value !== ''
+  return (
+    <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: hasVal ? 'text.primary' : 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      {hasVal ? String(field.value) : '—'}
+    </Typography>
+  )
+}
 
 /**
  * Note: Modal là một low-component mà bọn MUI sử dụng bên trong những thứ như Dialog,
@@ -268,6 +349,8 @@ function ActiveCard() {
   const overallChecklistPct = totalChecklistItems
     ? Math.round((doneChecklistItems / totalChecklistItems) * 100)
     : 0
+  const priorityInfo = card?.priority ? PRIORITY_META[card.priority] : null
+  const hasEstimatedHours = card?.estimatedHours !== null && card?.estimatedHours !== undefined
 
   return (
     <Modal
@@ -363,6 +446,73 @@ function ActiveCard() {
             }
             <span>{card?.isComplete ? tr('Hoàn thành', 'Completed') : tr('Chưa hoàn thành', 'Incomplete')}</span>
           </Box>
+          {card?.priority && (
+            <Box
+              component="button"
+              type="button"
+              onClick={handleToggleCustomField}
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.75,
+                px: 1.5,
+                py: 0.45,
+                borderRadius: '999px',
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                bgcolor: 'obsidian.chip',
+                color: 'text.primary',
+                transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                '&:hover': {
+                  bgcolor: 'obsidian.chipHover',
+                  borderColor: (theme) => theme.palette.obsidian.borderStrong
+                }
+              }}
+            >
+              <Box
+                component="span"
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  bgcolor: priorityInfo?.color || 'text.secondary',
+                  flexShrink: 0
+                }}
+              />
+              <span>{priorityInfo ? `${card.priority} · ${tr(priorityInfo.vi, priorityInfo.en)}` : card.priority}</span>
+            </Box>
+          )}
+          {hasEstimatedHours && (
+            <Box
+              component="button"
+              type="button"
+              onClick={handleToggleCustomField}
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.6,
+                px: 1.5,
+                py: 0.45,
+                borderRadius: '999px',
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                bgcolor: 'obsidian.chip',
+                color: 'text.primary',
+                transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                '&:hover': {
+                  bgcolor: 'obsidian.chipHover',
+                  borderColor: (theme) => theme.palette.obsidian.borderStrong
+                }
+              }}
+            >
+              <AccessTimeOutlinedIcon sx={{ fontSize: '14px !important', color: 'text.secondary' }} />
+              <span>{card.estimatedHours}h</span>
+            </Box>
+          )}
           {(card?.labels || []).filter(label => label.isActive).map(label => (
             <Box key={label._id} sx={{ px: 1.75, py: 0.45, borderRadius: '999px', color: '#fff', fontSize: 12.5, fontWeight: 600, backgroundColor: label.color }}>{label.name}</Box>
           ))}
@@ -411,6 +561,62 @@ function ActiveCard() {
 
               />
             </Box>
+
+            {card?.customFields?.length > 0 && (
+              <Box sx={{ mb: 3, p: 2.25, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '16px', bgcolor: 'obsidian.soft' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <AutoFixHighOutlinedIcon sx={{ color: 'text.secondary' }} />
+                    <Typography sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>{tr('Trường tùy chỉnh', 'Custom Fields')}</Typography>
+                    <Typography sx={{ px: 1, py: 0.2, borderRadius: '999px', bgcolor: 'obsidian.chip', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, color: 'text.secondary', fontSize: 12, fontWeight: 600 }}>
+                      {card.customFields.length}
+                    </Typography>
+                  </Box>
+                  <Box
+                    onClick={handleToggleCustomField}
+                    sx={{
+                      px: 1.5,
+                      py: 0.5,
+                      borderRadius: '999px',
+                      border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                      bgcolor: 'obsidian.card',
+                      color: 'text.primary',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      '&:hover': { bgcolor: 'obsidian.chipHover', borderColor: (theme) => theme.palette.obsidian.borderStrong }
+                    }}
+                  >
+                    {tr('Chỉnh sửa', 'Edit')}
+                  </Box>
+                </Box>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.25 }}>
+                  {card.customFields.map((field) => (
+                    <Box
+                      key={field._id}
+                      onClick={handleToggleCustomField}
+                      sx={{
+                        p: 1.25,
+                        borderRadius: '12px',
+                        bgcolor: 'obsidian.card',
+                        border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                        cursor: 'pointer',
+                        transition: 'border-color 0.15s ease, background-color 0.15s ease',
+                        '&:hover': { borderColor: (theme) => theme.palette.obsidian.borderStrong, bgcolor: 'obsidian.chip' }
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary', mb: 0.5 }}>
+                        {renderCustomFieldIcon(field.type)}
+                        <Typography sx={{ fontSize: 12, fontWeight: 500, color: 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {field.name}
+                        </Typography>
+                      </Box>
+                      {renderCustomFieldValue(field, lang, tr)}
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            )}
 
             <Box sx={{ mb: 3, p: 2.25, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '16px', bgcolor: 'obsidian.soft' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: totalChecklistItems > 0 ? 1 : 1.5 }}>
