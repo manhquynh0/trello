@@ -19,8 +19,11 @@ import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
 import BookmarkBorderOutlinedIcon from '@mui/icons-material/BookmarkBorderOutlined'
 import { useEffect, useState } from 'react'
+import { useLanguage } from '~/i18n'
 
 function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onApply }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const [draftFilters, setDraftFilters] = useState(filters)
 
   useEffect(() => {
@@ -64,15 +67,15 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
         <Box>
           <Typography sx={{ fontWeight: 600, fontSize: '20px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
-            <FilterAltOutlinedIcon sx={{ color: 'text.secondary' }} /> Lọc thẻ
+            <FilterAltOutlinedIcon sx={{ color: 'text.secondary' }} /> {tr('Lọc thẻ', 'Filter cards')}
           </Typography>
           <Typography sx={{ color: 'text.secondary', fontSize: '14px', mt: 0.5 }}>
-            Tìm các thẻ phù hợp với điều kiện bạn chọn.
+            {tr('Tìm các thẻ phù hợp với điều kiện bạn chọn.', 'Find cards matching your selected filters.')}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Button variant="outlined" onClick={clearFilters}>
-            Xóa tất cả
+            {tr('Xóa tất cả', 'Clear all')}
           </Button>
           <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
             <CloseIcon fontSize="small" />
@@ -82,10 +85,10 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
 
       {/* Search */}
       <Box sx={{ mb: 3 }}>
-        <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 1, color: 'text.primary' }}>Tìm kiếm</Typography>
+        <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 1, color: 'text.primary' }}>{tr('Tìm kiếm', 'Search')}</Typography>
         <TextField
           fullWidth
-          placeholder="Tìm thẻ..."
+          placeholder={tr('Tìm thẻ...', 'Search cards...')}
           value={draftFilters.search}
           onChange={event => updateFilter('search', event.target.value)}
           variant="outlined"
@@ -107,7 +110,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
             )
           }}
         />
-        <Typography sx={{ color: 'text.secondary', fontSize: '12px' }}>Tìm theo tiêu đề hoặc mô tả.</Typography>
+        <Typography sx={{ color: 'text.secondary', fontSize: '12px' }}>{tr('Tìm theo tiêu đề hoặc mô tả.', 'Search by title or description.')}</Typography>
       </Box>
 
       {/* Grid of filters */}
@@ -117,7 +120,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
           {/* Members */}
           <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
-              <PersonOutlineIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Thành viên
+              <PersonOutlineIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Thành viên', 'Members')}
             </Typography>
             <Select
               value={draftFilters.memberId}
@@ -134,7 +137,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
                 '& .MuiSvgIcon-root': { color: 'text.secondary' }
               }}
             >
-              <MenuItem value="all">Tất cả thành viên</MenuItem>
+              <MenuItem value="all">{tr('Tất cả thành viên', 'All members')}</MenuItem>
               {members.map(member => <MenuItem key={member._id} value={member._id}>{member.displayName || member.username || member.email}</MenuItem>)}
             </Select>
           </Box>
@@ -142,7 +145,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
           {/* Due date */}
           <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
-              <CalendarMonthIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Ngày hết hạn
+              <CalendarMonthIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Ngày hết hạn', 'Due date')}
             </Typography>
             <Select
               value={draftFilters.dueDate}
@@ -158,22 +161,22 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
                 '& .MuiSvgIcon-root': { color: 'text.secondary' }
               }}
             >
-              <MenuItem value="any">Bất kỳ thời điểm nào</MenuItem>
-              <MenuItem value="none">Chưa có ngày hạn</MenuItem>
-              <MenuItem value="overdue">Đã quá hạn</MenuItem>
-              <MenuItem value="today">Hết hạn hôm nay</MenuItem>
-              <MenuItem value="next7">Trong 7 ngày tới</MenuItem>
+              <MenuItem value="any">{tr('Bất kỳ thời điểm nào', 'Any time')}</MenuItem>
+              <MenuItem value="none">{tr('Chưa có ngày hạn', 'No due date')}</MenuItem>
+              <MenuItem value="overdue">{tr('Đã quá hạn', 'Overdue')}</MenuItem>
+              <MenuItem value="today">{tr('Hết hạn hôm nay', 'Due today')}</MenuItem>
+              <MenuItem value="next7">{tr('Trong 7 ngày tới', 'Next 7 days')}</MenuItem>
             </Select>
           </Box>
 
           {/* Card content */}
           <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
-              <DescriptionOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Nội dung thẻ
+              <DescriptionOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Nội dung thẻ', 'Card content')}
             </Typography>
             <TextField
               fullWidth
-              placeholder="Nhập từ khóa..."
+              placeholder={tr('Nhập từ khóa...', 'Enter keyword...')}
               value={draftFilters.search}
               onChange={event => updateFilter('search', event.target.value)}
               variant="outlined"
@@ -195,7 +198,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
           {/* Labels */}
           <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
-              <LocalOfferOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Nhãn
+              <LocalOfferOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Nhãn', 'Labels')}
             </Typography>
             <Select
               value={draftFilters.labelId}
@@ -212,7 +215,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
                 '& .MuiSvgIcon-root': { color: 'text.secondary' }
               }}
             >
-              <MenuItem value="all">Tất cả nhãn</MenuItem>
+              <MenuItem value="all">{tr('Tất cả nhãn', 'All labels')}</MenuItem>
               {labels.map(label => <MenuItem key={label._id} value={label._id}>{label.name}</MenuItem>)}
             </Select>
           </Box>
@@ -220,7 +223,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
           {/* Checklist */}
           <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
-              <TaskAltOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Checklist
+              <TaskAltOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Checklist', 'Checklist')}
             </Typography>
             <Select
               value={draftFilters.checklist}
@@ -236,18 +239,18 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
                 '& .MuiSvgIcon-root': { color: 'text.secondary' }
               }}
             >
-              <MenuItem value="any">Bất kỳ trạng thái nào</MenuItem>
-              <MenuItem value="with">Có checklist</MenuItem>
-              <MenuItem value="without">Không có checklist</MenuItem>
-              <MenuItem value="completed">Checklist đã hoàn tất</MenuItem>
-              <MenuItem value="incomplete">Checklist chưa hoàn tất</MenuItem>
+              <MenuItem value="any">{tr('Bất kỳ trạng thái nào', 'Any status')}</MenuItem>
+              <MenuItem value="with">{tr('Có checklist', 'Has checklist')}</MenuItem>
+              <MenuItem value="without">{tr('Không có checklist', 'No checklist')}</MenuItem>
+              <MenuItem value="completed">{tr('Checklist đã hoàn tất', 'Checklist completed')}</MenuItem>
+              <MenuItem value="incomplete">{tr('Checklist chưa hoàn tất', 'Checklist incomplete')}</MenuItem>
             </Select>
           </Box>
 
           {/* Attachments */}
           <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
             <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
-              <AttachFileOutlinedIcon fontSize="small" sx={{ color: 'text.secondary', transform: 'rotate(45deg)' }} /> Tệp đính kèm
+              <AttachFileOutlinedIcon fontSize="small" sx={{ color: 'text.secondary', transform: 'rotate(45deg)' }} /> {tr('Tệp đính kèm', 'Attachments')}
             </Typography>
             <Select
               value={draftFilters.attachments}
@@ -263,9 +266,9 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
                 '& .MuiSvgIcon-root': { color: 'text.secondary' }
               }}
             >
-              <MenuItem value="any">Bất kỳ</MenuItem>
-              <MenuItem value="with">Có tệp đính kèm</MenuItem>
-              <MenuItem value="without">Không có tệp đính kèm</MenuItem>
+              <MenuItem value="any">{tr('Bất kỳ', 'Any')}</MenuItem>
+              <MenuItem value="with">{tr('Có tệp đính kèm', 'Has attachments')}</MenuItem>
+              <MenuItem value="without">{tr('Không có tệp đính kèm', 'No attachments')}</MenuItem>
             </Select>
           </Box>
         </Box>
@@ -274,7 +277,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
       {/* Custom fields */}
       <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2, mb: 3 }}>
         <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
-          <TuneOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Trường tùy chỉnh
+          <TuneOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Trường tùy chỉnh', 'Custom fields')}
         </Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Select
@@ -290,7 +293,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
               '& .MuiSvgIcon-root': { color: 'text.secondary' }
             }}
           >
-            <MenuItem value="any">Bất kỳ trường nào</MenuItem>
+            <MenuItem value="any">{tr('Bất kỳ trường nào', 'Any field')}</MenuItem>
           </Select>
           <Select
             value="any"
@@ -305,10 +308,10 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
               '& .MuiSvgIcon-root': { color: 'text.secondary' }
             }}
           >
-            <MenuItem value="any">Bất kỳ giá trị nào</MenuItem>
+            <MenuItem value="any">{tr('Bất kỳ giá trị nào', 'Any value')}</MenuItem>
           </Select>
           <TextField
-            placeholder="Nhập giá trị..."
+            placeholder={tr('Nhập giá trị...', 'Enter value...')}
             variant="outlined"
             size="small"
             sx={{
@@ -327,14 +330,14 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
       {/* Footer */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 2, borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}` }}>
         <Button variant="outlined" startIcon={<BookmarkBorderOutlinedIcon />}>
-          Lưu bộ lọc
+          {tr('Lưu bộ lọc', 'Save filter')}
         </Button>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Button variant="outlined" onClick={onClose}>
-            Hủy
+            {tr('Hủy', 'Cancel')}
           </Button>
           <Button variant="contained" onClick={() => { onApply(draftFilters); onClose() }} startIcon={<FilterAltOutlinedIcon />}>
-            Áp dụng
+            {tr('Áp dụng', 'Apply')}
           </Button>
         </Box>
       </Box>

@@ -11,7 +11,10 @@ import {
 } from '~/redux/activeBoard/activeBoardSlice'
 import { useSelector } from 'react-redux'
 import { usePopover } from '~/customHooks/usePopover'
+import { useLanguage } from '~/i18n'
 function CardUserGroup({ cardMemberIds = [], onUpdateCardMember }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   /**
    * Xử lý Popover để ẩn hoặc hiện toàn bộ user trên một cái popup, tương tự docs để tham khảo ở đây:
    * https://mui.com/material-ui/react-popover/
@@ -57,7 +60,7 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMember }) {
       )}
 
       {/* Nút này để mở popover thêm member */}
-      <Tooltip title="Thêm thành viên">
+      <Tooltip title={tr('Thêm thành viên', 'Add members')}>
         <Box
           aria-describedby={popoverId}
           onClick={handleTogglePopover}

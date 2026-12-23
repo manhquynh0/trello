@@ -22,6 +22,7 @@ import CreatedBoard from './created'
 import Modal from '@mui/material/Modal'
 import { fetchBoardsAPI } from '~/redux/activeBoard/activeBoardSlice'
 import { useDispatch } from 'react-redux'
+import { useLanguage } from '~/i18n'
 
 const TABS = {
   BOARDS_TAB: 'boards',
@@ -32,6 +33,8 @@ const TABS = {
 }
 
 const Boards = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const location = useLocation()
   const dispatch = useDispatch()
   const getDefaultURL = () => {
@@ -80,7 +83,7 @@ const Boards = () => {
                 fontWeight: 500
               }}
             >
-              New Board
+              {tr('Tạo bảng mới', 'New Board')}
             </Button>
 
             {/* Menu Items as Tabs */}
@@ -119,7 +122,7 @@ const Boards = () => {
               <Tab
                 icon={<DashboardIcon />}
                 iconPosition="start"
-                label="Bảng"
+                label={tr('Bảng', 'Boards')}
                 value={TABS.BOARDS_TAB}
                 component={Link} to='/boards'
               />
@@ -127,7 +130,7 @@ const Boards = () => {
               <Tab
                 icon={<GroupIcon />}
                 iconPosition="start"
-                label="Thành viên"
+                label={tr('Thành viên', 'Members')}
                 value={TABS.MEMBER_TAB}
                 component={Link} to='/boards/members'
               />
@@ -135,7 +138,7 @@ const Boards = () => {
               <Tab
                 icon={<AccessTimeIcon />}
                 iconPosition="start"
-                label="Gần đây"
+                label={tr('Gần đây', 'Recently')}
                 value={TABS.RECENTLY_TAB}
                 component={Link} to='/boards/recently'
               />
@@ -143,7 +146,7 @@ const Boards = () => {
               <Tab
                 icon={<CollectionsBookmarkIcon />}
                 iconPosition="start"
-                label="Mẫu"
+                label={tr('Mẫu', 'Templates')}
                 value={TABS.TEMPLATE_TAB}
                 component={Link} to='/boards/templates'
               />
@@ -151,7 +154,7 @@ const Boards = () => {
               <Tab
                 icon={<DeleteIcon />}
                 iconPosition="start"
-                label="Thùng rác"
+                label={tr('Thùng rác', 'Trash')}
                 value={TABS.TRASH_TAB}
                 component={Link} to='/boards/trash'
               />

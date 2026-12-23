@@ -2,8 +2,11 @@ import Box from '@mui/material/Box'
 import Skeleton from '@mui/material/Skeleton'
 import CircularProgress from '@mui/material/CircularProgress'
 import Typography from '@mui/material/Typography'
+import { useLanguage } from '~/i18n'
 
 const LoadingPage = ({ caption }) => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   return (
     <Box sx={{ p: 3 }}>
       <Box
@@ -16,7 +19,11 @@ const LoadingPage = ({ caption }) => {
         }}
       >
         <CircularProgress size={50} thickness={4} />
-        <Typography>{caption}</Typography>
+        <Typography>
+          {caption && caption !== 'Chờ một xíu nhé ~'
+            ? caption
+            : tr('Chờ một xíu nhé ~', 'Please wait a moment ~')}
+        </Typography>
       </Box>
 
       <Skeleton

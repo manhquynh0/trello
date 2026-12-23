@@ -10,18 +10,21 @@ import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
 
 import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '~/redux/user/userSlice'
-
-const FILTER_TABS = [
-  { key: 'all', label: 'Tất cả' },
-  { key: 'comments', label: 'Bình luận' },
-  { key: 'activities', label: 'Nhật ký' }
-]
+import { useLanguage } from '~/i18n'
 
 const getItemTimestamp = (item) => item?.commentedAt || item?.commentAt || item?.createdAt || item?.timestamp || item?.updatedAt
 
 function CardActivitySection({ comments = [], activities = [], onUpdateComment }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const currentUser = useSelector(selectCurrentUser)
   const [activeTab, setActiveTab] = useState('all')
+
+  const filterTabs = [
+    { key: 'all', label: tr('Tất cả', 'All') },
+    { key: 'comments', label: tr('Bình luận', 'Comments') },
+    { key: 'activities', label: tr('Nhật ký', 'Activity') }
+  ]
 
   const handleAddCardComment = (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -76,12 +79,12 @@ function CardActivitySection({ comments = [], activities = [], onUpdateComment }
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 2 }}>
         <Avatar
           sx={{ width: 36, height: 36, cursor: 'pointer', border: (theme) => `1px solid ${theme.palette.obsidian.borderStrong}` }}
-          alt={currentUser?.displayName || 'user'}
+          alt={currentUser?.displayName || tr('người dùng', 'user')}
           src={currentUser?.avatar}
         />
         <TextField
           fullWidth
-          placeholder="Write a comment..."
+          placeholder={tr('Viết bình luận...', 'Write a comment...')}
           type="text"
           variant="outlined"
           multiline
@@ -99,7 +102,7 @@ function CardActivitySection({ comments = [], activities = [], onUpdateComment }
 
       {/* Pill filter tabs */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 2, flexWrap: 'wrap' }}>
-        {FILTER_TABS.map((tab) => {
+        {filterTabs.map((tab) => {
           const isActive = activeTab === tab.key
           return (
             <Box
@@ -133,17 +136,17 @@ function CardActivitySection({ comments = [], activities = [], onUpdateComment }
       {/* Hiển thị danh sách hoạt động & bình luận */}
       {timelineItems.length === 0 && (
         <Typography sx={{ pl: '45px', fontSize: '14px', fontWeight: 500, color: 'text.secondary' }}>
-          Chưa có hoạt động nào!
+          {tr('Chưa có hoạt động nào!', 'No activity yet!')}
         </Typography>
       )}
 
       {timelineItems.map((entry) => {
-        const formattedTime = entry._ts ? moment(entry._ts).format('llll') : ''
+        const formattedTime = entry._ts ? moment(entry._ts).format('DD/MM/YYYY HH:mm') : ''
 
         if (entry._kind === 'activity') {
           const isAutomation = entry?.type === 'AUTOMATION_EXECUTED'
           const actorName = entry?.userDisplayName || entry?.actor?.displayName || entry?.user?.displayName
-          const activityText = entry?.message || entry?.content || entry?.description || entry?.action || 'Cập nhật hoạt động thẻ'
+          const activityText = entry?.message || entry?.content || entry?.description || entry?.action || tr('Cập nhật hoạt động thẻ', 'Card activity updated')
 
           return (
             <Box

@@ -1,4 +1,4 @@
-
+﻿
 import Box from '@mui/material/Box'
 import Column from './Column/Column'
 import Button from '@mui/material/Button'
@@ -8,7 +8,7 @@ import { useState } from 'react'
 import TextField from '@mui/material/TextField'
 import CloseIcon from '@mui/icons-material/Close'
 import InputAdornment from '@mui/material/InputAdornment'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { isEmpty, cloneDeep } from 'lodash'
 import { createdNewColumnAPI } from '~/apis'
 import {
@@ -24,7 +24,10 @@ import {
 import { useDispatch, useSelector } from 'react-redux'
 import { usePermission } from '~/customHooks/usePermission'
 import { permission } from '~/config/rabcConfig'
+import { useLanguage } from '~/i18n'
 function ListColumns({ columns }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const board = useSelector(selectCurrentActiveBoard)
   const user = useSelector(selectCurrentUser)
   const dispatch = useDispatch()
@@ -58,7 +61,7 @@ function ListColumns({ columns }) {
     // newBoard.columns = newBoard.columns.concat([createdColumn])
     // newBoard.columnOrderIds = newBoard.columnOrderIds.concat([createdColumn._id])
 
-    toast.success('Created Successfully')
+    toast.success(tr('Tạo cột thành công', 'Created Successfully'))
     // setBoard(newBoard)
     dispatch(updateCurrentActiveBoard(newBoard))
     toggleOpenNewColumnForm()
@@ -112,7 +115,7 @@ function ListColumns({ columns }) {
                   }
                 }}
               >
-                Add new column
+                {tr('Thêm cột mới', 'Add new column')}
               </Button>
             )}
           </Box> :
@@ -138,7 +141,7 @@ function ListColumns({ columns }) {
                 id="outlined-basic"
                 size="small"
                 fullWidth
-                label="Enter Column Title"
+                label={tr('Nhập tên cột...', 'Enter Column Title')}
                 variant="outlined"
                 autoFocus
                 value={newColumnTitle}
@@ -178,7 +181,7 @@ function ListColumns({ columns }) {
                 py: 0.9
               }}
             >
-              Add new column
+              {tr('Thêm cột mới', 'Add new column')}
             </Button>
           </Box>}
 

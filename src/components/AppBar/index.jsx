@@ -1,6 +1,7 @@
 
 import Box from '@mui/material/Box'
 import ThemeSwitcher from '~/components/ModeSelect'
+import LanguageSwitcher from '~/components/LanguageSwitcher'
 import trello from '~/assets/trello.svg?react'
 import SvgIcon from '@mui/material/SvgIcon'
 import Typography from '@mui/material/Typography'
@@ -77,6 +78,7 @@ function AppBar() {
           alignItems: 'center',
           gap: 1.5
         }}>
+          <LanguageSwitcher />
           <ThemeSwitcher />
 
           <Box sx={{

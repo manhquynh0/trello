@@ -17,9 +17,12 @@ import { usePermission } from '~/customHooks/usePermission'
 import { permission } from '~/config/rabcConfig'
 import { selectCurrentUser } from '~/redux/user/userSlice'
 import { usePopover } from '~/customHooks/usePopover'
+import { useLanguage } from '~/i18n'
 
 
 function InviteBoardUser({ boardId }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const board = useSelector(selectCurrentActiveBoard)
   const user = useSelector(selectCurrentUser)
   const { hasPermission } = usePermission({ board, user })
@@ -46,7 +49,7 @@ function InviteBoardUser({ boardId }) {
   return (
     <Box>
       {hasPermission(permission.INVITE_MEMBER_TO_BOARD) && (
-        <Tooltip title="Invite user to this board!">
+        <Tooltip title={tr('Mời người dùng vào bảng này!', 'Invite user to this board!')}>
           <Button
             aria-describedby={popoverId}
             onClick={handleTogglePopover}
@@ -60,7 +63,7 @@ function InviteBoardUser({ boardId }) {
               py: 0.75
             }}
           >
-            Invite
+            {tr('Mời', 'Invite')}
           </Button>
         </Tooltip>
       )}
@@ -76,18 +79,20 @@ function InviteBoardUser({ boardId }) {
       >
         <form onSubmit={handleSubmit(submitInviteUserToBoard)} style={{ width: '320px' }}>
           <Box sx={{ p: '15px 20px 20px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography variant="span" sx={{ fontWeight: 600, fontSize: '16px', color: 'text.primary' }}>Invite User To This Board!</Typography>
+            <Typography variant="span" sx={{ fontWeight: 600, fontSize: '16px', color: 'text.primary' }}>
+              {tr('Mời người dùng vào bảng này!', 'Invite User To This Board!')}
+            </Typography>
             <Box>
               <TextField
                 autoFocus
                 fullWidth
                 size="small"
-                label="Enter email to invite..."
+                label={tr('Nhập email để mời...', 'Enter email to invite...')}
                 type="text"
                 variant="outlined"
                 {...register('inviteeEmail', {
-                  required: FILED_REQUIRED_MESSAGE,
-                  pattern: { value: EMAIL_RULE, message: EMAIL_RULE_MESSAGE }
+                  required: tr(FILED_REQUIRED_MESSAGE, 'This field is required!'),
+                  pattern: { value: EMAIL_RULE, message: tr(EMAIL_RULE_MESSAGE, 'Invalid email (example: manhquynhdev@gmail.com)') }
                 })}
                 error={!!errors['inviteeEmail']}
               />
@@ -107,7 +112,7 @@ function InviteBoardUser({ boardId }) {
                   px: 2.5
                 }}
               >
-                Invite
+                {tr('Mời', 'Invite')}
               </Button>
 
             </Box>

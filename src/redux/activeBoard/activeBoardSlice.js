@@ -64,35 +64,54 @@ export const activeBoardSlice = createSlice({
     },
     updateCardInCurrentActiveBoard: (state, action) => {
       const updateCard = action.payload
+      if (!updateCard?._id || !state.currentActiveBoard?.columns) return
 
-      // Tìm column chứa card và cập nhật card trong column đó
-      const columnToUpdate = state.currentActiveBoard?.columns?.find(column => column._id === updateCard.columnId)
-      if (columnToUpdate) {
-        const cardIndex = columnToUpdate.cards.findIndex(card => card._id === updateCard._id)
-        if (cardIndex !== -1) {
-          const prevCard = columnToUpdate.cards[cardIndex]
-          const mergedCard = {
-            ...prevCard,
-            ...updateCard,
-            // Giữ lại labels / members nếu API trả về bản ghi chưa populate
-            labels: updateCard.labels ?? prevCard.labels,
-            members: updateCard.members ?? prevCard.members
-          }
-          const wasComplete = !!prevCard?.isComplete
-          const isNowComplete = !!mergedCard?.isComplete
+      // Tìm column chứa card (ưu tiên theo columnId, fallback tìm theo card._id)
+      const targetColId = updateCard.columnId?.toString()
+      let columnToUpdate = state.currentActiveBoard.columns.find(column => column._id === targetColId)
+      if (!columnToUpdate || !columnToUpdate.cards.some(c => c._id === updateCard._id)) {
+        columnToUpdate = state.currentActiveBoard.columns.find(column =>
+          column.cards.some(c => c._id === updateCard._id)
+        )
+      }
+      if (!columnToUpdate) return
 
-          columnToUpdate.cards[cardIndex] = mergedCard
-
-          // Khi card vừa chuyển sang hoàn thành -> đẩy xuống cuối cùng của cột
-          if (!wasComplete && isNowComplete) {
-            const [moved] = columnToUpdate.cards.splice(cardIndex, 1)
-            columnToUpdate.cards.push(moved)
-          }
-
-          // Luôn đảm bảo các card hoàn thành nằm dưới cùng cột (stable order)
-          columnToUpdate.cards = sortCardsByCompletion(columnToUpdate.cards)
-          columnToUpdate.cardOrderIds = columnToUpdate.cards.map(c => c._id)
+      // Nếu card đã bị lưu trữ (_destroy: true) -> xóa ngay khỏi cột (thêm placeholder nếu cột trống)
+      if (updateCard._destroy) {
+        columnToUpdate.cards = columnToUpdate.cards.filter(card => card._id !== updateCard._id)
+        if (isEmpty(columnToUpdate.cards)) {
+          const placeholderCard = generatePlaceholderCard(columnToUpdate)
+          columnToUpdate.cards = [placeholderCard]
         }
+        columnToUpdate.cardOrderIds = columnToUpdate.cards.map(c => c._id)
+        return
+      }
+
+      const cardIndex = columnToUpdate.cards.findIndex(card => card._id === updateCard._id)
+      if (cardIndex !== -1) {
+        const prevCard = columnToUpdate.cards[cardIndex]
+        const mergedCard = {
+          ...prevCard,
+          ...updateCard,
+          // Giữ lại labels / members / activities nếu API trả về bản ghi chưa populate
+          labels: updateCard.labels ?? prevCard.labels,
+          members: updateCard.members ?? prevCard.members,
+          activities: updateCard.activities ?? prevCard.activities
+        }
+        const wasComplete = !!prevCard?.isComplete
+        const isNowComplete = !!mergedCard?.isComplete
+
+        columnToUpdate.cards[cardIndex] = mergedCard
+
+        // Khi card vừa chuyển sang hoàn thành -> đẩy xuống cuối cùng của cột
+        if (!wasComplete && isNowComplete) {
+          const [moved] = columnToUpdate.cards.splice(cardIndex, 1)
+          columnToUpdate.cards.push(moved)
+        }
+
+        // Luôn đảm bảo các card hoàn thành nằm dưới cùng cột (stable order)
+        columnToUpdate.cards = sortCardsByCompletion(columnToUpdate.cards)
+        columnToUpdate.cardOrderIds = columnToUpdate.cards.map(c => c._id)
       }
     },
     updateBoards: (state, action) => {

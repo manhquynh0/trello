@@ -26,17 +26,21 @@ import AttachMoneyIcon from '@mui/icons-material/AttachMoney'
 import Checkbox from '@mui/material/Checkbox'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import { useLanguage } from '~/i18n'
 
 function CardCustomFieldsPopover({ anchorEl, isOpen, onClose }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
+
   const fields = [
-    { icon: <TextFieldsIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Client', type: 'text', value: 'Acme Inc.' },
-    { icon: <NumbersIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Estimate (Hours)', type: 'number', value: '8' },
-    { icon: <TaskAltIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Priority', type: 'select', value: <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'error.main' }}/> High</Box> },
-    { icon: <CalendarMonthIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Sprint', type: 'select', value: <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary' }}><CalendarMonthIcon fontSize="small" /> Sprint 3 (Sep 1 - Sep 14)</Box> },
-    { icon: <PersonOutlineIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Assignee (Custom)', type: 'select', value: <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Avatar src="https://i.pravatar.cc/150?img=11" sx={{ width: 18, height: 18 }}/> You</Box> },
-    { icon: <CheckBoxOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Needs Review', type: 'checkbox', value: true },
-    { icon: <LinkIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Reference Link', type: 'text', value: 'https://www.figma.com/file/abc123' },
-    { icon: <AttachMoneyIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Budget', type: 'number', value: '500' }
+    { icon: <TextFieldsIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: tr('Khách hàng', 'Client'), type: 'text', value: 'Acme Inc.' },
+    { icon: <NumbersIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: tr('Ước tính (Giờ)', 'Estimate (Hours)'), type: 'number', value: '8' },
+    { icon: <TaskAltIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: tr('Độ ưu tiên', 'Priority'), type: 'select', value: <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'error.main' }}/> {tr('Cao', 'High')}</Box> },
+    { icon: <CalendarMonthIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: 'Sprint', type: 'select', value: <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary' }}><CalendarMonthIcon fontSize="small" /> {tr('Sprint 3 (1/9 - 14/9)', 'Sprint 3 (Sep 1 - Sep 14)')}</Box> },
+    { icon: <PersonOutlineIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: tr('Người phụ trách (Tùy chỉnh)', 'Assignee (Custom)'), type: 'select', value: <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><Avatar src="https://i.pravatar.cc/150?img=11" sx={{ width: 18, height: 18 }}/> {tr('Bạn', 'You')}</Box> },
+    { icon: <CheckBoxOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: tr('Cần duyệt', 'Needs Review'), type: 'checkbox', value: true },
+    { icon: <LinkIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: tr('Liên kết tham chiếu', 'Reference Link'), type: 'text', value: 'https://www.figma.com/file/abc123' },
+    { icon: <AttachMoneyIcon fontSize="small" sx={{ color: 'text.secondary' }} />, label: tr('Ngân sách', 'Budget'), type: 'number', value: '500' }
   ]
 
   return (
@@ -60,17 +64,17 @@ function CardCustomFieldsPopover({ anchorEl, isOpen, onClose }) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
         <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
-          <AutoFixHighOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Custom Fields
+          <AutoFixHighOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Trường tùy chỉnh', 'Custom Fields')}
         </Typography>
         <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </Box>
       <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 3 }}>
-        Add custom fields to store important information.
+        {tr('Thêm trường tùy chỉnh để lưu trữ thông tin quan trọng.', 'Add custom fields to store important information.')}
       </Typography>
 
-      <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 1, color: 'text.primary' }}>Add a new field</Typography>
+      <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 1, color: 'text.primary' }}>{tr('Thêm trường mới', 'Add a new field')}</Typography>
       <Box sx={{ display: 'flex', gap: 1.5, mb: 4 }}>
         <Select
           value="text"
@@ -85,11 +89,11 @@ function CardCustomFieldsPopover({ anchorEl, isOpen, onClose }) {
             '& .MuiSvgIcon-root': { color: 'text.secondary' }
           }}
         >
-          <MenuItem value="text"><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><TextFieldsIcon fontSize="small" /> Text</Box></MenuItem>
+          <MenuItem value="text"><Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}><TextFieldsIcon fontSize="small" /> {tr('Văn bản', 'Text')}</Box></MenuItem>
         </Select>
         <TextField
           fullWidth
-          placeholder="Field name (e.g. Client, Sprint, Estimate...)"
+          placeholder={tr('Tên trường (VD: Khách hàng, Sprint, Ước tính...)', 'Field name (e.g. Client, Sprint, Estimate...)')}
           variant="outlined"
           size="small"
           sx={{
@@ -103,11 +107,11 @@ function CardCustomFieldsPopover({ anchorEl, isOpen, onClose }) {
           }}
         />
         <Button variant="contained" sx={{ px: 3, whiteSpace: 'nowrap' }}>
-          Add field
+          {tr('Thêm trường', 'Add field')}
         </Button>
       </Box>
 
-      <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 2, color: 'text.primary' }}>Your custom fields</Typography>
+      <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 2, color: 'text.primary' }}>{tr('Các trường tùy chỉnh của bạn', 'Your custom fields')}</Typography>
       
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 3 }}>
         {fields.map((f, idx) => (
@@ -179,7 +183,7 @@ function CardCustomFieldsPopover({ anchorEl, isOpen, onClose }) {
           '&:hover': { backgroundColor: 'obsidian.soft', borderColor: (theme) => theme.palette.obsidian.borderStrong }
         }}
       >
-        Add another custom field
+        {tr('Thêm trường tùy chỉnh khác', 'Add another custom field')}
       </Button>
     </Popover>
   )

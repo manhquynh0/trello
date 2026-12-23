@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box'
+﻿import Box from '@mui/material/Box'
 import Popover from '@mui/material/Popover'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
@@ -17,7 +17,8 @@ import 'react-day-picker/style.css'
 import { updateCardDetaislApi } from '~/apis'
 import { updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
 import { updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
+import { useLanguage } from '~/i18n'
 
 const toInputValue = (value) => {
   if (!value) return ''
@@ -29,20 +30,20 @@ const toInputValue = (value) => {
 
 const toDate = (value) => value ? new Date(value) : undefined
 
-const formatDate = (value) => value
-  ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
-  : 'Chưa thiết lập'
+const formatDate = (value, lang, tr) => value
+  ? new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+  : tr('Chưa thiết lập', 'Not set')
 
-function DateField({ icon, label, value, enabled, onToggle, onChange }) {
+function DateField({ icon, label, value, enabled, onToggle, onChange, tr }) {
   return (
     <Box sx={{ mb: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 1 }}>
-        <Box sx={{ display: 'flex', gap: 1.5 }}>{icon}<Box><Typography sx={{ fontWeight: 600, fontSize: '15px', color: 'text.primary' }}>{label}</Typography><Typography sx={{ color: 'text.secondary', fontSize: '13px' }}>{enabled ? 'Chọn ngày và giờ' : 'Chưa thiết lập'}</Typography></Box></Box>
+        <Box sx={{ display: 'flex', gap: 1.5 }}>{icon}<Box><Typography sx={{ fontWeight: 600, fontSize: '15px', color: 'text.primary' }}>{label}</Typography><Typography sx={{ color: 'text.secondary', fontSize: '13px' }}>{enabled ? tr('Chọn ngày và giờ', 'Select date and time') : tr('Chưa thiết lập', 'Not set')}</Typography></Box></Box>
         <Switch
           checked={enabled}
           onChange={onToggle}
           size="small"
-          inputProps={{ 'aria-label': `Bật ${label}` }}
+          inputProps={{ 'aria-label': tr(`Bật ${label}`, `Enable ${label}`) }}
           sx={{
             '& .MuiSwitch-switchBase.Mui-checked': { color: 'primary.main' },
             '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: 'primary.main' }
@@ -75,6 +76,8 @@ function DateField({ icon, label, value, enabled, onToggle, onChange }) {
 }
 
 function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const dispatch = useDispatch()
   const [startDate, setStartDate] = useState('')
   const [dueDate, setDueDate] = useState('')
@@ -103,7 +106,7 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
 
   const handleSave = async () => {
     if (startEnabled && dueEnabled && new Date(startDate) > new Date(dueDate)) {
-      toast.error('Ngày bắt đầu phải trước ngày kết thúc!')
+      toast.error(tr('Ngày bắt đầu phải trước ngày kết thúc!', 'Start date must be before due date!'))
       return
     }
     setSaving(true)
@@ -113,10 +116,10 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
         dueDate: dueEnabled && dueDate ? new Date(dueDate).getTime() : null
       })
       syncCard(updatedCard)
-      toast.success('Cập nhật ngày thành công!')
+      toast.success(tr('Cập nhật ngày thành công!', 'Dates updated successfully!'))
       onClose()
     } catch (error) {
-      toast.error('Cập nhật ngày thất bại!')
+      toast.error(tr('Cập nhật ngày thất bại!', 'Failed to update dates!'))
     } finally {
       setSaving(false)
     }
@@ -127,10 +130,10 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
     try {
       const updatedCard = await updateCardDetaislApi(card._id, { startDate: null, dueDate: null })
       syncCard(updatedCard)
-      toast.success('Đã xóa ngày!')
+      toast.success(tr('Đã xóa ngày!', 'Dates cleared!'))
       onClose()
     } catch (error) {
-      toast.error('Xóa ngày thất bại!')
+      toast.error(tr('Xóa ngày thất bại!', 'Failed to clear dates!'))
     } finally {
       setSaving(false)
     }
@@ -161,34 +164,36 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
         <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
-          <WatchLaterOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Dates</Typography>
+          <WatchLaterOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Ngày tháng', 'Dates')}</Typography>
         <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </Box>
-      <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 3 }}>Thiết lập ngày bắt đầu và ngày kết thúc để theo dõi thời gian.</Typography>
+      <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 3 }}>{tr('Thiết lập ngày bắt đầu và ngày kết thúc để theo dõi thời gian.', 'Set start and due dates to track time.')}</Typography>
       <DateField icon={<CalendarTodayIcon
         sx={{
           color: 'text.secondary',
           fontSize: '20px',
           mt: 0.5
         }} />}
-      label="Ngày bắt đầu"
+      label={tr('Ngày bắt đầu', 'Start date')}
       value={startDate}
       enabled={startEnabled}
       onToggle={() => setStartEnabled(value => !value)}
-      onChange={event => setStartDate(event.target.value)} />
+      onChange={event => setStartDate(event.target.value)}
+      tr={tr} />
       <DateField icon={<OutlinedFlagIcon
         sx={{
           color: 'text.secondary',
           fontSize: '22px',
           mt: 0.5
         }} />}
-      label="Ngày kết thúc"
+      label={tr('Ngày kết thúc', 'Due date')}
       value={dueDate}
       enabled={dueEnabled}
       onToggle={() => setDueEnabled(value => !value)}
-      onChange={event => setDueDate(event.target.value)} />
+      onChange={event => setDueDate(event.target.value)}
+      tr={tr} />
       <Box sx={{
         backgroundColor: 'obsidian.soft',
         border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
@@ -196,7 +201,7 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
         p: 2,
         mb: 3
       }}>
-        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1, color: 'text.primary' }}>Lịch xem trước</Typography>
+        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1, color: 'text.primary' }}>{tr('Lịch xem trước', 'Calendar preview')}</Typography>
         <Box sx={(theme) => ({
           display: 'flex',
           justifyContent: 'center',
@@ -223,7 +228,7 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
           <DayPicker mode="range" selected={range} defaultMonth={range?.from} />
         </Box>
         <Typography sx={{ color: 'text.secondary', fontSize: '12px', textAlign: 'center', mt: 1 }}>
-          {startEnabled || dueEnabled ? `${formatDate(startEnabled ? startDate : dueDate)} - ${formatDate(dueEnabled ? dueDate : startDate)}` : 'Chưa chọn ngày'}
+          {startEnabled || dueEnabled ? `${formatDate(startEnabled ? startDate : dueDate, lang, tr)} - ${formatDate(dueEnabled ? dueDate : startDate, lang, tr)}` : tr('Chưa chọn ngày', 'No date selected')}
         </Typography>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -238,9 +243,9 @@ function CardDatesPopover({ card, anchorEl, isOpen, onClose }) {
             '&:hover': { borderColor: 'error.main', backgroundColor: 'action.hover' }
           }}
         >
-          Xóa ngày
+          {tr('Xóa ngày', 'Clear dates')}
         </Button>
-        <Button variant="contained" onClick={handleSave} disabled={saving || !card?._id} sx={{ px: 4 }}>{saving ? 'Đang lưu...' : 'Lưu'}</Button>
+        <Button variant="contained" onClick={handleSave} disabled={saving || !card?._id} sx={{ px: 4 }}>{saving ? tr('Đang lưu...', 'Saving...') : tr('Lưu', 'Save')}</Button>
       </Box>
     </Popover>
   )

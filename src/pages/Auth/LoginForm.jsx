@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
@@ -17,16 +17,19 @@ import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import {
   useSearchParams
 } from 'react-router-dom'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import {
   loginUserApi
 } from '~/redux/user/userSlice'
-import { EMAIL_RULE, EMAIL_RULE_MESSAGE, PASSWORD_RULE, PASSWORD_RULE_MESSAGE, FILED_REQUIRED_MESSAGE } from '~/utils/validators'
+import { EMAIL_RULE, PASSWORD_RULE } from '~/utils/validators'
 import Alert from '@mui/material/Alert'
 import Divider from '@mui/material/Divider'
 import GoogleIcon from '@mui/icons-material/Google'
 import { useDispatch } from 'react-redux'
+import { useLanguage } from '~/i18n'
 const LoginForm = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const { register, handleSubmit, formState: { errors } } = useForm()
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -38,13 +41,13 @@ const LoginForm = () => {
     toast.promise(
       dispatch(loginUserApi({ email, password })),
       {
-        pending: 'Logging in...'
+        pending: tr('Đang đăng nhập...', 'Logging in...')
       }
     ).then((res) => {
       if (!res.error) {
 
         navigate('/')
-        toast.success(`Chào mừng ${email} đến với QLLO`)
+        toast.success(tr(`Chào mừng ${email} đến với QLLO`, `Welcome ${email} to QLLO`))
       }
 
     })
@@ -81,10 +84,10 @@ const LoginForm = () => {
           >
             <Box sx={{ pb: 2.5 }}>
               <Typography variant='h4' component='h1' sx={{ fontWeight: 700 }}>
-                Đăng nhập
+                {tr('Đăng nhập', 'Sign in')}
               </Typography>
               <Typography variant='body2' sx={{ mt: 1, color: 'text.secondary' }}>
-                Nhập thông tin để truy cập tài khoản của bạn.
+                {tr('Nhập thông tin để truy cập tài khoản của bạn.', 'Enter your details to access your account.')}
               </Typography>
               {registeredEmail && <Alert
                 severity="info"
@@ -104,8 +107,17 @@ const LoginForm = () => {
                   }
                 }}
               >
-                Sau khi đăng ký thành công, hệ thống sẽ gửi email xác thực tài khoản{' '}
-                <strong>{registeredEmail}</strong>. Vui lòng kiểm tra hộp thư của bạn.
+                {lang === 'en' ? (
+                  <>
+                    After registration, a verification email has been sent to{' '}
+                    <strong>{registeredEmail}</strong>. Please check your inbox.
+                  </>
+                ) : (
+                  <>
+                    Sau khi đăng ký thành công, hệ thống sẽ gửi email xác thực tài khoản{' '}
+                    <strong>{registeredEmail}</strong>. Vui lòng kiểm tra hộp thư của bạn.
+                  </>
+                )}
               </Alert>}
               {verifiedEmail && <Alert
                 severity="success"
@@ -125,8 +137,16 @@ const LoginForm = () => {
                   }
                 }}
               >
-                Xác thực tài khoản <strong>{verifiedEmail}</strong> thành công. Hãy đăng nhập
-                để trải nghiệm ngay nhé!
+                {lang === 'en' ? (
+                  <>
+                    Account <strong>{verifiedEmail}</strong> has been verified successfully. Sign in to get started!
+                  </>
+                ) : (
+                  <>
+                    Xác thực tài khoản <strong>{verifiedEmail}</strong> thành công. Hãy đăng nhập
+                    để trải nghiệm ngay nhé!
+                  </>
+                )}
               </Alert>}
 
             </Box>
@@ -137,16 +157,16 @@ const LoginForm = () => {
                 variant='outlined'
                 fullWidth
                 margin='normal'
-                label='Email'
+                label={tr('Email', 'Email')}
                 type='email'
                 required
                 autoComplete='email'
                 helperText={errors.confirmPassword?.message}
                 {...register('email', {
-                  required: FILED_REQUIRED_MESSAGE,
+                  required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                   pattern: {
                     value: EMAIL_RULE,
-                    message: EMAIL_RULE_MESSAGE
+                    message: tr('Email không hợp lệ (ví dụ: manhquynhdev@gmail.com)', 'Invalid email (e.g. manhquynhdev@gmail.com)')
                   }
                 })}
                 InputLabelProps={{
@@ -177,14 +197,14 @@ const LoginForm = () => {
                 id='password'
                 variant='outlined'
                 fullWidth
-                label='Mật khẩu'
+                label={tr('Mật khẩu', 'Password')}
                 type={showPassword ? 'text' : 'password'}
                 helperText={errors.confirmPassword?.message}
                 {...register('password', {
-                  required: FILED_REQUIRED_MESSAGE,
+                  required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                   pattern: {
                     value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE
+                    message: tr('Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt, 1 chữ cái in hoa và có ít nhất 8 ký tự', 'Password must contain at least 8 characters, 1 uppercase letter, and 1 special character')
                   }
                 })}
                 InputLabelProps={{
@@ -236,7 +256,7 @@ const LoginForm = () => {
                     }
                   }}
                 >
-                  Quên mật khẩu?
+                  {tr('Quên mật khẩu?', 'Forgot password?')}
                 </Typography>
               </Box>
 
@@ -249,11 +269,11 @@ const LoginForm = () => {
                 sx={{ mt: 3, py: 1.25, borderRadius: '999px', fontWeight: 600 }}
                 type='submit'
               >
-                Đăng nhập
+                {tr('Đăng nhập', 'Sign in')}
               </Button>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, my: 2.5 }}>
                 <Divider sx={{ flex: 1, borderColor: 'divider' }} />
-                <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>Hoặc</Typography>
+                <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>{tr('Hoặc', 'Or')}</Typography>
                 <Divider sx={{ flex: 1, borderColor: 'divider' }} />
               </Box>
               <Button
@@ -274,13 +294,13 @@ const LoginForm = () => {
                   }
                 }}
               >
-                Đăng nhập với Google
+                {tr('Đăng nhập với Google', 'Sign in with Google')}
               </Button>
             </Box>
 
             <Box sx={{ pt: 3, textAlign: 'center' }}>
               <Typography variant='body2' sx={{ color: 'text.secondary' }}>
-                Chưa có tài khoản?{' '}
+                {tr('Chưa có tài khoản?', 'Don\'t have an account?')}{' '}
                 <Typography
                   component={Link}
                   to='/register'
@@ -292,7 +312,7 @@ const LoginForm = () => {
                     '&:hover': { textDecoration: 'underline' }
                   }}
                 >
-                  Đăng ký ngay
+                  {tr('Đăng ký ngay', 'Sign up now')}
                 </Typography>
               </Typography>
             </Box>

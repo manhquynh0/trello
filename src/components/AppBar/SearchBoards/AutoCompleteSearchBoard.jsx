@@ -7,11 +7,14 @@ import SearchIcon from '@mui/icons-material/Search'
 import { createSearchParams, useNavigate } from 'react-router-dom'
 import { fetchBoardsApi } from '~/apis'
 import { useDebounceFn } from '~/customHooks/useDebounceFn'
+import { useLanguage } from '~/i18n'
 /**
  * Hướng dẫn & ví dụ cái Autocomplele của MUI ở đây:
  * https://mui.com/material-ui/react-autocomplete/#asynchronous-requests
  */
 function AutoCompleteSearchBoard() {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const navigate = useNavigate()
 
   // State xử lý hiển thị kết quả fetch về từ API
@@ -85,7 +88,7 @@ function AutoCompleteSearchBoard() {
         }
       }}
       // Cái text này hiện ra khi boards là null hoặc sau khi đã fetch boards nhưng rỗng - không có kết quả
-      noOptionsText={!boards ? 'Type to search board...' : 'No board found!'}
+      noOptionsText={!boards ? tr('Nhập để tìm kiếm bảng...', 'Type to search board...') : tr('Không tìm thấy bảng nào!', 'No board found!')}
 
       // Cụm này để handle việc đóng mở phần kết quả tìm kiếm
       open={open}
@@ -115,7 +118,7 @@ function AutoCompleteSearchBoard() {
       renderInput={(params) => (
         <TextField
           {...params}
-          label="Type to search..."
+          label={tr('Nhập để tìm kiếm...', 'Type to search...')}
           size="small"
           onKeyDown={handleKeyDown}
           InputProps={{

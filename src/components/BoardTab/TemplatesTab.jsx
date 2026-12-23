@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+﻿import React, { useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
@@ -21,96 +21,139 @@ import BugReportIcon from '@mui/icons-material/BugReport'
 import CampaignIcon from '@mui/icons-material/Campaign'
 import EventIcon from '@mui/icons-material/Event'
 import PersonIcon from '@mui/icons-material/Person'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
+import { useLanguage } from '~/i18n'
+
+const CATEGORY_LABELS = {
+  All: ['Tất cả', 'All'],
+  Engineering: ['Kỹ thuật', 'Engineering'],
+  Marketing: ['Tiếp thị', 'Marketing'],
+  Product: ['Sản phẩm', 'Product'],
+  Operations: ['Vận hành', 'Operations'],
+  Personal: ['Cá nhân', 'Personal']
+}
 
 const initialTemplates = [
   {
     id: 'tpl_1',
-    title: 'Project Management',
+    title: ['Quản lý dự án', 'Project Management'],
     category: 'Engineering',
-    description: 'Structure complex projects into manageable tasks, deadlines, and milestones.',
+    description: [
+      'Chia nhỏ các dự án phức tạp thành các đầu việc, hạn chót và cột mốc dễ quản lý.',
+      'Structure complex projects into manageable tasks, deadlines, and milestones.'
+    ],
     icon: <AccountTreeIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '1.4k teams'
+    boardCount: ['1.4k nhóm', '1.4k teams']
   },
   {
     id: 'tpl_2',
-    title: 'Content Calendar',
+    title: ['Lịch nội dung', 'Content Calendar'],
     category: 'Marketing',
-    description: 'Plan, schedule, and review social media and blog content effortlessly.',
+    description: [
+      'Lên kế hoạch, đặt lịch và duyệt nội dung mạng xã hội, blog một cách dễ dàng.',
+      'Plan, schedule, and review social media and blog content effortlessly.'
+    ],
     icon: <CalendarMonthIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '980 teams'
+    boardCount: ['980 nhóm', '980 teams']
   },
   {
     id: 'tpl_3',
-    title: 'Product Roadmap',
+    title: ['Lộ trình sản phẩm', 'Product Roadmap'],
     category: 'Product',
-    description: 'Align your engineering team on product goals, features, and release schedules.',
+    description: [
+      'Đồng bộ đội ngũ kỹ thuật về mục tiêu sản phẩm, tính năng và lịch phát hành.',
+      'Align your engineering team on product goals, features, and release schedules.'
+    ],
     icon: <MapIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '2.1k teams'
+    boardCount: ['2.1k nhóm', '2.1k teams']
   },
   {
     id: 'tpl_4',
-    title: 'Sprint Planning',
+    title: ['Lập kế hoạch Sprint', 'Sprint Planning'],
     category: 'Engineering',
-    description: 'Agile framework setup with Backlog, In Progress, Review, and Done columns.',
+    description: [
+      'Thiết lập quy trình Agile với các cột Backlog, Đang làm, Đang duyệt và Hoàn thành.',
+      'Agile framework setup with Backlog, In Progress, Review, and Done columns.'
+    ],
     icon: <SpeedIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '3.5k teams'
+    boardCount: ['3.5k nhóm', '3.5k teams']
   },
   {
     id: 'tpl_5',
-    title: 'Bug Tracking',
+    title: ['Theo dõi lỗi', 'Bug Tracking'],
     category: 'Engineering',
-    description: 'Capture, categorize, and resolve software bugs systematically.',
+    description: [
+      'Ghi nhận, phân loại và xử lý các lỗi phần mềm một cách có hệ thống.',
+      'Capture, categorize, and resolve software bugs systematically.'
+    ],
     icon: <BugReportIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '1.1k teams'
+    boardCount: ['1.1k nhóm', '1.1k teams']
   },
   {
     id: 'tpl_6',
-    title: 'Marketing Campaign',
+    title: ['Chiến dịch tiếp thị', 'Marketing Campaign'],
     category: 'Marketing',
-    description: 'Coordinate campaign deliverables, ad assets, and influencer outreach.',
+    description: [
+      'Điều phối các hạng mục chiến dịch, tài nguyên quảng cáo và hợp tác influencer.',
+      'Coordinate campaign deliverables, ad assets, and influencer outreach.'
+    ],
     icon: <CampaignIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '870 teams'
+    boardCount: ['870 nhóm', '870 teams']
   },
   {
     id: 'tpl_7',
-    title: 'Event Planning',
+    title: ['Tổ chức sự kiện', 'Event Planning'],
     category: 'Operations',
-    description: 'Organize speakers, catering, venues, and schedule for your next event.',
+    description: [
+      'Sắp xếp diễn giả, tiệc, địa điểm và lịch trình cho sự kiện tiếp theo của bạn.',
+      'Organize speakers, catering, venues, and schedule for your next event.'
+    ],
     icon: <EventIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '650 teams'
+    boardCount: ['650 nhóm', '650 teams']
   },
   {
     id: 'tpl_8',
-    title: 'Personal Organizer',
+    title: ['Sắp xếp cá nhân', 'Personal Organizer'],
     category: 'Personal',
-    description: 'Manage daily routines, habits, fitness goals, and personal notes.',
+    description: [
+      'Quản lý thói quen hằng ngày, mục tiêu sức khỏe và ghi chú cá nhân.',
+      'Manage daily routines, habits, fitness goals, and personal notes.'
+    ],
     icon: <PersonIcon sx={{ fontSize: 26, color: 'text.primary' }} />,
-    boardCount: '4.2k users'
+    boardCount: ['4.2k người dùng', '4.2k users']
   }
 ]
 
 const categories = ['All', 'Engineering', 'Marketing', 'Product', 'Operations', 'Personal']
 
 const TemplatesTab = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedTemplate, setSelectedTemplate] = useState(null)
   const [newBoardName, setNewBoardName] = useState('')
 
+  const getCategoryLabel = (cat) => {
+    const pair = CATEGORY_LABELS[cat]
+    return pair ? tr(pair[0], pair[1]) : cat
+  }
+
   const filteredTemplates = initialTemplates.filter(template => {
     const matchesCategory = selectedCategory === 'All' || template.category === selectedCategory
-    const matchesSearch = template.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      template.description.toLowerCase().includes(searchQuery.toLowerCase())
+    const titleText = tr(template.title[0], template.title[1])
+    const descText = tr(template.description[0], template.description[1])
+    const matchesSearch = titleText.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      descText.toLowerCase().includes(searchQuery.toLowerCase())
     return matchesCategory && matchesSearch
   })
 
   const handleUseTemplate = () => {
     if (!newBoardName.trim()) {
-      toast.error('Vui lòng nhập tên Board!')
+      toast.error(tr('Vui lòng nhập tên Board!', 'Please enter a board name!'))
       return
     }
-    toast.warning('Chức năng này đang được phát triển!')
+    toast.warning(tr('Chức năng này đang được phát triển!', 'This feature is under development!'))
     setSelectedTemplate(null)
     setNewBoardName('')
   }
@@ -120,17 +163,17 @@ const TemplatesTab = () => {
       {/* Header Section */}
       <Box sx={{ marginBottom: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 700, marginBottom: 0.5 }}>
-          Templates
+          {tr('Mẫu bảng', 'Templates')}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Use pre-built templates to get your team started quickly
+          {tr('Sử dụng các mẫu dựng sẵn để đội ngũ của bạn bắt đầu nhanh chóng', 'Use pre-built templates to get your team started quickly')}
         </Typography>
       </Box>
 
       {/* Filter and Search Bar */}
       <Box sx={{ display: 'flex', gap: 2, marginBottom: 3, flexWrap: 'wrap', alignItems: 'center' }}>
         <TextField
-          placeholder="Search templates..."
+          placeholder={tr('Tìm kiếm mẫu...', 'Search templates...')}
           size="small"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -158,7 +201,7 @@ const TemplatesTab = () => {
             return (
               <Chip
                 key={cat}
-                label={cat}
+                label={getCategoryLabel(cat)}
                 clickable
                 onClick={() => setSelectedCategory(cat)}
                 variant={isSelected ? 'filled' : 'outlined'}
@@ -226,7 +269,7 @@ const TemplatesTab = () => {
                   {tpl.icon}
                 </Box>
                 <Chip
-                  label={tpl.category}
+                  label={getCategoryLabel(tpl.category)}
                   size="small"
                   sx={{
                     bgcolor: (theme) => theme.palette.obsidian.chip,
@@ -242,16 +285,16 @@ const TemplatesTab = () => {
               <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pt: 2.5 }}>
                 <Box>
                   <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
-                    {tpl.title}
+                    {tr(tpl.title[0], tpl.title[1])}
                   </Typography>
                   <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.875rem', mb: 2 }}>
-                    {tpl.description}
+                    {tr(tpl.description[0], tpl.description[1])}
                   </Typography>
                 </Box>
 
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 1.5, borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}` }}>
                   <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500 }}>
-                    {tpl.boardCount}
+                    {tr(tpl.boardCount[0], tpl.boardCount[1])}
                   </Typography>
                   <Button
                     size="small"
@@ -259,11 +302,11 @@ const TemplatesTab = () => {
                     color="primary"
                     onClick={() => {
                       setSelectedTemplate(tpl)
-                      setNewBoardName(tpl.title)
+                      setNewBoardName(tr(tpl.title[0], tpl.title[1]))
                     }}
                     sx={{ borderRadius: '999px', px: 2, fontWeight: 500 }}
                   >
-                    Use Template
+                    {tr('Dùng mẫu', 'Use Template')}
                   </Button>
                 </Box>
               </CardContent>
@@ -275,29 +318,29 @@ const TemplatesTab = () => {
       {/* Modal to Use Template */}
       <Dialog open={Boolean(selectedTemplate)} onClose={() => setSelectedTemplate(null)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>
-          Create Board from Template
+          {tr('Tạo bảng từ mẫu', 'Create Board from Template')}
         </DialogTitle>
         <DialogContent>
           <Box sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              Template: <strong>{selectedTemplate?.title}</strong>
+              {tr('Mẫu:', 'Template:')} <strong>{selectedTemplate ? tr(selectedTemplate.title[0], selectedTemplate.title[1]) : ''}</strong>
             </Typography>
             <TextField
-              label="Board Name"
+              label={tr('Tên bảng', 'Board Name')}
               fullWidth
               size="small"
               value={newBoardName}
               onChange={(e) => setNewBoardName(e.target.value)}
-              placeholder="e.g. My New Sprint"
+              placeholder={tr('VD: Sprint mới của tôi', 'e.g. My New Sprint')}
             />
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={() => setSelectedTemplate(null)} variant="outlined" size="small">
-            Cancel
+            {tr('Hủy', 'Cancel')}
           </Button>
           <Button onClick={handleUseTemplate} variant="contained" color="primary" size="small">
-            Create Board
+            {tr('Tạo bảng', 'Create Board')}
           </Button>
         </DialogActions>
       </Dialog>

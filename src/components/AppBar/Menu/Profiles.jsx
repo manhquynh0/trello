@@ -14,12 +14,15 @@ import { useDispatch, useSelector } from 'react-redux'
 import { confirm } from '~/utils/ConfirmDialog'
 import { selectCurrentUser, logoutUserApi } from '~/redux/user/userSlice'
 import { Link } from 'react-router-dom'
+import { useLanguage } from '~/i18n'
 export default function AccountMenu() {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const [anchorEl, setAnchorEl] = React.useState(null)
   const dispatch = useDispatch()
   const currentUser = useSelector(selectCurrentUser)
   const handleLogout = async () => {
-    const result = await confirm('Bạn có chắc muốn đăng xuất?', 'Đăng xuất')
+    const result = await confirm(tr('Bạn có chắc muốn đăng xuất?', 'Are you sure you want to log out?'), tr('Đăng xuất', 'Log out'))
     if (result.isConfirmed) {
       dispatch(logoutUserApi())
     }
@@ -34,7 +37,7 @@ export default function AccountMenu() {
   return (
     <React.Fragment>
       <Box sx={{ display: 'flex', alignItems: 'center', textAlign: 'center' }}>
-        <Tooltip title="Account settings">
+        <Tooltip title={tr('Cài đặt tài khoản', 'Account settings')}>
 
           <IconButton
             onClick={handleClick}
@@ -101,7 +104,7 @@ export default function AccountMenu() {
             src={currentUser?.avatar}
             sx={{ mr: 1.5, width: 28, height: 28 }}
           />
-          Profile
+          {tr('Hồ sơ', 'Profile')}
         </MenuItem>
 
         <Divider />
@@ -110,7 +113,7 @@ export default function AccountMenu() {
             <ListItemIcon>
               <Settings fontSize="small" />
             </ListItemIcon>
-            Settings
+            {tr('Cài đặt', 'Settings')}
           </MenuItem>
         </Link>
 
@@ -130,7 +133,7 @@ export default function AccountMenu() {
           <ListItemIcon>
             <Logout fontSize="small" />
           </ListItemIcon>
-          Logout
+          {tr('Đăng xuất', 'Logout')}
         </MenuItem>
       </Menu>
     </React.Fragment>

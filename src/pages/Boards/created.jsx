@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box'
+﻿import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
@@ -17,10 +17,13 @@ import DashboardIcon from '@mui/icons-material/Dashboard'
 import DescriptionIcon from '@mui/icons-material/Description'
 import { useForm } from 'react-hook-form'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { createdNewBoardsApi } from '~/apis'
 import { Controller } from 'react-hook-form'
+import { useLanguage } from '~/i18n'
 const CreatedBoard = ({ onClose, afterCreate }) => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const {
     control,
     register,
@@ -38,7 +41,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
     toast.promise(
       createdNewBoardsApi({ title, type, description }),
       {
-        pending: 'Create is in progress...'
+        pending: tr('Đang tạo bảng...', 'Create is in progress...')
       }
     ).then(() => {
       onClose()
@@ -111,7 +114,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                   color: 'text.primary'
                 }}
               >
-                Create New Board
+                {tr('Tạo bảng mới', 'Create New Board')}
               </Typography>
               <Typography
                 variant="caption"
@@ -121,7 +124,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                   mt: 0.25
                 }}
               >
-                Set up your board and start organizing
+                {tr('Thiết lập bảng và bắt đầu sắp xếp công việc', 'Set up your board and start organizing')}
               </Typography>
             </Box>
           </Box>
@@ -159,25 +162,25 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                   color: 'text.secondary'
                 }}
               >
-                Thông tin chi tiết bảng
+                {tr('Thông tin chi tiết bảng', 'Board Details')}
               </Typography>
 
               <TextField
                 id="title"
                 fullWidth
                 size="small"
-                label="Board Title"
-                placeholder="e.g., Project Management"
+                label={tr('Tên bảng', 'Board Title')}
+                placeholder={tr('VD: Quản lý dự án', 'e.g., Project Management')}
                 autoFocus
                 {...register('title', {
-                  required: 'Title is required',
+                  required: tr('Tên bảng là bắt buộc', 'Title is required'),
                   minLength: {
                     value: 3,
-                    message: 'Min length is 3 characters'
+                    message: tr('Độ dài tối thiểu là 3 ký tự', 'Min length is 3 characters')
                   },
                   maxLength: {
                     value: 100,
-                    message: 'Maximum length is 100 characters'
+                    message: tr('Độ dài tối đa là 100 ký tự', 'Maximum length is 100 characters')
                   }
                 })}
                 error={Boolean(errors.title)}
@@ -225,19 +228,19 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 id="description"
                 fullWidth
                 size="small"
-                label="Board Description"
-                placeholder="Add details about this board..."
+                label={tr('Mô tả bảng', 'Board Description')}
+                placeholder={tr('Thêm mô tả chi tiết cho bảng này...', 'Add details about this board...')}
                 multiline
                 minRows={3}
                 {...register('description', {
-                  required: 'Description is required',
+                  required: tr('Mô tả là bắt buộc', 'Description is required'),
                   minLength: {
                     value: 3,
-                    message: 'Min length is 3 characters'
+                    message: tr('Độ dài tối thiểu là 3 ký tự', 'Min length is 3 characters')
                   },
                   maxLength: {
                     value: 500,
-                    message: 'Maximum length is 500 characters'
+                    message: tr('Độ dài tối đa là 500 ký tự', 'Maximum length is 500 characters')
                   }
                 })}
                 error={Boolean(errors.description)}
@@ -303,7 +306,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                   color: 'text.secondary'
                 }}
               >
-                Cài đặt quyền riêng tư
+                {tr('Cài đặt quyền riêng tư', 'Privacy Settings')}
               </Typography>
 
               <Controller
@@ -332,7 +335,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                             }}
                           />
                         }
-                        label="Public"
+                        label={tr('Công khai', 'Public')}
                         sx={{
                           p: 1.25,
                           bgcolor: (theme) => theme.palette.obsidian.soft,
@@ -356,7 +359,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                             }}
                           />
                         }
-                        label="Private"
+                        label={tr('Riêng tư', 'Private')}
                         sx={{
                           p: 1.25,
                           bgcolor: (theme) => theme.palette.obsidian.soft,
@@ -402,7 +405,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                   fontWeight: 500
                 }}
               >
-                Hủy
+                {tr('Hủy', 'Cancel')}
               </Button>
               <Button
                 type="submit"
@@ -416,7 +419,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                   fontWeight: 500
                 }}
               >
-                Tạo bảng
+                {tr('Tạo bảng', 'Create Board')}
               </Button>
             </Box>
           </Stack>

@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
@@ -13,18 +13,18 @@ import LockIcon from '@mui/icons-material/Lock'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import { useForm } from 'react-hook-form'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import {
   registerAPI
 } from '~/apis'
 import {
   EMAIL_RULE,
-  EMAIL_RULE_MESSAGE,
-  PASSWORD_RULE,
-  PASSWORD_RULE_MESSAGE,
-  FILED_REQUIRED_MESSAGE
+  PASSWORD_RULE
 } from '~/utils/validators'
+import { useLanguage } from '~/i18n'
 const RegisterForm = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const [showPassword, setShowPassword] = React.useState(false)
   const navigate = useNavigate()
   const onSubmit = (data) => {
@@ -32,7 +32,7 @@ const RegisterForm = () => {
     toast.promise(
       registerAPI({ email, password }),
       {
-        pending: 'Registation is in progress...'
+        pending: tr('Đang đăng ký...', 'Registration is in progress...')
       }
     ).then(user => navigate(`/login?registeredEmail=${user?.email || email}`))
      .catch(() => {})
@@ -76,11 +76,11 @@ const RegisterForm = () => {
               }}
             >
               <Typography variant="h4" sx={{ fontWeight: 700 }}>
-                Đăng ký
+                {tr('Đăng ký', 'Sign up')}
               </Typography>
 
               <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
-                Tạo tài khoản mới để bắt đầu.
+                {tr('Tạo tài khoản mới để bắt đầu.', 'Create a new account to get started.')}
               </Typography>
 
             </Box>
@@ -99,14 +99,14 @@ const RegisterForm = () => {
               <TextField
                 fullWidth
                 margin="normal"
-                label="Email"
+                label={tr('Email', 'Email')}
                 error={!!errors.email}
                 helperText={errors.email?.message}
                 {...register('email', {
-                  required: FILED_REQUIRED_MESSAGE,
+                  required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                   pattern: {
                     value: EMAIL_RULE,
-                    message: EMAIL_RULE_MESSAGE
+                    message: tr('Email không hợp lệ (ví dụ: manhquynhdev@gmail.com)', 'Invalid email (e.g. manhquynhdev@gmail.com)')
                   }
                 })}
                 InputProps={{
@@ -121,15 +121,15 @@ const RegisterForm = () => {
               <TextField
                 fullWidth
                 margin="normal"
-                label="Mật khẩu"
+                label={tr('Mật khẩu', 'Password')}
                 type={showPassword ? 'text' : 'password'}
                 error={!!errors.password}
                 helperText={errors.password?.message}
                 {...register('password', {
-                  required: FILED_REQUIRED_MESSAGE,
+                  required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                   pattern: {
                     value: PASSWORD_RULE,
-                    message: PASSWORD_RULE_MESSAGE
+                    message: tr('Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt, 1 chữ cái in hoa và có ít nhất 8 ký tự', 'Password must contain at least 8 characters, 1 uppercase letter, and 1 special character')
                   }
                 })}
                 InputProps={{
@@ -154,14 +154,14 @@ const RegisterForm = () => {
               <TextField
                 fullWidth
                 margin="normal"
-                label="Nhập lại mật khẩu"
+                label={tr('Nhập lại mật khẩu', 'Confirm password')}
                 type={showPassword ? 'text' : 'password'}
                 error={!!errors.confirmPassword}
                 helperText={errors.confirmPassword?.message}
                 {...register('confirmPassword', {
-                  required: FILED_REQUIRED_MESSAGE,
+                  required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                   validate: value =>
-                    value === password || 'Mật khẩu xác nhận không khớp'
+                    value === password || tr('Mật khẩu xác nhận không khớp', 'Confirm password does not match')
                 })}
                 InputProps={{
                   startAdornment: (
@@ -191,7 +191,7 @@ const RegisterForm = () => {
                 size="large"
                 sx={{ mt: 3, py: 1.25, borderRadius: '999px', fontWeight: 600 }}
               >
-                Đăng ký
+                {tr('Đăng ký', 'Sign up')}
               </Button>
             </Box>
 
@@ -202,7 +202,7 @@ const RegisterForm = () => {
               }}
             >
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                Đã có tài khoản?{' '}
+                {tr('Đã có tài khoản?', 'Already have an account?')}{' '}
                 <Typography
                   component={Link}
                   to='/login'
@@ -214,7 +214,7 @@ const RegisterForm = () => {
                     '&:hover': { textDecoration: 'underline' }
                   }}
                 >
-                  Đăng nhập ngay
+                  {tr('Đăng nhập ngay', 'Sign in now')}
                 </Typography>
               </Typography>
             </Box>

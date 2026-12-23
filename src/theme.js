@@ -71,8 +71,9 @@ const theme = extendTheme({
           shadowCard: '0 1px 2px rgba(0, 0, 0, 0.04)',
           shadowCardHover: '0 4px 12px rgba(0, 0, 0, 0.07)',
           shadowModal: '0 24px 64px rgba(0, 0, 0, 0.12)',
-          scrollThumb: 'rgba(20, 20, 19, 0.18)',
-          scrollThumbHover: 'rgba(20, 20, 19, 0.30)'
+          scrollTrack: '#E6E6E2',
+          scrollThumb: 'rgba(20, 20, 19, 0.22)',
+          scrollThumbHover: 'rgba(20, 20, 19, 0.36)'
         }
       }
     },
@@ -119,8 +120,9 @@ const theme = extendTheme({
           shadowCard: '0 1px 2px rgba(0, 0, 0, 0.25)',
           shadowCardHover: '0 6px 18px rgba(0, 0, 0, 0.42)',
           shadowModal: '0 28px 72px rgba(0, 0, 0, 0.65)',
-          scrollThumb: 'rgba(255, 255, 255, 0.16)',
-          scrollThumbHover: 'rgba(255, 255, 255, 0.28)'
+          scrollTrack: '#141416',
+          scrollThumb: 'rgba(242, 242, 240, 0.18)',
+          scrollThumbHover: 'rgba(242, 242, 240, 0.32)'
         }
       }
     }
@@ -306,19 +308,29 @@ const theme = extendTheme({
         body: {
           backgroundColor: theme.palette.background.default,
           color: theme.palette.text.primary,
+          '@supports not selector(::-webkit-scrollbar)': {
+            '*': {
+              scrollbarWidth: 'thin',
+              scrollbarColor: `${theme.palette.obsidian.scrollThumb} ${theme.palette.obsidian.scrollTrack}`
+            }
+          },
           '*::-webkit-scrollbar': {
             width: '7px',
             height: '7px'
           },
           '*::-webkit-scrollbar-track': {
-            background: 'transparent'
+            backgroundColor: theme.palette.obsidian.scrollTrack,
+            borderRadius: '999px'
           },
           '*::-webkit-scrollbar-thumb': {
-            background: theme.palette.obsidian.scrollThumb,
+            backgroundColor: theme.palette.obsidian.scrollThumb,
             borderRadius: '999px'
           },
           '*::-webkit-scrollbar-thumb:hover': {
-            background: theme.palette.obsidian.scrollThumbHover
+            backgroundColor: theme.palette.obsidian.scrollThumbHover
+          },
+          '*::-webkit-scrollbar-corner': {
+            backgroundColor: 'transparent'
           }
         }
       })

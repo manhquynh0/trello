@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
@@ -11,12 +11,15 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import LockResetOutlinedIcon from '@mui/icons-material/LockResetOutlined'
 import MarkEmailReadOutlinedIcon from '@mui/icons-material/MarkEmailReadOutlined'
 import { useForm } from 'react-hook-form'
-import { EMAIL_RULE, EMAIL_RULE_MESSAGE, FILED_REQUIRED_MESSAGE } from '~/utils/validators'
-import { toast } from 'react-toastify'
+import { EMAIL_RULE } from '~/utils/validators'
+import { appToast as toast } from '~/utils/toast'
 import { useDispatch } from 'react-redux'
 import { forgotPasswordApi } from '~/apis'
+import { useLanguage } from '~/i18n'
 
 function ForgotPassword() {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const [sent, setSent] = useState(false)
   const { register, handleSubmit, formState: { errors }, getValues } = useForm()
   const dispatch = useDispatch()
@@ -25,7 +28,7 @@ function ForgotPassword() {
     toast.promise(
       dispatch(forgotPasswordApi({ email })),
       {
-        pending: 'Sending...'
+        pending: tr('Đang gửi...', 'Sending...')
       }
     )
   }
@@ -60,7 +63,7 @@ function ForgotPassword() {
           }}
         >
           <ArrowBackIcon fontSize="small" />
-          Quay lại đăng nhập
+          {tr('Quay lại đăng nhập', 'Back to sign in')}
         </Typography>
         {sent ? (
           <Box sx={{ textAlign: 'center', py: 3 }}>
@@ -80,9 +83,17 @@ function ForgotPassword() {
             >
               <MarkEmailReadOutlinedIcon sx={{ fontSize: 32 }} />
             </Box>
-            <Typography variant="h5" sx={{ fontWeight: 700, mb: 1.25 }}>Kiểm tra email của bạn</Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, mb: 1.25 }}>{tr('Kiểm tra email của bạn', 'Check your email')}</Typography>
             <Typography sx={{ color: 'text.secondary', lineHeight: 1.7, mb: 3 }}>
-              Nếu email tồn tại, liên kết đặt lại mật khẩu sẽ được gửi đến <strong>{getValues('email')}</strong>.
+              {lang === 'en' ? (
+                <>
+                  If the email exists, a password reset link will be sent to <strong>{getValues('email')}</strong>.
+                </>
+              ) : (
+                <>
+                  Nếu email tồn tại, liên kết đặt lại mật khẩu sẽ được gửi đến <strong>{getValues('email')}</strong>.
+                </>
+              )}
             </Typography>
             <Button
               component={Link}
@@ -92,7 +103,7 @@ function ForgotPassword() {
               color="primary"
               sx={{ py: 1.2, borderRadius: '999px', fontWeight: 600 }}
             >
-              Quay lại đăng nhập
+              {tr('Quay lại đăng nhập', 'Back to sign in')}
             </Button>
           </Box>
         ) : (
@@ -112,17 +123,23 @@ function ForgotPassword() {
             >
               <LockResetOutlinedIcon />
             </Box>
-            <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>Quên mật khẩu?</Typography>
+            <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>{tr('Quên mật khẩu?', 'Forgot password?')}</Typography>
             <Typography sx={{ color: 'text.secondary', lineHeight: 1.7, mb: 3 }}>
-              Nhập email tài khoản. Chúng tôi sẽ gửi liên kết để bạn đặt lại mật khẩu.
+              {tr('Nhập email tài khoản. Chúng tôi sẽ gửi liên kết để bạn đặt lại mật khẩu.', 'Enter your account email. We will send you a link to reset your password.')}
             </Typography>
-            <Typography sx={{ fontWeight: 600, fontSize: 13, mb: 1, color: 'text.primary' }}>Email</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 13, mb: 1, color: 'text.primary' }}>{tr('Email', 'Email')}</Typography>
             <TextField
               fullWidth
-              placeholder="Nhập email của bạn"
+              placeholder={tr('Nhập email của bạn', 'Enter your email')}
               error={!!errors.email}
               helperText={errors.email?.message}
-              {...register('email', { required: FILED_REQUIRED_MESSAGE, pattern: { value: EMAIL_RULE, message: EMAIL_RULE_MESSAGE } })}
+              {...register('email', {
+                required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
+                pattern: {
+                  value: EMAIL_RULE,
+                  message: tr('Email không hợp lệ (ví dụ: manhquynhdev@gmail.com)', 'Invalid email (e.g. manhquynhdev@gmail.com)')
+                }
+              })}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -145,11 +162,11 @@ function ForgotPassword() {
               color="primary"
               sx={{ mt: 3, py: 1.2, borderRadius: '999px', fontWeight: 600 }}
             >
-              Gửi liên kết đặt lại
+              {tr('Gửi liên kết đặt lại', 'Send reset link')}
             </Button>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, my: 2.5, color: 'text.secondary', fontSize: 12 }}>
               <Box sx={{ height: 1, flex: 1, bgcolor: 'divider' }} />
-              Hoặc
+              {tr('Hoặc', 'Or')}
               <Box sx={{ height: 1, flex: 1, bgcolor: 'divider' }} />
             </Box>
             <Button
@@ -159,7 +176,7 @@ function ForgotPassword() {
               variant="outlined"
               sx={{ py: 1.05, borderRadius: '999px' }}
             >
-              Quay lại đăng nhập
+              {tr('Quay lại đăng nhập', 'Back to sign in')}
             </Button>
           </form>
         )}

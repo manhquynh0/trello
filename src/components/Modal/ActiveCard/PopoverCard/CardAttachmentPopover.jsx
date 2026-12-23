@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box'
+﻿import Box from '@mui/material/Box'
 import Popover from '@mui/material/Popover'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
@@ -22,7 +22,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import { useDispatch } from 'react-redux'
 import { updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
 import { updateCardDetaislApi } from '~/apis'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import moment from 'moment'
 import 'moment/locale/vi'
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
@@ -35,8 +35,9 @@ import { updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardS
 import { deleteAttachmentApi } from '~/apis'
 import { confirm } from '~/utils/ConfirmDialog'
 import { useForm } from 'react-hook-form'
-import { FILED_REQUIRED_MESSAGE, URL_REGEX } from '~/utils/validators'
+import { URL_REGEX } from '~/utils/validators'
 import { createdAttachmentApi } from '~/apis'
+import { useLanguage } from '~/i18n'
 const getFileIcon = (filetype, url) => {
   if (filetype === 'link') {
     return <a href={url} target="_blank" rel="noopener noreferrer"><LinkIcon sx={{ color: 'text.primary', fontSize: 28 }} /></a>
@@ -74,6 +75,8 @@ const getFileIcon = (filetype, url) => {
 }
 
 function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const { register, handleSubmit, formState: { errors }, reset } = useForm()
   const [value, setValue] = useState('1')
   const handleChange = (event, newValue) => {
@@ -97,11 +100,11 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
     const data = new FormData()
     data.append('attachments', event.target.files[0])
     toast.promise(callAPI(data), {
-      pending: 'Đang tải lên...'
+      pending: tr('Đang tải lên...', 'Uploading...')
     }).then(() => {
-      toast.success('Upload thành công!')
+      toast.success(tr('Tải lên thành công!', 'Uploaded successfully!'))
     }).catch(() => {
-      toast.error('Upload thất bại!')
+      toast.error(tr('Tải lên thất bại!', 'Upload failed!'))
     })
   }
   const onDowloadFile = () => {
@@ -109,17 +112,18 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
   }
   const handleDeleteAttachment = async (attachmentId) => {
     const result = await confirm(
-      'Bạn có chắc muốn xóa tệp đính kèm này?', 'Xóa'
+      tr('Bạn có chắc muốn xóa tệp đính kèm này?', 'Are you sure you want to delete this attachment?'),
+      tr('Xóa', 'Delete')
     )
     if (result.isConfirmed) {
       toast.promise(deleteAttachmentApi(card._id, attachmentId), {
-        pending: 'Đang xóa...'
+        pending: tr('Đang xóa...', 'Deleting...')
       }).then((updatedCard) => {
-        toast.success('Xóa tệp đính kèm thành công!')
+        toast.success(tr('Xóa tệp đính kèm thành công!', 'Attachment deleted successfully!'))
         dispatch(updateCurrentActiveCard(updatedCard))
         dispatch(updateCardInCurrentActiveBoard(updatedCard))
       }).catch(() => {
-        toast.error('Xóa tệp đính kèm thất bại!')
+        toast.error(tr('Xóa tệp đính kèm thất bại!', 'Failed to delete attachment!'))
       })
     }
   }
@@ -135,15 +139,15 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
         ]
       }),
       {
-        pending: 'Đang thêm liên kết...'
+        pending: tr('Đang thêm liên kết...', 'Adding link...')
       }
     ).then((data) => {
       reset()
-      toast.success('Thêm liên kết thành công!')
+      toast.success(tr('Thêm liên kết thành công!', 'Link added successfully!'))
       dispatch(updateCurrentActiveCard(data))
       dispatch(updateCardInCurrentActiveBoard(data))
     }).catch(() => {
-      toast.error('Thêm liên kết thất bại!')
+      toast.error(tr('Thêm liên kết thất bại!', 'Failed to add link!'))
     })
   }
 
@@ -170,7 +174,7 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
           <Box sx={{ borderBottom: 1, borderColor: 'obsidian.border' }}>
             <TabList
               onChange={handleChange}
-              aria-label="lab API tabs example"
+              aria-label={tr('Tab tệp đính kèm', 'Attachment tabs')}
               sx={{
                 '& .MuiTabs-indicator': { backgroundColor: 'primary.main' },
                 '& .MuiTab-root': {
@@ -181,8 +185,8 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
                 }
               }}
             >
-              <Tab label="Upload" value="1" icon={<FileUploadOutlinedIcon />} iconPosition="start" />
-              <Tab label="Link" value="2" icon={<LinkIcon />} iconPosition="start" />
+              <Tab label={tr('Tải lên', 'Upload')} value="1" icon={<FileUploadOutlinedIcon />} iconPosition="start" />
+              <Tab label={tr('Liên kết', 'Link')} value="2" icon={<LinkIcon />} iconPosition="start" />
 
             </TabList>
           </Box>
@@ -196,14 +200,14 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
               backgroundColor: 'obsidian.soft'
             }}>
               <CloudUploadIcon sx={{ color: 'text.secondary', fontSize: '40px', mb: 1 }} />
-              <Typography sx={{ fontSize: '14px', color: 'text.primary', mb: 1.5 }}>Drag and drop files here<br />or</Typography>
+              <Typography sx={{ fontSize: '14px', color: 'text.primary', mb: 1.5 }}>{tr('Kéo và thả tệp vào đây', 'Drag and drop files here')}<br />{tr('hoặc', 'or')}</Typography>
 
               <Button component='label' variant="contained" sx={{ mb: 2, px: 3 }}>
-                Chọn tệp
+                {tr('Chọn tệp', 'Choose file')}
                 <VisuallyHiddenInput type="file" onChange={onUploadFile} />
               </Button>
               <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>
-                Hỗ trợ PDF, tài liệu, hình ảnh và nhiều định dạng khác (tối đa 10MB mỗi tệp)
+                {tr('Hỗ trợ PDF, tài liệu, hình ảnh và nhiều định dạng khác (tối đa 10MB mỗi tệp)', 'Supports PDF, documents, images, and more (max 10MB per file)')}
               </Typography>
             </Box>
           </TabPanel>
@@ -213,8 +217,8 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
                 <TextField
                   fullWidth
                   size="small"
-                  label="Thêm liên kết"
-                  placeholder="Ví dụ: https://qllo.com"
+                  label={tr('Thêm liên kết', 'Add link')}
+                  placeholder={tr('Ví dụ: https://qllo.com', 'e.g. https://qllo.com')}
                   sx={{
                     '& .MuiOutlinedInput-root': {
                       borderRadius: '12px',
@@ -233,10 +237,10 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
                     }
                   }}
                   {...register('link', {
-                    required: FILED_REQUIRED_MESSAGE,
+                    required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                     pattern: {
                       value: URL_REGEX,
-                      message: 'Vui lòng nhập URL hợp lệ'
+                      message: tr('Vui lòng nhập URL hợp lệ', 'Please enter a valid URL')
                     }
                   })}
                   error={!!errors.link}
@@ -245,8 +249,8 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
                 <TextField
                   fullWidth
                   size="small"
-                  label="Tên thay thế"
-                  placeholder="Ví dụ: https://qllo.com"
+                  label={tr('Tên thay thế', 'Display name')}
+                  placeholder={tr('Ví dụ: Tài liệu dự án', 'e.g. Project document')}
                   sx={{
                     '& .MuiOutlinedInput-root': {
                       borderRadius: '12px',
@@ -265,23 +269,23 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
                     }
                   }}
                   {...register('name', {
-                    required: FILED_REQUIRED_MESSAGE
+                    required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!')
                   })}
                   error={!!errors.name}
                   helperText={errors.name?.message}
                 />
-                <Button className='interceptor-loading' variant='contained' type='submit' sx={{ width: 'fit-content', px: 3 }}>Thêm vào thẻ</Button>
+                <Button className='interceptor-loading' variant='contained' type='submit' sx={{ width: 'fit-content', px: 3 }}>{tr('Thêm vào thẻ', 'Add to card')}</Button>
               </Box>
             </form>
           </TabPanel>
           <Typography sx={{ color: 'text.secondary', fontSize: '13px', mb: 2 }}>
-            Thêm tệp, link hoặc ảnh vào thẻ của bạn.
+            {tr('Thêm tệp, link hoặc ảnh vào thẻ của bạn.', 'Add files, links, or images to your card.')}
           </Typography>
 
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-            <Typography sx={{ fontSize: '14px', fontWeight: 600, color: 'text.primary' }}>Tệp đính kèm</Typography>
+            <Typography sx={{ fontSize: '14px', fontWeight: 600, color: 'text.primary' }}>{tr('Tệp đính kèm', 'Attachments')}</Typography>
           </Box>
-          {!card?.attachments?.length && <Typography sx={{ color: 'text.secondary', fontSize: '13.5px' }}>Không có tệp đính kèm</Typography>}
+          {!card?.attachments?.length && <Typography sx={{ color: 'text.secondary', fontSize: '13.5px' }}>{tr('Không có tệp đính kèm', 'No attachments')}</Typography>}
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
             {card?.attachments?.map((attachment) => (
@@ -300,7 +304,7 @@ function CardAttachmentPopover({ card, anchorEl, isOpen, onClose }) {
                 </Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ fontSize: '14px', fontWeight: 600, color: 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{attachment?.name}</Typography>
-                  <Typography sx={{ fontSize: '12px', color: 'text.secondary', mb: 0.5 }}> {moment(attachment?.createdAt).format('llll')}</Typography>
+                  <Typography sx={{ fontSize: '12px', color: 'text.secondary', mb: 0.5 }}>{attachment?.createdAt ? moment(attachment.createdAt).format('DD/MM/YYYY HH:mm') : ''}</Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Avatar src={attachment?.userAvatar} sx={{ width: 16, height: 16 }} />
                     <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>{attachment?.userDisplayName}</Typography>
