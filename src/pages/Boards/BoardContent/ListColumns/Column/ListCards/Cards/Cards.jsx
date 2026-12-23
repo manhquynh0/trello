@@ -1,4 +1,4 @@
-
+﻿
 import Card from '@mui/material/Card'
 import CardMedia from '@mui/material/CardMedia'
 import CardContent from '@mui/material/CardContent'
@@ -17,7 +17,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { fetchCardDetailsAPI, updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
 import { selectCurrentActiveBoard, updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { updateCardDetaislApi } from '~/apis'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { launchFireworks } from '~/utils/confetti'
 import Chip from '@mui/material/Chip'
 import Stack from '@mui/material/Stack'
@@ -26,7 +26,10 @@ import AvatarGroup from '@mui/material/AvatarGroup'
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined'
 import CheckBoxOutlinedIcon from '@mui/icons-material/CheckBoxOutlined'
 import LinearProgress from '@mui/material/LinearProgress'
+import { useLanguage } from '~/i18n'
 function Cards({ card }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const dispatch = useDispatch()
   const board = useSelector(selectCurrentActiveBoard)
 
@@ -93,7 +96,7 @@ function Cards({ card }) {
       dispatch(updateCardInCurrentActiveBoard(updatedCard))
     } catch {
       dispatch(updateCardInCurrentActiveBoard(prevSnapshot))
-      toast.error('Cập nhật trạng thái thẻ thất bại!')
+      toast.error(tr('Cập nhật trạng thái thẻ thất bại!', 'Failed to update card status!'))
     }
   }
 
@@ -108,6 +111,8 @@ function Cards({ card }) {
       sx={{
         userSelect: 'none',
         display: card?.FE_PlaceholderCard ? 'none' : 'block',
+        flexShrink: 0,
+        minHeight: 'fit-content',
         overflow: 'hidden',
         bgcolor: isComplete ? 'obsidian.soft' : 'obsidian.card',
         border: (theme) => `1px solid ${isDragging ? theme.palette.obsidian.borderStrong : theme.palette.obsidian.border}`,
@@ -199,7 +204,7 @@ function Cards({ card }) {
             }
           }}
         >
-          <Tooltip title={isComplete ? 'Đánh dấu chưa hoàn thành' : 'Đánh dấu hoàn thành'} placement="top">
+          <Tooltip title={isComplete ? tr('Đánh dấu chưa hoàn thành', 'Mark as incomplete') : tr('Đánh dấu hoàn thành', 'Mark as complete')} placement="top">
             <Checkbox
               className="checkbox-card"
               data-no-dnd="true"
@@ -259,18 +264,20 @@ function Cards({ card }) {
           })}
         </AvatarGroup>}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary', ml: 'auto' }}>
-          {dueDate && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><CalendarMonthOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{new Date(dueDate).toLocaleDateString('vi-VN')}</Box>}
+          {dueDate && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><CalendarMonthOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{new Date(dueDate).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN')}</Box>}
           {hasChecklist && (
-            <Box sx={{
-              display: 'flex',
-              alignItems: 'center',
-              fontSize: '0.75rem',
-              fontWeight: isChecklistAllDone ? 600 : 400,
-              color: isChecklistAllDone ? 'success.main' : 'text.secondary'
-            }}>
-              <CheckBoxOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />
-              {doneChecklistItems}/{totalChecklistItems}
-            </Box>
+            <Tooltip title={tr('Tiến độ checklist', 'Checklist progress')} placement="top">
+              <Box sx={{
+                display: 'flex',
+                alignItems: 'center',
+                fontSize: '0.75rem',
+                fontWeight: isChecklistAllDone ? 600 : 400,
+                color: isChecklistAllDone ? 'success.main' : 'text.secondary'
+              }}>
+                <CheckBoxOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />
+                {doneChecklistItems}/{totalChecklistItems}
+              </Box>
+            </Tooltip>
           )}
           {!!card?.attachments?.length && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><AttachmentOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{card.attachments.length}</Box>}
           {!!card?.comments?.length && <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '0.75rem' }}><ChatOutlinedIcon sx={{ fontSize: '14px !important', mr: 0.35 }} />{card.comments.length}</Box>}

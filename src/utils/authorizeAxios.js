@@ -1,8 +1,7 @@
 import axios from 'axios'
 let authorizedAxiosInstance = axios.create()
-import {
-  toast
-} from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
+import { getCurrentLanguage, localizeMessage } from '~/i18n'
 import {
   interceptorLoadingElements
 } from '~/utils/PlaceHolderCard'
@@ -28,6 +27,8 @@ authorizedAxiosInstance.defaults.withCredentials = true
 authorizedAxiosInstance.interceptors.request.use(
   (config) => {
     interceptorLoadingElements(true)
+    config.headers = config.headers || {}
+    config.headers['Accept-Language'] = getCurrentLanguage()
     return config
   },
   (error) => {
@@ -85,12 +86,7 @@ authorizedAxiosInstance.interceptors.response.use(
       errorMessage = error.response?.data?.message
     }
     if (error.response?.status !== 410) {
-      toast.error(errorMessage, {
-        style: {
-          borderRadius: '12px',
-          fontWeight: 'semi-bold'
-        }
-      })
+      toast.error(localizeMessage(errorMessage))
     }
     return Promise.reject(error)
   }

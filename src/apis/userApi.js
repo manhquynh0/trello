@@ -1,6 +1,6 @@
-import { API_ROOT } from '~/utils/constants'
+﻿import { API_ROOT } from '~/utils/constants'
 import authorizedAxiosInstance from '~/utils/authorizeAxios'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 export const forgotPasswordApi = async (data) => {
   const response = await authorizedAxiosInstance.put(`${API_ROOT}/v1/users/forgotPassword`, data)
   toast.success(`Email đã được gửi đến ${data.email}`)

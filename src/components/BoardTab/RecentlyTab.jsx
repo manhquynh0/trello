@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+﻿import React, { useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid'
@@ -14,12 +14,15 @@ import AvatarGroup from '@mui/material/AvatarGroup'
 import Avatar from '@mui/material/Avatar'
 import Tooltip from '@mui/material/Tooltip'
 import { Link, useLocation } from 'react-router-dom'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { fetchBoardsApi, updateBoardDetaislApi } from '~/apis'
 import moment from 'moment'
 import { selectCurrentBoards, fetchBoardsAPI } from '~/redux/activeBoard/activeBoardSlice'
 import { useSelector, useDispatch } from 'react-redux'
+import { useLanguage } from '~/i18n'
 const RecentlyTab = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const location = useLocation()
   const boards = useSelector(selectCurrentBoards)
   const dispatch = useDispatch()
@@ -34,7 +37,7 @@ const RecentlyTab = () => {
     updateBoardDetaislApi(board._id, { isFavorite: !board.isFavorite }).then(() => {
       dispatch(fetchBoardsAPI(location.search))
     })
-    toast.success('Đã cập nhật bảng yêu thích!')
+    toast.success(tr('Đã cập nhật bảng yêu thích!', 'Updated favorite boards!'))
   }
 
   return (
@@ -43,10 +46,10 @@ const RecentlyTab = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700, marginBottom: 0.5 }}>
-            Xem gần đây
+            {tr('Xem gần đây', 'Recently Viewed')}
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Truy cập nhanh các bảng bạn đã mở hoặc chỉnh sửa gần đây
+            {tr('Truy cập nhanh các bảng bạn đã mở hoặc chỉnh sửa gần đây', 'Quickly access boards you opened or edited recently')}
           </Typography>
         </Box>
       </Box>
@@ -56,10 +59,10 @@ const RecentlyTab = () => {
         <Box sx={{ textAlign: 'center', py: 8 }}>
           <AccessTimeIcon sx={{ fontSize: 60, color: 'text.secondary', mb: 2, opacity: 0.5 }} />
           <Typography variant="h6" sx={{ color: 'text.secondary', mb: 1 }}>
-            Chưa có lịch sử xem gần đây
+            {tr('Chưa có lịch sử xem gần đây', 'No recent viewing history')}
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.disabled' }}>
-            Các board bạn truy cập sẽ xuất hiện tại đây để truy cập nhanh chóng.
+            {tr('Các board bạn truy cập sẽ xuất hiện tại đây để truy cập nhanh chóng.', 'Boards you visit will appear here for quick access.')}
           </Typography>
         </Box>
       ) : (
@@ -136,7 +139,7 @@ const RecentlyTab = () => {
                       '&:hover': { color: 'text.secondary', textDecoration: 'underline' }
                     }}
                   >
-                    Mở Board →
+                    {tr('Mở Board →', 'Open Board →')}
                   </Typography>
                 </CardContent>
 

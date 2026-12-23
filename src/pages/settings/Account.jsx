@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+﻿/* eslint-disable no-console */
 import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -16,12 +16,12 @@ import { useForm } from 'react-hook-form'
 import { styled } from '@mui/material/styles'
 import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '~/redux/user/userSlice'
-import { toast } from 'react-toastify'
-import { FILED_REQUIRED_MESSAGE } from '~/utils/validators'
+import { appToast as toast } from '~/utils/toast'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { updateUserApi } from '~/redux/user/userSlice'
 import { useDispatch } from 'react-redux'
 import { singleFileValidator } from '~/utils/validators'
+import { useLanguage } from '~/i18n'
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
   clipPath: 'inset(50%)',
@@ -35,6 +35,8 @@ const VisuallyHiddenInput = styled('input')({
 })
 
 const Account = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const currentUser = useSelector(selectCurrentUser)
   const initialGeneralForm = {
     displayName: currentUser?.displayName
@@ -49,7 +51,12 @@ const Account = () => {
     const file = e.target?.files[0]
     const error = singleFileValidator(file)
     if (error) {
-      toast.error(error)
+      const errorMap = {
+        'File cannot be blank': tr('Tệp không được để trống', 'File cannot be blank'),
+        'Maximum file size excceded. (10mb) ': tr('Kích thước tệp vượt quá giới hạn (10MB)', 'Maximum file size exceeded (10MB)'),
+        'File type is invalid, Only accept jpg, png or jpeg': tr('Định dạng tệp không hợp lệ, chỉ chấp nhận jpg, png hoặc jpeg', 'File type is invalid, only accept jpg, png or jpeg')
+      }
+      toast.error(errorMap[error] || error)
       e.target.value = '' // reset input để chọn lại cùng file vẫn trigger onChange
       return
     }
@@ -60,12 +67,12 @@ const Account = () => {
 
     try {
       const res = await toast.promise(dispatch(updateUserApi(reqData)), {
-        pending: 'Đang cập nhật...'
+        pending: tr('Đang cập nhật...', 'Updating...')
       })
-      if (!res.error) toast.success('Cập nhật thành công')
+      if (!res.error) toast.success(tr('Cập nhật thành công', 'Updated successfully'))
     } catch (error) {
       console.error('Error updating profile:', error)
-      toast.error('Cập nhật avatar thất bại')
+      toast.error(tr('Cập nhật avatar thất bại', 'Failed to update avatar'))
     } finally {
       setIsLoading(false)
       e.target.value = ''
@@ -78,15 +85,15 @@ const Account = () => {
 
     try {
       if (displayName === currentUser?.displayName) {
-        toast.error('Tên hiển thị mới không được trùng với tên cũ')
+        toast.error(tr('Tên hiển thị mới không được trùng với tên cũ', 'New display name must be different from the current one'))
         return
       }
 
       await toast.promise(dispatch(updateUserApi({ displayName })), {
-        pending: 'Đang cập nhật...'
+        pending: tr('Đang cập nhật...', 'Updating...')
       }).then(res => {
         if (!res.error) {
-          toast.success('Cập nhật thành công')
+          toast.success(tr('Cập nhật thành công', 'Updated successfully'))
         }
       })
 
@@ -168,10 +175,10 @@ const Account = () => {
                 {isLoading ? (
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <CircularProgress size={18} sx={{ color: 'inherit' }} />
-                    Đang cập nhật...
+                    {tr('Đang cập nhật...', 'Updating...')}
                   </Box>
                 ) : (
-                  'Cập nhật Avatar'
+                  tr('Cập nhật ảnh đại diện', 'Update Avatar')
                 )}
 
                 <VisuallyHiddenInput
@@ -196,7 +203,7 @@ const Account = () => {
                   fontSize: '0.875rem'
                 }}
               >
-                Email
+                {tr('Email', 'Email')}
               </Typography>
               <TextField
                 disabled
@@ -245,7 +252,7 @@ const Account = () => {
                   fontSize: '0.875rem'
                 }}
               >
-                Tên đăng nhập
+                {tr('Tên đăng nhập', 'Username')}
               </Typography>
               <TextField
                 disabled
@@ -294,7 +301,7 @@ const Account = () => {
                   fontSize: '0.875rem'
                 }}
               >
-                Tên hiển thị
+                {tr('Tên hiển thị', 'Display Name')}
               </Typography>
               <TextField
                 fullWidth
@@ -302,7 +309,7 @@ const Account = () => {
                 //   value={formData.displayName}
                 //   onChange={handleInputChange}
                 {...register('displayName', {
-                  required: FILED_REQUIRED_MESSAGE
+                  required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!')
                 })}
                 InputProps={{
                   startAdornment: (
@@ -354,10 +361,10 @@ const Account = () => {
             {isLoading ? (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <CircularProgress size={18} sx={{ color: 'primary.contrastText' }} />
-                Đang cập nhật...
+                {tr('Đang cập nhật...', 'Updating...')}
               </Box>
             ) : (
-              'Cập nhật thông tin'
+              tr('Cập nhật thông tin', 'Update Profile')
             )}
           </Button>
         </Card>

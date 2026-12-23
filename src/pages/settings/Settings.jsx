@@ -8,11 +8,14 @@ import { Link, useLocation } from 'react-router-dom'
 import Account from './Account'
 import Security from './Security'
 import Appbar from '~/components/AppBar'
+import { useLanguage } from '~/i18n'
 const TABS = {
   SECURITY_TAB: 'security',
   ACCOUNT_TAB: 'account'
 }
 export default function Settings() {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const location = useLocation()
   // lay ra url hien tai
   const getDefaultURL = () => {
@@ -30,9 +33,9 @@ export default function Settings() {
       <Appbar/>
       <TabContext value={activeTab}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <TabList onChange={handleChange} aria-label="lab API tabs example">
-            <Tab label="ACCOUNT" value={TABS.ACCOUNT_TAB} component ={Link} to ='/settings/account' />
-            <Tab label="SECURITY" value={TABS.SECURITY_TAB} component ={Link} to ='/settings/security'/>
+          <TabList onChange={handleChange} aria-label={tr('Cài đặt tài khoản', 'Account settings tabs')}>
+            <Tab label={tr('Tài khoản', 'ACCOUNT')} value={TABS.ACCOUNT_TAB} component={Link} to='/settings/account' />
+            <Tab label={tr('Bảo mật', 'SECURITY')} value={TABS.SECURITY_TAB} component={Link} to='/settings/security' />
           </TabList>
         </Box>
         <TabPanel value={TABS.ACCOUNT_TAB}> <Account/> </TabPanel>

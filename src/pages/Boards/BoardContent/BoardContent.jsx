@@ -98,6 +98,10 @@ function BoardContent({ board, isFiltering, moveColumns, moveCards, moveCardBetw
     if (!activeColumn || !overColumn) return
     // Xử lý ở đây là chỉ khi kéo qua 2 column khác nhau, còn không thì khong làm gì
     if (activeColumn._id !== overColumn._id) {
+      // Giới hạn tối đa 10 thẻ thật trên mỗi cột
+      const overRealCardCount = overColumn?.cards?.filter(card => !card?.FE_PlaceholderCard).length || 0
+      if (overRealCardCount >= 10) return
+
       setOrderedColumnState(preColumns => {
         // Tìm vị trí của overcard trong column đích
         const overCardIndex = overColumn?.cards?.findIndex(card => card._id === overCardId)

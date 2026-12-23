@@ -1,4 +1,4 @@
-import {
+﻿import {
   createSlice,
   createAsyncThunk
 } from '@reduxjs/toolkit'
@@ -6,9 +6,7 @@ import authorizedAxiosInstance from '~/utils/authorizeAxios'
 import {
   API_ROOT
 } from '~/utils/constants'
-import {
-  toast
-} from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 //Các hành động gọi Api bất đồng bộ cập nhật dữ liệu vảo redux, dùng middleware createAsync Thunk đi kèm với extraReducers
 export const loginUserApi = createAsyncThunk('user/loginUserApi',
   async (data) => {

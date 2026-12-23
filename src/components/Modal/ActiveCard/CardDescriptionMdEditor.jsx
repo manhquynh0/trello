@@ -5,6 +5,7 @@ import rehypeSanitize from 'rehype-sanitize'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import EditNoteIcon from '@mui/icons-material/EditNote'
+import { useLanguage } from '~/i18n'
 
 
 /**
@@ -12,6 +13,8 @@ import EditNoteIcon from '@mui/icons-material/EditNote'
  * https://codesandbox.io/embed/markdown-editor-for-react-izdd6?fontsize=14&hidenavigation=1&theme=dark
  */
 function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDes }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   // Lấy giá trị 'dark', 'light' hoặc 'system' mode từ MUI để support phần Markdown bên dưới: data-color-mode={mode}
   // https://www.npmjs.com/package/@uiw/react-md-editor#support-dark-modenight-mode
   const { mode } = useColorScheme()
@@ -49,7 +52,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDes }) {
             type="button"
             variant="contained"
             size="small">
-            Save
+            {tr('Lưu', 'Save')}
           </Button>
         </Box>
         : <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -66,7 +69,7 @@ function CardDescriptionMdEditor({ cardDescriptionProp, handleUpdateCardDes }) {
             variant="outlined"
             size="small"
             startIcon={<EditNoteIcon />}>
-            Edit
+            {tr('Chỉnh sửa', 'Edit')}
           </Button>
           <Box data-color-mode={mode}>
             <MDEditor.Markdown

@@ -1,4 +1,4 @@
-
+﻿
 import Box from '@mui/material/Box'
 import Modal from '@mui/material/Modal'
 import Typography from '@mui/material/Typography'
@@ -36,7 +36,7 @@ import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 import VisuallyHiddenInput from '~/components/Form/VisuallyHiddenInput'
 import { singleFileValidator } from '~/utils/validators'
 import { launchFireworks } from '~/utils/confetti'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import CardUserGroup from './CardUserGroup'
 import CardDescriptionMdEditor from './CardDescriptionMdEditor'
 import CardActivitySection from './CardActivitySection'
@@ -48,6 +48,7 @@ import { socketIoInstance } from '~/socketClient'
 import { styled } from '@mui/material/styles'
 import { useDispatch, useSelector } from 'react-redux'
 import { useEffect } from 'react'
+import { useLanguage } from '~/i18n'
 import { usePopover } from '~/customHooks/usePopover'
 import CardLabelsPopover from './PopoverCard/CardLabelsPopover'
 import CardChecklistPopover from './PopoverCard/CardChecklistPopover'
@@ -91,6 +92,8 @@ const SidebarItem = styled(Box)(({ theme }) => ({
  * nhưng sẽ sử dụng Modal để dễ linh hoạt tùy biến giao diện từ con số 0 cho phù hợp với mọi nhu cầu nhé.
  */
 function ActiveCard() {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const dispatch = useDispatch()
   const card = useSelector(selectCurrentActiveCard)
   const currentUser = useSelector(selectCurrentUser)
@@ -143,10 +146,10 @@ function ActiveCard() {
         if (card?.boardId) {
           dispatch(fetchBoardDetailsAPI(card.boardId))
         }
-        toast.info('Checklist hoàn tất — thẻ đã tự động chuyển cột!')
+        toast.info(tr('Checklist hoàn tất — thẻ đã tự động chuyển cột!', 'Checklist completed — card automatically moved to another column!'))
       }
     } catch {
-      toast.error('Không thể cập nhật trạng thái công việc')
+      toast.error(tr('Không thể cập nhật trạng thái công việc', 'Could not update task status'))
     }
   }
   const onToggleCompleteCard = (event) => {
@@ -181,8 +184,8 @@ function ActiveCard() {
 
     toast.promise(
       callAPI(reqData).finally(() => event.target.value = ''), {
-      pending: 'Updating...'
-    }
+        pending: tr('Đang cập nhật...', 'Updating...')
+      }
     )
 
     // Gọi API...
@@ -216,9 +219,13 @@ function ActiveCard() {
 
       if (data?.cardId === card?._id) {
         if (data.action === 'ADD') {
-          toast.info(`${data.user?.displayName || 'Someone'} joined this card!`)
+          toast.info(lang === 'en'
+            ? `${data.user?.displayName || 'Someone'} joined this card!`
+            : `${data.user?.displayName || 'Ai đó'} đã tham gia thẻ này!`)
         } else if (data.action === 'REMOVE') {
-          toast.info(`${data.user?.displayName || 'Someone'} left this card!`)
+          toast.info(lang === 'en'
+            ? `${data.user?.displayName || 'Someone'} left this card!`
+            : `${data.user?.displayName || 'Ai đó'} đã rời khỏi thẻ này!`)
         }
       }
     }
@@ -228,28 +235,28 @@ function ActiveCard() {
     return () => {
       socketIoInstance.off('BE_USER_JOINED_CARD', onReceiveUserJoinedCard)
     }
-  }, [card?._id, dispatch])
+  }, [card?._id, dispatch, lang])
 
   const handleArchiveCard = async (cardId) => {
     const result = await confirm(
-      'Bạn có chắc muốn lưu trữ thẻ này?', 'Lưu trữ'
+      tr('Bạn có chắc muốn lưu trữ thẻ này?', 'Are you sure you want to archive this card?'),
+      tr('Lưu trữ', 'Archive')
     )
     if (result.isConfirmed) {
       toast.promise(archiveCardApi(cardId), {
-        pending: 'Đang lưu trữ...'
+        pending: tr('Đang lưu trữ...', 'Archiving...')
       }).then((updatedCard) => {
-        toast.success('Lưu trữ thành công!')
-        handleCloseModal()
-        dispatch(updateCurrentActiveCard(updatedCard))
+        toast.success(tr('Lưu trữ thành công!', 'Archived successfully!'))
         dispatch(updateCardInCurrentActiveBoard(updatedCard))
+        handleCloseModal()
       }).catch(() => {
-        toast.error('Lưu trữ thất bại!')
+        toast.error(tr('Lưu trữ thất bại!', 'Failed to archive!'))
       })
     }
   }
 
   const handleUnavailableFeature = () => {
-    toast.info('Chức năng này đang được cập nhật')
+    toast.info(tr('Chức năng này đang được cập nhật', 'This feature is currently under development'))
   }
 
   const allChecklists = card?.checkList || []
@@ -302,7 +309,7 @@ function ActiveCard() {
                 border: (theme) => `1px solid ${theme.palette.obsidian.border}`
               }}
               src={card?.cover}
-              alt="card-cover"
+              alt={tr('Ảnh bìa thẻ', 'Card cover')}
             />
           </Box>}
 
@@ -354,7 +361,7 @@ function ActiveCard() {
               ? <CheckCircleIcon sx={{ fontSize: '15px !important', color: 'success.main' }} />
               : <RadioButtonUncheckedIcon sx={{ fontSize: '15px !important', color: 'text.secondary' }} />
             }
-            <span>{card?.isComplete ? 'Hoàn thành' : 'Chưa hoàn thành'}</span>
+            <span>{card?.isComplete ? tr('Hoàn thành', 'Completed') : tr('Chưa hoàn thành', 'Incomplete')}</span>
           </Box>
           {(card?.labels || []).filter(label => label.isActive).map(label => (
             <Box key={label._id} sx={{ px: 1.75, py: 0.45, borderRadius: '999px', color: '#fff', fontSize: 12.5, fontWeight: 600, backgroundColor: label.color }}>{label.name}</Box>
@@ -378,23 +385,23 @@ function ActiveCard() {
           <Grid xs={12} md={8}>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.25, mb: 2.5 }}>
               <Box sx={{ p: 1.5, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', bgcolor: 'obsidian.soft' }}>
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: 'text.secondary' }}><CalendarMonthOutlinedIcon fontSize="small" /><Typography fontSize={12}>Ngày tạo</Typography></Box>
-                <Typography sx={{ mt: 0.65, fontSize: 14, fontWeight: 600, color: 'text.primary' }}>{card?.createdAt ? new Date(card.createdAt).toLocaleDateString('vi-VN') : 'Chưa thiết lập'}</Typography>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: 'text.secondary' }}><CalendarMonthOutlinedIcon fontSize="small" /><Typography fontSize={12}>{tr('Ngày tạo', 'Created')}</Typography></Box>
+                <Typography sx={{ mt: 0.65, fontSize: 14, fontWeight: 600, color: 'text.primary' }}>{card?.createdAt ? new Date(card.createdAt).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN') : tr('Chưa thiết lập', 'Not set')}</Typography>
               </Box>
               <Box sx={{ p: 1.5, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', bgcolor: 'obsidian.soft' }}>
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: card?.dueDate ? 'error.main' : 'text.secondary' }}><AccessTimeOutlinedIcon fontSize="small" /><Typography fontSize={12} color="text.secondary">Hạn chót</Typography></Box>
-                <Typography sx={{ mt: 0.65, fontSize: 14, fontWeight: 600, color: card?.dueDate ? 'error.main' : 'text.primary' }}>{card?.dueDate ? new Date(card.dueDate).toLocaleDateString('vi-VN') : 'Chưa thiết lập'}</Typography>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: card?.dueDate ? 'error.main' : 'text.secondary' }}><AccessTimeOutlinedIcon fontSize="small" /><Typography fontSize={12} color="text.secondary">{tr('Hạn chót', 'Due date')}</Typography></Box>
+                <Typography sx={{ mt: 0.65, fontSize: 14, fontWeight: 600, color: card?.dueDate ? 'error.main' : 'text.primary' }}>{card?.dueDate ? new Date(card.dueDate).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN') : tr('Chưa thiết lập', 'Not set')}</Typography>
               </Box>
               <Box sx={{ p: 1.5, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', bgcolor: 'obsidian.soft' }}>
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: 'text.secondary' }}><TaskAltOutlinedIcon fontSize="small" /><Typography fontSize={12}>Checklist</Typography></Box>
-                <Typography sx={{ mt: 0.65, fontSize: 14, fontWeight: 600, color: 'text.primary' }}>{card?.checkList?.length || 0} danh sách</Typography>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', color: 'text.secondary' }}><TaskAltOutlinedIcon fontSize="small" /><Typography fontSize={12}>{tr('Danh sách kiểm tra', 'Checklist')}</Typography></Box>
+                <Typography sx={{ mt: 0.65, fontSize: 14, fontWeight: 600, color: 'text.primary' }}>{card?.checkList?.length || 0} {tr('danh sách', (card?.checkList?.length || 0) === 1 ? 'list' : 'lists')}</Typography>
               </Box>
             </Box>
 
             <Box sx={{ mb: 3, p: 2.25, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '16px', bgcolor: 'obsidian.soft' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <SubjectRoundedIcon sx={{ color: 'text.secondary' }} />
-                <Typography variant="span" sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>Mô tả</Typography>
+                <Typography variant="span" sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>{tr('Mô tả', 'Description')}</Typography>
               </Box>
 
               {/* Feature 03: Xử lý mô tả của Card */}
@@ -409,7 +416,7 @@ function ActiveCard() {
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: totalChecklistItems > 0 ? 1 : 1.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <TaskAltOutlinedIcon sx={{ color: 'text.secondary' }} />
-                  <Typography sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>Checklist</Typography>
+                  <Typography sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>{tr('Danh sách kiểm tra', 'Checklist')}</Typography>
                   {totalChecklistItems > 0 && (
                     <Typography sx={{
                       px: 1.25,
@@ -436,7 +443,7 @@ function ActiveCard() {
                   fontWeight: 600,
                   cursor: 'pointer',
                   '&:hover': { bgcolor: 'obsidian.chipHover', borderColor: (theme) => theme.palette.obsidian.borderStrong }
-                }}>+ Thêm</Box>
+                }}>{tr('+ Thêm', '+ Add')}</Box>
               </Box>
               {totalChecklistItems > 0 && (
                 <LinearProgress
@@ -514,14 +521,14 @@ function ActiveCard() {
                   </Box>
                 )
               })}
-              {!allChecklists.length && <Box onClick={handleToggleChecklist} sx={{ p: 1.5, borderRadius: '12px', border: (theme) => `1px dashed ${theme.palette.obsidian.borderStrong}`, color: 'text.secondary', fontSize: 13, cursor: 'pointer', '&:hover': { color: 'text.primary' } }}>Chưa có checklist — tạo checklist đầu tiên</Box>}
+              {!allChecklists.length && <Box onClick={handleToggleChecklist} sx={{ p: 1.5, borderRadius: '12px', border: (theme) => `1px dashed ${theme.palette.obsidian.borderStrong}`, color: 'text.secondary', fontSize: 13, cursor: 'pointer', '&:hover': { color: 'text.primary' } }}>{tr('Chưa có checklist — tạo checklist đầu tiên', 'No checklists yet — create your first checklist')}</Box>}
             </Box>
 
             <Box sx={{ mb: 3, p: 2.25, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '16px', bgcolor: 'obsidian.soft' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <AttachFileOutlinedIcon sx={{ color: 'text.secondary' }} />
-                  <Typography sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>Tệp đính kèm</Typography>
+                  <Typography sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>{tr('Tệp đính kèm', 'Attachments')}</Typography>
                   <Typography sx={{ px: 1, py: 0.2, borderRadius: '999px', bgcolor: 'obsidian.chip', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, color: 'text.secondary', fontSize: 12, fontWeight: 600 }}>{card?.attachments?.length || 0}</Typography>
                 </Box>
                 <Box onClick={handleToggleAttachment} sx={{
@@ -535,7 +542,7 @@ function ActiveCard() {
                   fontWeight: 600,
                   cursor: 'pointer',
                   '&:hover': { bgcolor: 'obsidian.chipHover', borderColor: (theme) => theme.palette.obsidian.borderStrong }
-                }}>+ Thêm tệp</Box>
+                }}>{tr('+ Thêm tệp', '+ Add file')}</Box>
               </Box>
               {(card?.attachments || []).map((attachment) => (
                 <Box key={attachment?.publicId} sx={{
@@ -555,13 +562,13 @@ function ActiveCard() {
                   <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>{attachment?.size || ''}</Typography>
                 </Box>
               ))}
-              {!card?.attachments?.length && <Box onClick={handleToggleAttachment} sx={{ p: 1.5, borderRadius: '12px', border: (theme) => `1px dashed ${theme.palette.obsidian.borderStrong}`, color: 'text.secondary', fontSize: 13, cursor: 'pointer', '&:hover': { color: 'text.primary' } }}>Chưa có tệp đính kèm</Box>}
+              {!card?.attachments?.length && <Box onClick={handleToggleAttachment} sx={{ p: 1.5, borderRadius: '12px', border: (theme) => `1px dashed ${theme.palette.obsidian.borderStrong}`, color: 'text.secondary', fontSize: 13, cursor: 'pointer', '&:hover': { color: 'text.primary' } }}>{tr('Chưa có tệp đính kèm', 'No attachments yet')}</Box>}
             </Box>
 
             <Box sx={{ mb: 0, p: 2.25, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '16px', bgcolor: 'obsidian.soft' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <DvrOutlinedIcon sx={{ color: 'text.secondary' }} />
-                <Typography variant="span" sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>Hoạt động</Typography>
+                <Typography variant="span" sx={{ fontWeight: 600, fontSize: '18px', color: 'text.primary' }}>{tr('Hoạt động', 'Activity')}</Typography>
               </Box>
 
               {/* Feature 04: Xử lý các hành động, ví dụ comment vào Card */}
@@ -577,7 +584,7 @@ function ActiveCard() {
           <Grid xs={12} md={4}>
             <Box sx={{ height: '100%', p: 2.25, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '16px', bgcolor: 'obsidian.soft' }}>
               <Box sx={{ pb: 2, mb: 2, borderBottom: (theme) => `1px solid ${theme.palette.obsidian.border}` }}>
-                <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>Thành viên</Typography>
+                <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>{tr('Thành viên', 'Members')}</Typography>
                 <CardUserGroup cardMemberIds={card?.memberIds} onUpdateCardMember={onUpdateCardMember} />
               </Box>
               <Box onClick={handleToggleDate} sx={{
@@ -594,11 +601,11 @@ function ActiveCard() {
               }}>
                 <AccessTimeOutlinedIcon sx={{ color: card?.dueDate ? 'error.main' : 'text.secondary' }} />
                 <Box>
-                  <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>Ngày hết hạn</Typography>
-                  <Typography sx={{ color: card?.dueDate ? 'error.main' : 'text.primary', fontWeight: 600, fontSize: 14 }}>{card?.dueDate ? new Date(card.dueDate).toLocaleDateString('vi-VN') : 'Thiết lập ngày hạn'}</Typography>
+                  <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>{tr('Ngày hết hạn', 'Due date')}</Typography>
+                  <Typography sx={{ color: card?.dueDate ? 'error.main' : 'text.primary', fontWeight: 600, fontSize: 14 }}>{card?.dueDate ? new Date(card.dueDate).toLocaleDateString(lang === 'en' ? 'en-US' : 'vi-VN') : tr('Thiết lập ngày hạn', 'Set due date')}</Typography>
                 </Box>
               </Box>
-              <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>Thêm vào thẻ</Typography>
+              <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>{tr('Thêm vào thẻ', 'Add to card')}</Typography>
               <Stack direction="column" spacing={1}>
                 {/* Feature 05: Xử lý hành động bản thân user tự join vào card */}
                 <SidebarItem
@@ -609,20 +616,20 @@ function ActiveCard() {
                   })}
                 >
                   <PersonOutlineOutlinedIcon fontSize="small" />
-                  {isCurrentUserCardMember ? 'Rời khỏi' : 'Tham gia'}
+                  {isCurrentUserCardMember ? tr('Rời khỏi', 'Leave') : tr('Tham gia', 'Join')}
                 </SidebarItem>
 
                 {/* Feature 06: Xử lý hành động cập nhật ảnh Cover của Card */}
                 <SidebarItem className="active" component="label" sx={{ cursor: 'pointer' }}>
                   <ImageOutlinedIcon fontSize="small" />
-                  Ảnh bìa
+                  {tr('Ảnh bìa', 'Cover')}
                   <VisuallyHiddenInput type="file" onChange={onUploadCardCover} />
                 </SidebarItem>
 
                 <SidebarItem
                   aria-describedby={attachmentPopoverId}
                   onClick={handleToggleAttachment}>
-                  <AttachFileOutlinedIcon fontSize="small" /> File đính kèm</SidebarItem>
+                  <AttachFileOutlinedIcon fontSize="small" /> {tr('File đính kèm', 'Attachments')}</SidebarItem>
                 <CardAttachmentPopover
                   card={card}
                   anchorEl={anchorAttachment}
@@ -633,7 +640,7 @@ function ActiveCard() {
                   card={card}
                   aria-describedby={labelPopoverId}
                   onClick={handleToggleLabel}>
-                  <LocalOfferOutlinedIcon fontSize="small" />Nhãn</SidebarItem>
+                  <LocalOfferOutlinedIcon fontSize="small" />{tr('Nhãn', 'Labels')}</SidebarItem>
                 <CardLabelsPopover
                   card={card}
                   anchorEl={anchorLabel}
@@ -644,7 +651,7 @@ function ActiveCard() {
                   card={card}
                   aria-describedby={checklistPopoverId}
                   onClick={handleToggleChecklist}>
-                  <TaskAltOutlinedIcon fontSize="small" />Danh sách</SidebarItem>
+                  <TaskAltOutlinedIcon fontSize="small" />{tr('Danh sách', 'Checklist')}</SidebarItem>
                 <CardChecklistPopover
                   card={card}
                   anchorEl={anchorChecklist}
@@ -655,7 +662,7 @@ function ActiveCard() {
                   card={card}
                   aria-describedby={datePopoverId}
                   onClick={handleToggleDate}>
-                  <WatchLaterOutlinedIcon fontSize="small" />Thời gian</SidebarItem>
+                  <WatchLaterOutlinedIcon fontSize="small" />{tr('Thời gian', 'Dates')}</SidebarItem>
                 <CardDatesPopover
                   card={card}
                   anchorEl={anchorDate}
@@ -666,7 +673,7 @@ function ActiveCard() {
                   card={card}
                   aria-describedby={customFieldPopoverId}
                   onClick={handleToggleCustomField}>
-                  <AutoFixHighOutlinedIcon fontSize="small" /> Tùy chỉnh</SidebarItem>
+                  <AutoFixHighOutlinedIcon fontSize="small" /> {tr('Tùy chỉnh', 'Custom Fields')}</SidebarItem>
                 <CardCustomFieldsPopover
                   card={card}
                   anchorEl={anchorCustomField}
@@ -677,22 +684,22 @@ function ActiveCard() {
 
               <Divider sx={{ my: 2, borderColor: 'obsidian.border' }} />
 
-              <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>Power-Ups</Typography>
+              <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>{tr('Tiện ích mở rộng', 'Power-Ups')}</Typography>
               <Stack direction="column" spacing={1}>
-                <SidebarItem onClick={handleUnavailableFeature}><AspectRatioOutlinedIcon fontSize="small" />Kích thước thẻ</SidebarItem>
+                <SidebarItem onClick={handleUnavailableFeature}><AspectRatioOutlinedIcon fontSize="small" />{tr('Kích thước thẻ', 'Card Size')}</SidebarItem>
                 <SidebarItem onClick={handleUnavailableFeature}><AddToDriveOutlinedIcon fontSize="small" />Google Drive</SidebarItem>
-                <SidebarItem onClick={handleUnavailableFeature}><AddOutlinedIcon fontSize="small" /> Thêm Power-Ups</SidebarItem>
+                <SidebarItem onClick={handleUnavailableFeature}><AddOutlinedIcon fontSize="small" /> {tr('Thêm Power-Ups', 'Add Power-Ups')}</SidebarItem>
               </Stack>
 
               <Divider sx={{ my: 2, borderColor: 'obsidian.border' }} />
 
-              <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>Thao tác</Typography>
+              <Typography sx={{ fontWeight: 600, color: 'text.primary', mb: 1.25, fontSize: 15 }}>{tr('Thao tác', 'Actions')}</Typography>
               <Stack direction="column" spacing={1}>
-                <SidebarItem onClick={handleUnavailableFeature}><ArrowForwardOutlinedIcon fontSize="small" />Di chuyển</SidebarItem>
-                <SidebarItem onClick={handleUnavailableFeature}><ContentCopyOutlinedIcon fontSize="small" />Sao chép</SidebarItem>
-                <SidebarItem onClick={handleUnavailableFeature}><AutoAwesomeOutlinedIcon fontSize="small" /> Tạo mẫu</SidebarItem>
-                <SidebarItem onClick={() => handleArchiveCard(card._id)}><ArchiveOutlinedIcon fontSize="small" />Lưu trữ</SidebarItem>
-                <SidebarItem onClick={handleUnavailableFeature}><ShareOutlinedIcon fontSize="small" /> Chia sẻ</SidebarItem>
+                <SidebarItem onClick={handleUnavailableFeature}><ArrowForwardOutlinedIcon fontSize="small" />{tr('Di chuyển', 'Move')}</SidebarItem>
+                <SidebarItem onClick={handleUnavailableFeature}><ContentCopyOutlinedIcon fontSize="small" />{tr('Sao chép', 'Copy')}</SidebarItem>
+                <SidebarItem onClick={handleUnavailableFeature}><AutoAwesomeOutlinedIcon fontSize="small" /> {tr('Tạo mẫu', 'Make template')}</SidebarItem>
+                <SidebarItem onClick={() => handleArchiveCard(card._id)}><ArchiveOutlinedIcon fontSize="small" />{tr('Lưu trữ', 'Archive')}</SidebarItem>
+                <SidebarItem onClick={handleUnavailableFeature}><ShareOutlinedIcon fontSize="small" /> {tr('Chia sẻ', 'Share')}</SidebarItem>
               </Stack>
             </Box>
           </Grid>

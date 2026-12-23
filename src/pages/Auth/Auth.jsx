@@ -8,7 +8,10 @@ import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '~/redux/user/userSlice'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import ViewKanbanOutlinedIcon from '@mui/icons-material/ViewKanbanOutlined'
+import LanguageSwitcher from '~/components/LanguageSwitcher'
+import { useLanguage } from '~/i18n'
 const Auth = () => {
+  const { lang } = useLanguage()
   const location = useLocation()
   const isLogin = location.pathname === '/login'
   const isRegister = location.pathname === '/register'
@@ -20,6 +23,7 @@ const Auth = () => {
   }
   return (
     <Box sx={{
+      position: 'relative',
       width: '100%',
       minHeight: '100vh',
       display: 'grid',
@@ -32,6 +36,9 @@ const Auth = () => {
       bgcolor: 'background.default',
       color: 'text.primary'
     }}>
+      <Box sx={{ position: 'absolute', top: 20, right: 24 }}>
+        <LanguageSwitcher />
+      </Box>
       <Box sx={{
         display: { xs: 'none', md: 'flex' },
         width: '100%',
@@ -61,10 +68,14 @@ const Auth = () => {
         </Box>
         <Box sx={{ mt: 'auto', mb: 'auto' }}>
           <Typography variant="h4" sx={{ fontSize: 32, fontWeight: 700, mb: 1.5, lineHeight: 1.25 }}>
-            {isLogin ? 'Làm việc nhóm, thật dễ dàng.' : isRegister ? 'Tạo không gian làm việc của bạn.' : 'Lấy lại quyền truy cập của bạn.'}
+            {lang === 'en'
+              ? (isLogin ? 'Teamwork, made simple.' : isRegister ? 'Create your workspace.' : 'Recover your access.')
+              : (isLogin ? 'Làm việc nhóm, thật dễ dàng.' : isRegister ? 'Tạo không gian làm việc của bạn.' : 'Lấy lại quyền truy cập của bạn.')}
           </Typography>
           <Typography sx={{ color: 'text.secondary', lineHeight: 1.7 }}>
-            Quản lý công việc, cộng tác với đội ngũ và biến mọi kế hoạch thành tiến độ rõ ràng.
+            {lang === 'en'
+              ? 'Organize tasks, collaborate with your team, and turn every plan into clear progress.'
+              : 'Quản lý công việc, cộng tác với đội ngũ và biến mọi kế hoạch thành tiến độ rõ ràng.'}
           </Typography>
           <Box sx={{
             mt: 4,
@@ -76,11 +87,15 @@ const Auth = () => {
             <AutoAwesomeIcon sx={{ color: 'text.primary', mb: 1 }} />
             <Typography sx={{ fontWeight: 600 }}>Small steps, big progress.</Typography>
             <Typography sx={{ color: 'text.secondary', fontSize: 13, mt: 0.5 }}>
-              Tập trung vào điều quan trọng nhất mỗi ngày.
+              {lang === 'en'
+                ? 'Focus on what matters most every day.'
+                : 'Tập trung vào điều quan trọng nhất mỗi ngày.'}
             </Typography>
           </Box>
         </Box>
-        <Typography sx={{ color: 'text.disabled', fontSize: 13 }}>© 2026 Qllo · Không gian làm việc hiện đại</Typography>
+        <Typography sx={{ color: 'text.disabled', fontSize: 13 }}>
+          {lang === 'en' ? '© 2026 Qllo · Modern workspace' : '© 2026 Qllo · Không gian làm việc hiện đại'}
+        </Typography>
       </Box>
       <Box sx={{ width: '100%', maxWidth: 460, justifySelf: { xs: 'center', md: 'start' } }}>
         {isLogin && <LoginForm />}

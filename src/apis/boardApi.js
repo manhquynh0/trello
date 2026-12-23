@@ -1,4 +1,4 @@
-import { toast } from 'react-toastify'
+﻿import { appToast as toast } from '~/utils/toast'
 import authorizedAxiosInstance from '~/utils/authorizeAxios'
 import { API_ROOT } from '~/utils/constants'
 

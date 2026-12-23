@@ -4,12 +4,13 @@ import Container from '@mui/material/Container'
 import BoardBar from './BoardBar/BoardBar'
 import AppBar from '~/components/AppBar'
 import BoardContent from './BoardContent/BoardContent'
-import { updateBoardDetaislApi, updateColumnDetaislApi, moveCardtoDifferentColumnApi, fetchFilteredBoardApi } from '~/apis'
+import { updateBoardDetaislApi, updateColumnDetaislApi, moveCardtoDifferentColumnApi, fetchFilteredBoardApi, fetchBoardAutomationsApi } from '~/apis'
 import React from 'react'
 import { cloneDeep } from 'lodash'
 import LoadingPage from '~/pages/Loading/LoadingPage'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { socketIoInstance } from '~/socketClient'
+import { launchFireworks } from '~/utils/confetti'
 import {
   fetchBoardDetailsAPI,
   updateCurrentActiveBoard,
@@ -20,6 +21,7 @@ import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import ActiveCard from '~/components/Modal/ActiveCard/ActiveCard'
 import { selectCurrentActiveCard, updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
+import { useLanguage } from '~/i18n'
 
 const EMPTY_FILTERS = {
   search: '',
@@ -31,6 +33,7 @@ const EMPTY_FILTERS = {
 }
 
 function Board() {
+  const { lang } = useLanguage()
   const dispatch = useDispatch()
   // const [board, setBoard] = React.useState(null)
   const card = useSelector(selectCurrentActiveCard)
@@ -38,6 +41,7 @@ function Board() {
   const { boardId } = useParams()
   const [filters, setFilters] = React.useState(EMPTY_FILTERS)
   const [filteredBoard, setFilteredBoard] = React.useState(null)
+  const automationRulesRef = React.useRef([])
   const dragSyncTimerRef = React.useRef(null)
 
   React.useEffect(() => {
@@ -47,6 +51,28 @@ function Board() {
       }
     }
   }, [])
+
+  // Cache nhẹ quy tắc tự động hóa của board để cập nhật lạc quan 0ms khi kéo thả thẻ
+  React.useEffect(() => {
+    if (!boardId) return
+    let active = true
+    const loadRules = () => {
+      fetchBoardAutomationsApi(boardId)
+        .then((data) => {
+          if (active && Array.isArray(data)) automationRulesRef.current = data
+        })
+        .catch(() => {})
+    }
+    loadRules()
+    const onAutomationsUpdated = (e) => {
+      if (!e?.detail || e.detail === boardId) loadRules()
+    }
+    window.addEventListener('qllo:automations-updated', onAutomationsUpdated)
+    return () => {
+      active = false
+      window.removeEventListener('qllo:automations-updated', onAutomationsUpdated)
+    }
+  }, [boardId])
   React.useEffect(() => {
     // const boardId = '6a6db6b04a357c43f9e82a9f'
     // Call API
@@ -162,36 +188,85 @@ function Board() {
       dragSyncTimerRef.current = null
     }
 
+    // Kiểm tra lạc quan quy tắc "Vào cột X -> Đánh dấu hoàn thành" để UI phản hồi tức thì (0ms)
+    const matchedAutoRule = automationRulesRef.current.find(r =>
+      r?.isActive &&
+      r?.triggerType === 'MOVE_TO_COLUMN' &&
+      r?.actionType === 'MARK_COMPLETE' &&
+      r?.triggerColumnId?.toString() === nextColumnId?.toString()
+    )
+
     const dndOrderedColumnsIds = dndOrderedColumns.map(c => c._id)
-    const newBoard = { ...board }
-    newBoard.columns = dndOrderedColumns
-    newBoard.columnOrderIds = dndOrderedColumnsIds
+    let optimizedColumns = dndOrderedColumns
+    let appliedOptimistically = false
+
+    if (matchedAutoRule) {
+      optimizedColumns = dndOrderedColumns.map(col => {
+        if (col._id !== nextColumnId) return col
+        const idx = col.cards.findIndex(c => c._id === currentCardId)
+        if (idx === -1 || col.cards[idx]?.isComplete) return col
+        appliedOptimistically = true
+        const updatedCard = { ...col.cards[idx], isComplete: true, columnId: nextColumnId }
+        const remaining = col.cards.filter((_, i) => i !== idx)
+        const placeholders = remaining.filter(c => c?.FE_PlaceholderCard)
+        const reals = remaining.filter(c => !c?.FE_PlaceholderCard)
+        const incomplete = reals.filter(c => !c?.isComplete)
+        const completed = reals.filter(c => !!c?.isComplete)
+        const nextCards = [...incomplete, ...completed, updatedCard, ...placeholders]
+        return {
+          ...col,
+          cards: nextCards,
+          cardOrderIds: nextCards.map(c => c._id)
+        }
+      })
+    }
+
+    const newBoard = { ...board, columns: optimizedColumns, columnOrderIds: dndOrderedColumnsIds }
     dispatch(updateCurrentActiveBoard(newBoard))
 
+    if (appliedOptimistically) {
+      window.requestAnimationFrame(() => launchFireworks())
+      toast.success(`Tự động hóa "${matchedAutoRule.name}": đã đánh dấu hoàn thành!`)
+    }
+
+    // Phát socket 1 lần duy nhất ngay với dữ liệu mới nhất
     socketIoInstance.emit('FE_DRAG_CARD', {
       ...newBoard,
       boardId: newBoard._id
     })
 
-    await moveCardtoDifferentColumnApi({
-      boardId: board._id,
-      currentCardId,
-      prevColumnId,
-      prevCardOrderIds: dndOrderedColumns.find(c => c._id === prevColumnId)?.cardOrderIds.filter(id => !id.includes('-placeholder-card')),
-      nextColumnId,
-      nextCardOrderIds: dndOrderedColumns.find(c => c._id === nextColumnId)?.cardOrderIds.filter(id => !id.includes('-placeholder-card'))
-    })
+    const prevCardOrderIds = optimizedColumns
+      .find(c => c._id === prevColumnId)?.cardOrderIds
+      ?.filter(id => !id.includes('-placeholder-card')) || []
+    const nextCardOrderIds = optimizedColumns
+      .find(c => c._id === nextColumnId)?.cardOrderIds
+      ?.filter(id => !id.includes('-placeholder-card')) || []
 
-    dragSyncTimerRef.current = setTimeout(() => {
+    try {
+      const res = await moveCardtoDifferentColumnApi({
+        boardId: board._id,
+        currentCardId,
+        prevColumnId,
+        prevCardOrderIds,
+        nextColumnId,
+        nextCardOrderIds
+      })
+
+      // Nếu server áp dụng rule mà client chưa cache kịp -> đồng bộ ngay
+      if (!appliedOptimistically && res?.automation?.applied && res?.card) {
+        dispatch(updateCardInCurrentActiveBoard({ ...res.card, columnId: nextColumnId }))
+        window.requestAnimationFrame(() => launchFireworks())
+        toast.success(`Tự động hóa "${res.automation.ruleName}": đã đánh dấu hoàn thành!`)
+      }
+    } catch {
       dispatch(fetchBoardDetailsAPI(boardId))
-      dragSyncTimerRef.current = null
-    }, 800)
+    }
   }
   // const deleteColumn = async (columnId) => {
   // }
 
   if (!board) {
-    return <LoadingPage caption='Chờ một xíu nhé ~' />
+    return <LoadingPage caption={lang === 'en' ? 'Just a moment ~' : 'Chờ một xíu nhé ~'} />
   }
   return (
     <Container disableGutters maxWidth={false} sx={{

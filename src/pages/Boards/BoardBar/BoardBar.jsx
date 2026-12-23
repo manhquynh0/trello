@@ -13,6 +13,7 @@ import InviteBoardUser from './InviteBoardUser'
 import { usePopover } from '~/customHooks/usePopover'
 import BoardBarAutomationPopover from './BoardBarAutomationPopover'
 import BoardBarFilterPopover from './BoardBarFilterPopover'
+import { useLanguage } from '~/i18n'
 const MENU_STYLES = {
   height: 34,
   px: 0.75,
@@ -29,6 +30,8 @@ const MENU_STYLES = {
   }
 }
 function BoardBar({ board, filters, onApplyFilters }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const { anchorPopoverElement: anchorAutomation, isOpenPopover: isOpenAutomation, handleTogglePopover: handleToggleAutomation } = usePopover()
   const { anchorPopoverElement: anchorFilter, isOpenPopover: isOpenFilter, handleTogglePopover: handleToggleFilter } = usePopover()
   const automationPopoverId = isOpenAutomation ? 'automation-popover' : undefined
@@ -75,7 +78,13 @@ function BoardBar({ board, filters, onApplyFilters }) {
           <Tooltip title={board?.title} placement="top">
             <Chip
               icon={<VpnLockIcon />}
-              label={UpperCaseFirstLetter(board?.type)}
+              label={
+                board?.type === 'public'
+                  ? tr('Công khai', 'Public')
+                  : board?.type === 'private'
+                    ? tr('Riêng tư', 'Private')
+                    : UpperCaseFirstLetter(board?.type)
+              }
               clickable
               sx={MENU_STYLES}
             />
@@ -89,7 +98,7 @@ function BoardBar({ board, filters, onApplyFilters }) {
           <Tooltip title={board?.title} placement="top">
             <Chip
               icon={<FlashOnIcon />}
-              label="Tự động hóa"
+              label={tr('Tự động hóa', 'Automation')}
               clickable
               sx={MENU_STYLES}
               aria-describedby={automationPopoverId}
@@ -106,7 +115,7 @@ function BoardBar({ board, filters, onApplyFilters }) {
           <Tooltip title={board?.title} placement="top">
             <Chip
               icon={<FilterAltRoundedIcon />}
-              label="Filter"
+              label={tr('Bộ lọc', 'Filter')}
               clickable
               sx={MENU_STYLES}
               aria-describedby={filterPopoverId}

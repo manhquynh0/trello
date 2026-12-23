@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box'
+﻿import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 import MenuItem from '@mui/material/MenuItem'
@@ -33,13 +33,16 @@ import { useSearchParams, Link } from 'react-router-dom'
 import { DEFAULT_ITEM_PERPAGE, DEFAULT_PAGE } from '~/utils/constants'
 import PaginationItem from '@mui/material/PaginationItem'
 import { confirm } from '~/utils/ConfirmDialog'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { singleFileValidator } from '~/utils/validators'
 import VisuallyHiddenInput from '~/components/Form/VisuallyHiddenInput'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import { fetchBoardsAPI, selectCurrentBoards, selectBoardsTotalMetadata } from '~/redux/activeBoard/activeBoardSlice'
 import { useSelector, useDispatch } from 'react-redux'
+import { useLanguage } from '~/i18n'
 const BoardsTab = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const [searchParams, setSearchParams] = useSearchParams()
   const dispatch = useDispatch()
   const boards = useSelector(selectCurrentBoards)
@@ -105,7 +108,8 @@ const BoardsTab = () => {
   const onHandleDelete = async (board) => {
     handleClose()
     const result = await confirm(
-      `Bạn có chắc muốn xóa board "${board.title}" này?`, 'Xóa board'
+      tr(`Bạn có chắc muốn xóa board "${board.title}" này?`, `Are you sure you want to delete the board "${board.title}"?`),
+      tr('Xóa board', 'Delete Board')
     )
 
     if (result.isConfirmed) {
@@ -127,14 +131,14 @@ const BoardsTab = () => {
 
     toast.promise(
       updateBoardDetaislApi(board._id, reqData).finally(() => event.target.value = ''), {
-      pending: 'Updating...'
-    }
+        pending: tr('Đang cập nhật...', 'Updating...')
+      }
     ).then(() => {
       dispatch(fetchBoardsAPI(location.search)).then(() => {
-        toast.success('Updated Successfully')
+        toast.success(tr('Cập nhật thành công', 'Updated Successfully'))
       })
     }).catch(() => {
-      toast.error('Failed to update')
+      toast.error(tr('Cập nhật thất bại', 'Failed to update'))
     })
   }
 
@@ -150,12 +154,14 @@ const BoardsTab = () => {
       {/* Header Section */}
       <Box sx={{ marginBottom: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 700, marginBottom: 1 }}>
-          {searchKeyword ? `Kết quả tìm kiếm: "${searchKeyword}"` : 'Your Boards'}
+          {searchKeyword
+            ? tr(`Kết quả tìm kiếm: "${searchKeyword}"`, `Search results: "${searchKeyword}"`)
+            : tr('Bảng của bạn', 'Your Boards')}
         </Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {searchKeyword
-            ? `Tìm thấy ${boardsTotalMetadata.totalBoards} board phù hợp`
-            : 'Tạo, quản lý và theo dõi tất cả board của bạn'
+            ? tr(`Tìm thấy ${boardsTotalMetadata.totalBoards} board phù hợp`, `Found ${boardsTotalMetadata.totalBoards} matching board(s)`)
+            : tr('Tạo, quản lý và theo dõi tất cả board của bạn', 'Create, manage, and track all your boards')
           }
         </Typography>
       </Box>
@@ -177,7 +183,7 @@ const BoardsTab = () => {
           paddingRight: 2
         }}>
           <Chip
-            label={`Tất cả (${boardsTotalMetadata.totalBoards})`}
+            label={tr(`Tất cả (${boardsTotalMetadata.totalBoards})`, `All (${boardsTotalMetadata.totalBoards})`)}
             variant="filled"
             clickable
             onClick={() => {
@@ -201,7 +207,7 @@ const BoardsTab = () => {
             }}
           />
           <Chip
-            label={`Yêu thích (${boardsTotalMetadata.totalFavoriteBoards})`}
+            label={tr(`Yêu thích (${boardsTotalMetadata.totalFavoriteBoards})`, `Favorite (${boardsTotalMetadata.totalFavoriteBoards})`)}
             clickable
             onClick={filterFavorite}
             deleteIcon={
@@ -241,7 +247,7 @@ const BoardsTab = () => {
             }}
           />
           <Chip
-            label={`Cá nhân (${boardsTotalMetadata.totalPrivateBoards})`}
+            label={tr(`Cá nhân (${boardsTotalMetadata.totalPrivateBoards})`, `Private (${boardsTotalMetadata.totalPrivateBoards})`)}
             clickable
             onClick={filterPrivate}
             variant="outlined"
@@ -264,7 +270,7 @@ const BoardsTab = () => {
           />
           <Chip
             clickable
-            label={`Nhóm (${boardsTotalMetadata.totalPublicBoards})`}
+            label={tr(`Nhóm (${boardsTotalMetadata.totalPublicBoards})`, `Public (${boardsTotalMetadata.totalPublicBoards})`)}
             onClick={filterPublic}
             variant="outlined"
             sx={{
@@ -293,15 +299,15 @@ const BoardsTab = () => {
           gap: 1
         }}>
           <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Sắp xếp</InputLabel>
+            <InputLabel>{tr('Sắp xếp', 'Sort by')}</InputLabel>
             <Select
               // value={sortBy}
-              label="Sắp xếp"
+              label={tr('Sắp xếp', 'Sort by')}
               onChange={handleSort}
             >
-              <MenuItem value="newest">Mới nhất</MenuItem>
-              <MenuItem value="oldest">Cũ nhất</MenuItem>
-              <MenuItem value="name">A-Z</MenuItem>
+              <MenuItem value="newest">{tr('Mới nhất', 'Newest')}</MenuItem>
+              <MenuItem value="oldest">{tr('Cũ nhất', 'Oldest')}</MenuItem>
+              <MenuItem value="name">{tr('A-Z', 'A-Z')}</MenuItem>
             </Select>
           </FormControl>
           {/* <Tooltip title="Grid view">
@@ -321,10 +327,10 @@ const BoardsTab = () => {
       {boards !== null && boards?.length === 0 && (
         <Box sx={{ textAlign: 'center', py: 8 }}>
           <Typography variant="h6" sx={{ color: 'text.secondary', mb: 1 }}>
-            Không tìm thấy board nào{searchKeyword ? ` với từ khóa "${searchKeyword}"` : ''}
+            {tr('Không tìm thấy board nào', 'No boards found')}{searchKeyword ? tr(` với từ khóa "${searchKeyword}"`, ` for "${searchKeyword}"`) : ''}
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.disabled' }}>
-            Thử tìm kiếm với từ khóa khác hoặc tạo board mới
+            {tr('Thử tìm kiếm với từ khóa khác hoặc tạo board mới', 'Try searching with a different keyword or create a new board')}
           </Typography>
         </Box>
       )}
@@ -394,13 +400,13 @@ const BoardsTab = () => {
                       <ListItemIcon>
                         <ContentCopy fontSize="small" />
                       </ListItemIcon>
-                      <ListItemText>Copy</ListItemText>
+                      <ListItemText>{tr('Sao chép', 'Copy')}</ListItemText>
                     </MenuItem>
                     <MenuItem component="label">
                       <ListItemIcon>
                         <ImageOutlinedIcon fontSize="small" />
                       </ListItemIcon>
-                      <ListItemText>Ảnh</ListItemText>
+                      <ListItemText>{tr('Ảnh', 'Image')}</ListItemText>
                       <VisuallyHiddenInput type="file" onChange={(e) => onUploadBoardCover(board, e)} />
                     </MenuItem>
                     <Divider />
@@ -418,7 +424,7 @@ const BoardsTab = () => {
                       <ListItemIcon>
                         <DeleteRoundedIcon fontSize="small" />
                       </ListItemIcon>
-                      <ListItemText>Xóa</ListItemText>
+                      <ListItemText>{tr('Xóa', 'Delete')}</ListItemText>
                     </MenuItem>
                   </Menu>
                 </Box>
@@ -460,7 +466,7 @@ const BoardsTab = () => {
                       }
                     }}
                   >
-                    Xem chi tiết →
+                    {tr('Xem chi tiết →', 'View details →')}
                   </Typography>
 
 
@@ -515,7 +521,10 @@ const BoardsTab = () => {
         marginTop: 4
       }}>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          Hiển thị {(page - 1) * DEFAULT_ITEM_PERPAGE + 1} tới {Math.min(page * DEFAULT_ITEM_PERPAGE, boardsTotalMetadata.totalBoards)} của {boardsTotalMetadata.totalBoards}
+          {tr(
+            `Hiển thị ${(page - 1) * DEFAULT_ITEM_PERPAGE + 1} tới ${Math.min(page * DEFAULT_ITEM_PERPAGE, boardsTotalMetadata.totalBoards)} của ${boardsTotalMetadata.totalBoards}`,
+            `Showing ${(page - 1) * DEFAULT_ITEM_PERPAGE + 1} to ${Math.min(page * DEFAULT_ITEM_PERPAGE, boardsTotalMetadata.totalBoards)} of ${boardsTotalMetadata.totalBoards}`
+          )}
         </Typography>
         <Stack spacing={2} direction="row">
           <Pagination

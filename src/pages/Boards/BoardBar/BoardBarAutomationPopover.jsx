@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import Box from '@mui/material/Box'
 import Dialog from '@mui/material/Dialog'
@@ -29,7 +29,7 @@ import Tooltip from '@mui/material/Tooltip'
 import TaskAltIcon from '@mui/icons-material/TaskAlt'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import DriveFileMoveOutlinedIcon from '@mui/icons-material/DriveFileMoveOutlined'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import moment from 'moment'
 import {
   fetchBoardAutomationsApi,
@@ -40,6 +40,7 @@ import {
 import { selectCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { selectCurrentUser } from '~/redux/user/userSlice'
 import { confirm } from '~/utils/ConfirmDialog'
+import { useLanguage } from '~/i18n'
 
 const MAX_RULE_NAME_LENGTH = 100
 
@@ -55,29 +56,29 @@ const ACTION_TO_TRIGGER = {
   NOTIFY: 'DUE_DATE_OVERDUE'
 }
 
-const QUICK_TEMPLATES = [
+const getQuickTemplates = (tr) => [
   {
     id: 'move-to-column-complete',
     triggerType: 'MOVE_TO_COLUMN',
     actionType: 'MARK_COMPLETE',
-    title: 'Đánh dấu hoàn thành khi chuyển cột',
-    desc: 'Khi thẻ được chuyển vào cột → Đánh dấu thẻ là hoàn thành',
+    title: tr('Đánh dấu hoàn thành khi chuyển cột', 'Mark complete when moved to column'),
+    desc: tr('Khi thẻ được chuyển vào cột → Đánh dấu thẻ là hoàn thành', 'When a card is moved to a column → Mark the card as complete'),
     iconType: 'complete'
   },
   {
     id: 'checklist-completed-move',
     triggerType: 'CHECKLIST_COMPLETED',
     actionType: 'MOVE_TO_COLUMN',
-    title: 'Chuyển cột khi checklist hoàn tất',
-    desc: 'Khi checklist hoàn tất → Chuyển thẻ sang cột đích',
+    title: tr('Chuyển cột khi checklist hoàn tất', 'Move column when checklist completes'),
+    desc: tr('Khi checklist hoàn tất → Chuyển thẻ sang cột đích', 'When all checklists complete → Move card to target column'),
     iconType: 'move'
   },
   {
     id: 'due-date-overdue-notify',
     triggerType: 'DUE_DATE_OVERDUE',
     actionType: 'NOTIFY',
-    title: 'Thông báo khi thẻ quá hạn',
-    desc: 'Khi thẻ quá hạn → Gửi thông báo cho thành viên của thẻ',
+    title: tr('Thông báo khi thẻ quá hạn', 'Notify when card is overdue'),
+    desc: tr('Khi thẻ quá hạn → Gửi thông báo cho thành viên của thẻ', 'When a card is overdue → Notify card members'),
     iconType: 'notify'
   }
 ]
@@ -88,55 +89,65 @@ const findPreferredDoneColumnId = (columns = []) => {
   return (doneCol || columns[columns.length - 1])?._id?.toString() || ''
 }
 
-const buildDefaultRuleName = (triggerType, columnMap, columnId) => {
+const buildDefaultRuleName = (triggerType, columnMap, columnId, tr) => {
   const colTitle = columnId ? columnMap.get(columnId?.toString()) : ''
   if (triggerType === 'MOVE_TO_COLUMN') {
     const raw = colTitle
-      ? `Đánh dấu hoàn thành khi chuyển vào ${colTitle}`
-      : 'Đánh dấu hoàn thành khi chuyển cột'
+      ? tr(`Đánh dấu hoàn thành khi chuyển vào ${colTitle}`, `Mark complete when moved to ${colTitle}`)
+      : tr('Đánh dấu hoàn thành khi chuyển cột', 'Mark complete when moved to column')
     return raw.slice(0, MAX_RULE_NAME_LENGTH)
   }
   if (triggerType === 'CHECKLIST_COMPLETED') {
     const raw = colTitle
-      ? `Chuyển sang ${colTitle} khi checklist hoàn tất`
-      : 'Chuyển cột khi checklist hoàn tất'
+      ? tr(`Chuyển sang ${colTitle} khi checklist hoàn tất`, `Move to ${colTitle} when checklist completes`)
+      : tr('Chuyển cột khi checklist hoàn tất', 'Move column when checklist completes')
     return raw.slice(0, MAX_RULE_NAME_LENGTH)
   }
-  return 'Thông báo thành viên khi thẻ quá hạn'
+  return tr('Thông báo thành viên khi thẻ quá hạn', 'Notify members when card is overdue')
 }
 
-const getRuleDisplayDetails = (rule, columnMap) => {
+const getRuleDisplayDetails = (rule, columnMap, tr) => {
   const triggerColId = rule?.triggerColumnId?._id || rule?.triggerColumnId
   const targetColId = rule?.targetColumnId?._id || rule?.targetColumnId
-  const triggerColName = triggerColId ? (columnMap.get(triggerColId.toString()) || 'Cột không xác định') : 'chưa chọn cột'
-  const targetColName = targetColId ? (columnMap.get(targetColId.toString()) || 'Cột không xác định') : 'chưa chọn cột'
+  const triggerColName = triggerColId
+    ? (columnMap.get(triggerColId.toString()) || tr('Cột không xác định', 'Unknown column'))
+    : tr('chưa chọn cột', 'no column selected')
+  const targetColName = targetColId
+    ? (columnMap.get(targetColId.toString()) || tr('Cột không xác định', 'Unknown column'))
+    : tr('chưa chọn cột', 'no column selected')
 
   let triggerIcon = <FlashOnIcon sx={{ color: 'success.main', fontSize: '18px' }} />
-  let triggerText = 'Sự kiện kích hoạt'
+  let triggerText = tr('Sự kiện kích hoạt', 'Trigger event')
 
   if (rule?.triggerType === 'MOVE_TO_COLUMN') {
     triggerIcon = <DriveFileMoveOutlinedIcon sx={{ color: 'success.main', fontSize: '18px' }} />
-    triggerText = `Khi thẻ được chuyển vào cột "${triggerColName}"`
+    triggerText = tr(
+      `Khi thẻ được chuyển vào cột "${triggerColName}"`,
+      `When a card is moved to column "${triggerColName}"`
+    )
   } else if (rule?.triggerType === 'CHECKLIST_COMPLETED') {
     triggerIcon = <TaskAltIcon sx={{ color: 'success.main', fontSize: '18px' }} />
-    triggerText = 'Khi toàn bộ checklist trên thẻ hoàn tất'
+    triggerText = tr('Khi toàn bộ checklist trên thẻ hoàn tất', 'When all checklists on the card are completed')
   } else if (rule?.triggerType === 'DUE_DATE_OVERDUE') {
     triggerIcon = <CalendarMonthIcon sx={{ color: 'warning.main', fontSize: '18px' }} />
-    triggerText = 'Khi thẻ quá ngày hết hạn'
+    triggerText = tr('Khi thẻ quá ngày hết hạn', 'When the card is past its due date')
   }
 
   let actionIcon = <ArrowForwardIcon sx={{ color: 'text.primary', fontSize: '18px' }} />
-  let actionText = 'Thực hiện hành động'
+  let actionText = tr('Thực hiện hành động', 'Perform action')
 
   if (rule?.actionType === 'MARK_COMPLETE') {
     actionIcon = <CheckCircleOutlineIcon sx={{ color: 'success.main', fontSize: '18px' }} />
-    actionText = 'Đánh dấu thẻ là đã hoàn thành'
+    actionText = tr('Đánh dấu thẻ là đã hoàn thành', 'Mark the card as completed')
   } else if (rule?.actionType === 'MOVE_TO_COLUMN') {
     actionIcon = <DashboardIcon sx={{ color: 'text.primary', fontSize: '18px' }} />
-    actionText = `Chuyển thẻ sang cột "${targetColName}"`
+    actionText = tr(
+      `Chuyển thẻ sang cột "${targetColName}"`,
+      `Move the card to column "${targetColName}"`
+    )
   } else if (rule?.actionType === 'NOTIFY') {
     actionIcon = <NotificationsNoneIcon sx={{ color: 'warning.main', fontSize: '18px' }} />
-    actionText = 'Gửi thông báo cho các thành viên của thẻ'
+    actionText = tr('Gửi thông báo cho các thành viên của thẻ', 'Send notification to card members')
   }
 
   return { triggerIcon, triggerText, actionIcon, actionText }
@@ -201,9 +212,10 @@ const RuleCard = ({
   isToggling,
   isDeleting,
   onToggle,
-  onDelete
+  onDelete,
+  tr
 }) => {
-  const { triggerIcon, triggerText, actionIcon, actionText } = getRuleDisplayDetails(rule, columnMap)
+  const { triggerIcon, triggerText, actionIcon, actionText } = getRuleDisplayDetails(rule, columnMap, tr)
   const isActive = Boolean(rule?.isActive)
   const runCount = rule?.runCount ?? 0
   const updatedText = rule?.updatedAt || rule?.createdAt
@@ -230,7 +242,7 @@ const RuleCard = ({
             disabled={!isOwner || isToggling || isDeleting}
             onChange={() => onToggle(rule)}
             size="small"
-            inputProps={{ 'aria-label': `Bật hoặc tắt quy tắc ${rule?.name || ''}` }}
+            inputProps={{ 'aria-label': tr(`Bật hoặc tắt quy tắc ${rule?.name || ''}`, `Toggle rule ${rule?.name || ''}`) }}
             sx={{
               flexShrink: 0,
               '& .MuiSwitch-switchBase.Mui-checked': { color: 'primary.main' },
@@ -249,13 +261,13 @@ const RuleCard = ({
             {rule?.name}
           </Typography>
         </Box>
-        <Tooltip title={isOwner ? 'Xóa quy tắc' : 'Chỉ chủ board mới chỉnh sửa'}>
+        <Tooltip title={isOwner ? tr('Xóa quy tắc', 'Delete rule') : tr('Chỉ chủ board mới chỉnh sửa', 'Only board owners can edit')}>
           <span>
             <IconButton
               size="small"
               disabled={!isOwner || isDeleting || isToggling}
               onClick={() => onDelete(rule)}
-              aria-label={`Xóa quy tắc ${rule?.name || ''}`}
+              aria-label={tr(`Xóa quy tắc ${rule?.name || ''}`, `Delete rule ${rule?.name || ''}`)}
               sx={{
                 color: 'text.secondary',
                 '&:hover': { color: 'error.main' }
@@ -293,7 +305,7 @@ const RuleCard = ({
             fontWeight: 500,
             color: isActive ? 'success.main' : 'text.secondary'
           }}>
-            {isActive ? 'Đang bật' : 'Đã tắt'}
+            {isActive ? tr('Đang bật', 'Enabled') : tr('Đã tắt', 'Disabled')}
           </Box>
           <Box sx={{
             backgroundColor: 'obsidian.chip',
@@ -305,7 +317,7 @@ const RuleCard = ({
             fontWeight: 500,
             color: 'text.secondary'
           }}>
-            {`Đã chạy ${runCount} lần`}
+            {tr(`Đã chạy ${runCount} lần`, `Ran ${runCount} ${runCount === 1 ? 'time' : 'times'}`)}
           </Box>
         </Box>
         {updatedText && (
@@ -318,7 +330,7 @@ const RuleCard = ({
   )
 }
 
-const TemplateCard = ({ template, disabled, onUseTemplate }) => (
+const TemplateCard = ({ template, disabled, onUseTemplate, tr }) => (
   <Box sx={{
     backgroundColor: 'obsidian.soft',
     border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
@@ -355,13 +367,17 @@ const TemplateCard = ({ template, disabled, onUseTemplate }) => (
         size="small"
         sx={{ py: 0.4, px: 1.5 }}
       >
-        Dùng mẫu
+        {tr('Dùng mẫu', 'Use template')}
       </Button>
     </Box>
   </Box>
 )
 
 function BoardBarAutomationPopover({ isOpen, onClose }) {
+  const { lang } = useLanguage()
+  const tr = useCallback((vi, en) => (lang === 'en' ? en : vi), [lang])
+  const trRef = useRef(tr)
+  trRef.current = tr
   const board = useSelector(selectCurrentActiveBoard)
   const currentUser = useSelector(selectCurrentUser)
   const ruleNameInputRef = useRef(null)
@@ -408,7 +424,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
     setActionType(nextAction)
     setTriggerColumnId(nextTriggerColId)
     setTargetColumnId(nextTargetColId)
-    setRuleName(buildDefaultRuleName(nextTrigger, columnMap, activeColId))
+    setRuleName(buildDefaultRuleName(nextTrigger, columnMap, activeColId, tr))
     setIsCustomName(false)
   }
 
@@ -444,9 +460,11 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
     setActionType('MARK_COMPLETE')
     setTriggerColumnId(preferredColId)
     setTargetColumnId('')
-    setRuleName(buildDefaultRuleName('MOVE_TO_COLUMN', columnMap, preferredColId))
+    setRuleName(buildDefaultRuleName('MOVE_TO_COLUMN', columnMap, preferredColId, trRef.current))
     setIsCustomName(false)
   }, [isOpen, board?._id, columns, columnMap])
+
+  const quickTemplates = useMemo(() => getQuickTemplates(tr), [tr])
 
   const filteredRules = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase()
@@ -456,11 +474,11 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
       if (statusFilter === 'inactive' && active) return false
 
       if (!keyword) return true
-      const { triggerText, actionText } = getRuleDisplayDetails(rule, columnMap)
+      const { triggerText, actionText } = getRuleDisplayDetails(rule, columnMap, tr)
       const haystack = `${rule?.name || ''} ${triggerText} ${actionText}`.toLowerCase()
       return haystack.includes(keyword)
     })
-  }, [rules, searchQuery, statusFilter, columnMap])
+  }, [rules, searchQuery, statusFilter, columnMap, tr])
 
   const handleTriggerChange = (nextTrigger) => {
     const nextAction = TRIGGER_TO_ACTION[nextTrigger]
@@ -474,7 +492,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
     setTargetColumnId(nextTargetColId)
 
     if (!isCustomName || !ruleName.trim()) {
-      setRuleName(buildDefaultRuleName(nextTrigger, columnMap, nextTriggerColId || nextTargetColId))
+      setRuleName(buildDefaultRuleName(nextTrigger, columnMap, nextTriggerColId || nextTargetColId, tr))
     }
   }
 
@@ -490,7 +508,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
       setTargetColumnId(colId)
     }
     if (!isCustomName || !ruleName.trim()) {
-      setRuleName(buildDefaultRuleName(triggerType, columnMap, colId))
+      setRuleName(buildDefaultRuleName(triggerType, columnMap, colId, tr))
     }
   }
 
@@ -505,7 +523,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
     setActionType(template.actionType)
     setTriggerColumnId(nextTriggerColId)
     setTargetColumnId(nextTargetColId)
-    setRuleName(buildDefaultRuleName(template.triggerType, columnMap, activeColId))
+    setRuleName(buildDefaultRuleName(template.triggerType, columnMap, activeColId, tr))
     setIsCustomName(false)
     ruleNameInputRef.current?.focus()
   }
@@ -516,15 +534,15 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
 
     const trimmedName = ruleName.trim()
     if (!trimmedName) {
-      toast.warning('Vui lòng nhập tên quy tắc.')
+      toast.warning(tr('Vui lòng nhập tên quy tắc.', 'Please enter a rule name.'))
       return
     }
     if (triggerType === 'MOVE_TO_COLUMN' && !triggerColumnId) {
-      toast.warning('Vui lòng chọn cột kích hoạt.')
+      toast.warning(tr('Vui lòng chọn cột kích hoạt.', 'Please select a trigger column.'))
       return
     }
     if (actionType === 'MOVE_TO_COLUMN' && !targetColumnId) {
-      toast.warning('Vui lòng chọn cột đích.')
+      toast.warning(tr('Vui lòng chọn cột đích.', 'Please select a target column.'))
       return
     }
 
@@ -547,7 +565,8 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
         const list = Array.isArray(refreshed) ? refreshed : (refreshed?.rules || refreshed?.data || [])
         setRules(list)
       }
-      toast.success('Đã tạo quy tắc tự động.')
+      toast.success(tr('Đã tạo quy tắc tự động.', 'Automation rule created.'))
+      window.dispatchEvent(new CustomEvent('qllo:automations-updated', { detail: board._id }))
       resetForm(triggerType)
     } catch {
       // Lỗi đã được axios interceptor hiển thị
@@ -568,7 +587,8 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
           ? { ...item, ...(updatedRule && typeof updatedRule === 'object' ? updatedRule : {}), isActive: updatedRule?.isActive ?? nextIsActive }
           : item
       )))
-      toast.success(nextIsActive ? 'Đã bật quy tắc.' : 'Đã tắt quy tắc.')
+      toast.success(nextIsActive ? tr('Đã bật quy tắc.', 'Rule enabled.') : tr('Đã tắt quy tắc.', 'Rule disabled.'))
+      window.dispatchEvent(new CustomEvent('qllo:automations-updated', { detail: board._id }))
     } catch {
       // Lỗi đã được axios interceptor hiển thị
     } finally {
@@ -579,8 +599,8 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
   const handleDeleteRule = async (rule) => {
     if (!isOwner || !board?._id || !rule?._id || deletingRuleId) return
     const result = await confirm(
-      `Bạn có chắc muốn xóa quy tắc "${rule.name}"?`,
-      'Xóa quy tắc'
+      tr(`Bạn có chắc muốn xóa quy tắc "${rule.name}"?`, `Are you sure you want to delete rule "${rule.name}"?`),
+      tr('Xóa quy tắc', 'Delete rule')
     )
     if (!result.isConfirmed) return
 
@@ -588,7 +608,8 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
     try {
       await deleteBoardAutomationApi(board._id, rule._id)
       setRules(prev => prev.filter(item => item._id !== rule._id))
-      toast.success('Đã xóa quy tắc tự động.')
+      toast.success(tr('Đã xóa quy tắc tự động.', 'Automation rule deleted.'))
+      window.dispatchEvent(new CustomEvent('qllo:automations-updated', { detail: board._id }))
     } catch {
       // Lỗi đã được axios interceptor hiển thị
     } finally {
@@ -646,12 +667,12 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
           <Box sx={{ minWidth: 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
               <Typography sx={{ fontWeight: 600, fontSize: '20px', color: 'text.primary', lineHeight: 1.2 }}>
-                Tự động hóa
+                {tr('Tự động hóa', 'Automation')}
               </Typography>
               {!isOwner && (
                 <Chip
                   icon={<LockOutlinedIcon sx={{ fontSize: '14px !important' }} />}
-                  label="Chỉ chủ board mới chỉnh sửa"
+                  label={tr('Chỉ chủ board mới chỉnh sửa', 'Only board owners can edit')}
                   size="small"
                   sx={{
                     height: 24,
@@ -665,7 +686,9 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               )}
             </Box>
             <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mt: 0.4 }}>
-              Tự động hóa quy trình làm việc cho bảng {board?.title ? `"${board.title}"` : 'hiện tại'}.
+              {board?.title
+                ? tr(`Tự động hóa quy trình làm việc cho bảng "${board.title}".`, `Automate workflows for board "${board.title}".`)
+                : tr('Tự động hóa quy trình làm việc cho bảng hiện tại.', 'Automate workflows for the current board.')}
             </Typography>
           </Box>
         </Box>
@@ -688,7 +711,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
         }}>
           <SidebarItem
             icon={<FormatListBulletedIcon fontSize="small" />}
-            label="Quy tắc"
+            label={tr('Quy tắc', 'Rules')}
             badge={rules.length}
             active={true}
             onClick={() => {}}
@@ -706,19 +729,21 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
             gap: 1.25
           }}>
             <Typography sx={{ fontWeight: 600, fontSize: '13px', color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-              <AutoAwesomeOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Tổng quan
+              <AutoAwesomeOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Tổng quan', 'Overview')}
             </Typography>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>Đang hoạt động</Typography>
+              <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>{tr('Đang hoạt động', 'Active')}</Typography>
               <Typography sx={{ fontSize: '12px', fontWeight: 600, color: 'text.primary' }}>{activeCount}/{rules.length}</Typography>
             </Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>Tổng lượt chạy</Typography>
+              <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>{tr('Tổng lượt chạy', 'Total runs')}</Typography>
               <Typography sx={{ fontSize: '12px', fontWeight: 600, color: 'text.primary' }}>{totalRuns}</Typography>
             </Box>
             <Box sx={{ pt: 1, borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}` }}>
               <Typography sx={{ fontSize: '11.5px', color: 'text.secondary', lineHeight: 1.4 }}>
-                {isOwner ? 'Bạn là chủ board và có toàn quyền quản lý quy tắc.' : 'Chỉ chủ board mới có quyền tạo, bật/tắt hoặc xóa quy tắc.'}
+                {isOwner
+                  ? tr('Bạn là chủ board và có toàn quyền quản lý quy tắc.', 'You are a board owner and have full permission to manage rules.')
+                  : tr('Chỉ chủ board mới có quyền tạo, bật/tắt hoặc xóa quy tắc.', 'Only board owners can create, toggle, or delete rules.')}
               </Typography>
             </Box>
           </Box>
@@ -738,7 +763,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
           }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 2 }}>
               <Typography sx={{ fontWeight: 600, fontSize: '16px', color: 'text.primary' }}>
-                Quy tắc ({filteredRules.length})
+                {tr(`Quy tắc (${filteredRules.length})`, `Rules (${filteredRules.length})`)}
               </Typography>
               <Button
                 onClick={() => {
@@ -751,7 +776,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                 startIcon={<AddIcon />}
                 sx={{ px: 2 }}
               >
-                Tạo quy tắc
+                {tr('Tạo quy tắc', 'Create rule')}
               </Button>
             </Box>
 
@@ -760,7 +785,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                 fullWidth
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm quy tắc..."
+                placeholder={tr('Tìm quy tắc...', 'Search rules...')}
                 variant="outlined"
                 size="small"
                 sx={{
@@ -785,16 +810,16 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                   ...selectSx
                 }}
               >
-                <MenuItem value="all">Tất cả trạng thái</MenuItem>
-                <MenuItem value="active">Đang bật</MenuItem>
-                <MenuItem value="inactive">Đã tắt</MenuItem>
+                <MenuItem value="all">{tr('Tất cả trạng thái', 'All statuses')}</MenuItem>
+                <MenuItem value="active">{tr('Đang bật', 'Enabled')}</MenuItem>
+                <MenuItem value="inactive">{tr('Đã tắt', 'Disabled')}</MenuItem>
               </Select>
             </Box>
 
             {loading ? (
               <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', py: 6, flexDirection: 'column', gap: 1.5 }}>
                 <CircularProgress size={28} sx={{ color: 'text.secondary' }} />
-                <Typography sx={{ fontSize: '13px', color: 'text.secondary' }}>Đang tải danh sách quy tắc...</Typography>
+                <Typography sx={{ fontSize: '13px', color: 'text.secondary' }}>{tr('Đang tải danh sách quy tắc...', 'Loading rules...')}</Typography>
               </Box>
             ) : filteredRules.length === 0 ? (
               <Box sx={{
@@ -805,12 +830,14 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                 textAlign: 'center'
               }}>
                 <Typography sx={{ fontWeight: 600, fontSize: '14px', color: 'text.primary', mb: 0.5 }}>
-                  {rules.length === 0 ? 'Chưa có quy tắc tự động nào' : 'Không tìm thấy quy tắc phù hợp'}
+                  {rules.length === 0 ? tr('Chưa có quy tắc tự động nào', 'No automation rules yet') : tr('Không tìm thấy quy tắc phù hợp', 'No matching rules found')}
                 </Typography>
                 <Typography sx={{ fontSize: '12.5px', color: 'text.secondary' }}>
                   {rules.length === 0
-                    ? (isOwner ? 'Hãy tạo quy tắc mới hoặc chọn nhanh từ mục Mẫu nhanh.' : 'Chủ board chưa thiết lập quy tắc nào cho bảng này.')
-                    : 'Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.'}
+                    ? (isOwner
+                      ? tr('Hãy tạo quy tắc mới hoặc chọn nhanh từ mục Mẫu nhanh.', 'Create a new rule or pick one from Quick templates.')
+                      : tr('Chủ board chưa thiết lập quy tắc nào cho bảng này.', 'The board owner has not set up any rules for this board yet.'))
+                    : tr('Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.', 'Try changing your search keyword or status filter.')}
                 </Typography>
               </Box>
             ) : (
@@ -824,6 +851,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                   isDeleting={deletingRuleId === rule._id}
                   onToggle={handleToggleRule}
                   onDelete={handleDeleteRule}
+                  tr={tr}
                 />
               ))
             )}
@@ -847,7 +875,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <FlashOnIcon sx={{ color: 'text.secondary' }} />
               <Typography sx={{ fontWeight: 600, fontSize: '16px', flex: 1, color: 'text.primary' }}>
-                Tạo quy tắc tự động
+                {tr('Tạo quy tắc tự động', 'Create automation rule')}
               </Typography>
             </Box>
 
@@ -864,13 +892,13 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               }}>
                 <LockOutlinedIcon sx={{ fontSize: '16px', color: 'text.secondary' }} />
                 <Typography sx={{ fontSize: '12.5px', color: 'text.secondary' }}>
-                  Chỉ chủ board mới chỉnh sửa hoặc tạo mới quy tắc tự động.
+                  {tr('Chỉ chủ board mới chỉnh sửa hoặc tạo mới quy tắc tự động.', 'Only board owners can edit or create automation rules.')}
                 </Typography>
               </Box>
             )}
 
             <Box sx={{ backgroundColor: 'obsidian.card', p: 2, borderRadius: '14px', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, mb: 2 }}>
-              <Typography sx={{ fontSize: '13px', fontWeight: 500, color: 'text.secondary', mb: 1 }}>Tên quy tắc</Typography>
+              <Typography sx={{ fontSize: '13px', fontWeight: 500, color: 'text.secondary', mb: 1 }}>{tr('Tên quy tắc', 'Rule name')}</Typography>
               <TextField
                 fullWidth
                 inputRef={ruleNameInputRef}
@@ -880,7 +908,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                   setRuleName(e.target.value.slice(0, MAX_RULE_NAME_LENGTH))
                   setIsCustomName(true)
                 }}
-                placeholder="Nhập tên quy tắc..."
+                placeholder={tr('Nhập tên quy tắc...', 'Enter rule name...')}
                 variant="outlined"
                 size="small"
                 sx={{ '& .MuiOutlinedInput-root': { backgroundColor: 'obsidian.soft', color: 'text.primary', borderRadius: '12px' } }}
@@ -895,8 +923,8 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 1.5 }}>
                 <FlashOnIcon sx={{ color: 'success.main' }} />
                 <Box>
-                  <Typography sx={{ fontWeight: 600, fontSize: '14px', color: 'text.primary' }}>Khi</Typography>
-                  <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>Chọn sự kiện kích hoạt tự động hóa.</Typography>
+                  <Typography sx={{ fontWeight: 600, fontSize: '14px', color: 'text.primary' }}>{tr('Khi', 'When')}</Typography>
+                  <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>{tr('Chọn sự kiện kích hoạt tự động hóa.', 'Choose an event to trigger the automation.')}</Typography>
                 </Box>
               </Box>
               <Select
@@ -909,17 +937,17 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               >
                 <MenuItem value="MOVE_TO_COLUMN">
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <DriveFileMoveOutlinedIcon fontSize="small" /> Thẻ được chuyển vào cột
+                    <DriveFileMoveOutlinedIcon fontSize="small" /> {tr('Thẻ được chuyển vào cột', 'Card is moved to column')}
                   </Box>
                 </MenuItem>
                 <MenuItem value="CHECKLIST_COMPLETED">
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <TaskAltIcon fontSize="small" /> Checklist hoàn tất
+                    <TaskAltIcon fontSize="small" /> {tr('Checklist hoàn tất', 'Checklist is completed')}
                   </Box>
                 </MenuItem>
                 <MenuItem value="DUE_DATE_OVERDUE">
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <CalendarMonthIcon fontSize="small" /> Thẻ quá ngày hết hạn
+                    <CalendarMonthIcon fontSize="small" /> {tr('Thẻ quá ngày hết hạn', 'Card is past due date')}
                   </Box>
                 </MenuItem>
               </Select>
@@ -927,7 +955,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               {triggerType === 'MOVE_TO_COLUMN' && (
                 <Box sx={{ mt: 2 }}>
                   <Typography sx={{ fontSize: '12px', color: 'text.secondary', mb: 0.5 }}>
-                    Chọn cột kích hoạt
+                    {tr('Chọn cột kích hoạt', 'Select trigger column')}
                   </Typography>
                   <Select
                     value={columns.some(c => c._id?.toString() === triggerColumnId) ? triggerColumnId : ''}
@@ -939,7 +967,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                     sx={selectSx}
                   >
                     <MenuItem value="" disabled>
-                      {columns.length === 0 ? 'Board chưa có cột nào' : 'Chọn cột...'}
+                      {columns.length === 0 ? tr('Board chưa có cột nào', 'No columns on this board') : tr('Chọn cột...', 'Select column...')}
                     </MenuItem>
                     {columns.map(col => (
                       <MenuItem key={col._id} value={col._id.toString()}>
@@ -958,8 +986,8 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, mb: 1.5 }}>
                 <ArrowForwardIcon sx={{ color: 'text.primary' }} />
                 <Box>
-                  <Typography sx={{ fontWeight: 600, fontSize: '14px', color: 'text.primary' }}>Thì</Typography>
-                  <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>Hành động sẽ được thực hiện tự động.</Typography>
+                  <Typography sx={{ fontWeight: 600, fontSize: '14px', color: 'text.primary' }}>{tr('Thì', 'Then')}</Typography>
+                  <Typography sx={{ fontSize: '12px', color: 'text.secondary' }}>{tr('Hành động sẽ được thực hiện tự động.', 'Action to be performed automatically.')}</Typography>
                 </Box>
               </Box>
               <Select
@@ -972,17 +1000,17 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               >
                 <MenuItem value="MARK_COMPLETE">
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <CheckCircleOutlineIcon fontSize="small" /> Đánh dấu thẻ hoàn thành
+                    <CheckCircleOutlineIcon fontSize="small" /> {tr('Đánh dấu thẻ hoàn thành', 'Mark card as complete')}
                   </Box>
                 </MenuItem>
                 <MenuItem value="MOVE_TO_COLUMN">
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <DashboardIcon fontSize="small" /> Chuyển thẻ sang cột
+                    <DashboardIcon fontSize="small" /> {tr('Chuyển thẻ sang cột', 'Move card to column')}
                   </Box>
                 </MenuItem>
                 <MenuItem value="NOTIFY">
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <NotificationsNoneIcon fontSize="small" /> Gửi thông báo cho thành viên thẻ
+                    <NotificationsNoneIcon fontSize="small" /> {tr('Gửi thông báo cho thành viên thẻ', 'Notify card members')}
                   </Box>
                 </MenuItem>
               </Select>
@@ -990,7 +1018,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
               {actionType === 'MOVE_TO_COLUMN' && (
                 <Box sx={{ mt: 2 }}>
                   <Typography sx={{ fontSize: '12px', color: 'text.secondary', mb: 0.5 }}>
-                    Chọn cột đích
+                    {tr('Chọn cột đích', 'Select target column')}
                   </Typography>
                   <Select
                     value={columns.some(c => c._id?.toString() === targetColumnId) ? targetColumnId : ''}
@@ -1002,7 +1030,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                     sx={selectSx}
                   >
                     <MenuItem value="" disabled>
-                      {columns.length === 0 ? 'Board chưa có cột nào' : 'Chọn cột...'}
+                      {columns.length === 0 ? tr('Board chưa có cột nào', 'No columns on this board') : tr('Chọn cột...', 'Select column...')}
                     </MenuItem>
                     {columns.map(col => (
                       <MenuItem key={col._id} value={col._id.toString()}>
@@ -1017,7 +1045,7 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
 
               {actionType === 'NOTIFY' && (
                 <Typography sx={{ fontSize: '12px', color: 'text.secondary', mt: 1.5, lineHeight: 1.4 }}>
-                  Hệ thống sẽ gửi thông báo nhắc nhở đến tất cả thành viên được gán trên thẻ khi quá hạn.
+                  {tr('Hệ thống sẽ gửi thông báo nhắc nhở đến tất cả thành viên được gán trên thẻ khi quá hạn.', 'The system will send a reminder notification to all members assigned to the card when overdue.')}
                 </Typography>
               )}
             </Box>
@@ -1029,14 +1057,14 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
                 disabled={!isOwner || submitting}
                 onClick={() => resetForm('MOVE_TO_COLUMN')}
               >
-                Đặt lại
+                {tr('Đặt lại', 'Reset')}
               </Button>
               <Button
                 type="submit"
                 variant="contained"
                 disabled={!isOwner || submitting}
               >
-                {submitting ? 'Đang tạo...' : 'Tạo quy tắc'}
+                {submitting ? tr('Đang tạo...', 'Creating...') : tr('Tạo quy tắc', 'Create rule')}
               </Button>
             </Box>
           </Box>
@@ -1044,25 +1072,26 @@ function BoardBarAutomationPopover({ isOpen, onClose }) {
           {/* Pane 3: Mẫu nhanh */}
           <Box sx={{ width: { xs: '100%', lg: '290px' }, flexShrink: 0, p: 2.5, overflowY: 'auto' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-              <Typography sx={{ fontWeight: 600, fontSize: '15px', color: 'text.primary' }}>Mẫu nhanh</Typography>
-              <Typography sx={{ color: 'text.secondary', fontSize: '12px' }}>1 chạm điền sẵn</Typography>
+              <Typography sx={{ fontWeight: 600, fontSize: '15px', color: 'text.primary' }}>{tr('Mẫu nhanh', 'Quick templates')}</Typography>
+              <Typography sx={{ color: 'text.secondary', fontSize: '12px' }}>{tr('1 chạm điền sẵn', '1-tap prefill')}</Typography>
             </Box>
 
-            {QUICK_TEMPLATES.map(template => (
+            {quickTemplates.map(template => (
               <TemplateCard
                 key={template.id}
                 template={template}
                 disabled={!isOwner || submitting}
                 onUseTemplate={handleUseTemplate}
+                tr={tr}
               />
             ))}
 
             <Box sx={{ mt: 3, p: 2, border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', backgroundColor: 'obsidian.soft' }}>
               <Typography sx={{ fontWeight: 600, fontSize: '13.5px', mb: 1.25, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-                <LightbulbOutlinedIcon sx={{ color: 'warning.main', fontSize: '20px' }} /> Gợi ý sử dụng
+                <LightbulbOutlinedIcon sx={{ color: 'warning.main', fontSize: '20px' }} /> {tr('Gợi ý sử dụng', 'Usage tip')}
               </Typography>
               <Typography sx={{ color: 'text.secondary', fontSize: '12px', lineHeight: 1.5 }}>
-                Chọn một mẫu nhanh để tự động điền cấu hình vào biểu mẫu, sau đó chọn cột phù hợp và nhấn Tạo quy tắc.
+                {tr('Chọn một mẫu nhanh để tự động điền cấu hình vào biểu mẫu, sau đó chọn cột phù hợp và nhấn Tạo quy tắc.', 'Select a quick template to prefill the form, then choose the appropriate column and click Create rule.')}
               </Typography>
             </Box>
           </Box>

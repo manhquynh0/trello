@@ -16,6 +16,7 @@ import NotInterestedIcon from '@mui/icons-material/NotInterested'
 import PersonIcon from '@mui/icons-material/Person'
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined'
 import { useDispatch, useSelector } from 'react-redux'
+import { useLanguage } from '~/i18n'
 import { socketIoInstance } from '~/socketClient'
 import { selectCurrentUser } from '~/redux/user/userSlice'
 import { useNavigate } from 'react-router-dom'
@@ -27,6 +28,7 @@ const BOARD_INVITATION_STATUS = {
 }
 
 function Notifications() {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const currentUser = useSelector(selectCurrentUser)
   const dispatch = useDispatch()
@@ -105,7 +107,7 @@ function Notifications() {
 
   return (
     <Box>
-      <Tooltip title="Notifications">
+      <Tooltip title={t('notifications')}>
         <Badge
           color="error"
           // variant="none"
@@ -146,7 +148,7 @@ function Notifications() {
         onClose={handleClose}
         MenuListProps={{ 'aria-labelledby': 'basic-button-open-notification' }}
       >
-        {(!notifications || notifications.length === 0) && <MenuItem sx={{ minWidth: 200 }}>You do not have any new notifications.</MenuItem>}
+        {(!notifications || notifications.length === 0) && <MenuItem sx={{ minWidth: 200 }}>{t('noNotifications')}</MenuItem>}
         {notifications?.map((notification, index) => {
           if (notification?.type === 'OVERDUE_AUTOMATION') {
             return (
@@ -186,7 +188,7 @@ function Notifications() {
 
           if (notification?.type === 'CARD_NOTIFICATION') {
             const inviterName = notification?.user?.displayName || 'Someone'
-            const actionText = notification?.action === 'ADD' ? 'joined card' : 'left card'
+            const actionText = notification?.action === 'ADD' ? t('joinedCard') : t('leftCard')
 
             return (
               <Box key={notification._id || index}>
@@ -228,7 +230,7 @@ function Notifications() {
                   {/* Nội dung của thông báo */}
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Box><GroupAddIcon fontSize="small" /></Box>
-                    <Box><strong>{inviterName}</strong> had invited you to join the board <strong>{boardTitle}</strong></Box>
+                    <Box><strong>{inviterName}</strong> {t('invitedPrefix')} <strong>{boardTitle}</strong></Box>
                   </Box>
 
                   {/* Khi Status của thông báo này là PENDING thì sẽ hiện 2 Button */}
@@ -242,7 +244,7 @@ function Notifications() {
                         size="small"
                         onClick={() => updateBoardInvitation(notification?._id, BOARD_INVITATION_STATUS.ACCEPTED)}
                       >
-                        Accept
+                        {t('accept')}
                       </Button>
                       <Button
                         className="interceptor-loading"
@@ -251,7 +253,7 @@ function Notifications() {
                         size="small"
                         onClick={() => updateBoardInvitation(notification?._id, BOARD_INVITATION_STATUS.REJECTED)}
                       >
-                        Reject
+                        {t('reject')}
                       </Button>
                     </Box>
                   }
@@ -261,7 +263,7 @@ function Notifications() {
 
                       <Chip
                         icon={<DoneIcon sx={{ color: 'success.main !important', fontSize: '0.95rem' }} />}
-                        label="Accepted"
+                        label={t('accepted')}
                         size="small"
                         sx={{
                           bgcolor: (theme) => theme.palette.obsidian.chip,
@@ -273,7 +275,7 @@ function Notifications() {
                     {notification?.boardInvitation?.status === BOARD_INVITATION_STATUS.REJECTED &&
                       <Chip
                         icon={<NotInterestedIcon sx={{ color: 'text.secondary !important', fontSize: '0.95rem' }} />}
-                        label="Rejected"
+                        label={t('rejected')}
                         size="small"
                         sx={{
                           bgcolor: (theme) => theme.palette.obsidian.chip,

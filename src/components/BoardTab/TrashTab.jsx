@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+﻿import React, { useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -19,7 +19,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { undoBoardApi, deleteBoardApi } from '~/apis'
 import { useSelector, useDispatch } from 'react-redux'
 import { selectCurrentBoards, fetchBoardsAPI } from '~/redux/activeBoard/activeBoardSlice'
@@ -27,8 +27,11 @@ import ReplayIcon from '@mui/icons-material/Replay'
 import moment from 'moment'
 import { alpha } from '@mui/material/styles'
 import { confirm } from '~/utils/ConfirmDialog'
+import { useLanguage } from '~/i18n'
 
 const TrashTab = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const dispatch = useDispatch()
   const boards = useSelector(selectCurrentBoards)
   const [openEmptyConfirm, setOpenEmptyConfirm] = useState(false)
@@ -45,8 +48,8 @@ const TrashTab = () => {
 
   const handleDeletePermanently = async (board) => {
     const result = await confirm(
-      `Bạn có chắc muốn xóa vĩnh viễn ${board.title} này?`,
-      'Xóa vĩnh viễn board'
+      tr(`Bạn có chắc muốn xóa vĩnh viễn ${board.title} này?`, `Are you sure you want to permanently delete "${board.title}"?`),
+      tr('Xóa vĩnh viễn board', 'Permanently delete board')
     )
     if (!result.isConfirmed) return
 
@@ -57,7 +60,7 @@ const TrashTab = () => {
 
   const handleEmptyTrash = () => {
     setOpenEmptyConfirm(false)
-    toast.success('Đã dọn sạch thùng rác!')
+    toast.success(tr('Đã dọn sạch thùng rác!', 'Trash emptied!'))
   }
 
 
@@ -67,10 +70,10 @@ const TrashTab = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700, marginBottom: 0.5 }}>
-            Thùng rác
+            {tr('Thùng rác', 'Trash')}
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Các board và mục trong thùng rác sẽ bị xóa vĩnh viễn sau 30 ngày
+            {tr('Các board và mục trong thùng rác sẽ bị xóa vĩnh viễn sau 30 ngày', 'Boards and items in trash will be permanently deleted after 30 days')}
           </Typography>
         </Box>
         {boards.length > 0 && (
@@ -90,7 +93,7 @@ const TrashTab = () => {
               }
             }}
           >
-            Xóa tất cả
+            {tr('Xóa tất cả', 'Empty Trash')}
           </Button>
         )}
       </Box>
@@ -110,12 +113,12 @@ const TrashTab = () => {
         <Table sx={{ minWidth: 650 }}>
           <TableHead sx={{ backgroundColor: (theme) => theme.palette.obsidian.soft }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Tên</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Loại</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Xóa bởi</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Xóa lúc</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Hết hạn trong</TableCell>
-              <TableCell align="right" sx={{ fontWeight: 600 }}>Hành động</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Tên', 'Name')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Loại', 'Type')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Xóa bởi', 'Deleted By')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Xóa lúc', 'Deleted At')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Hết hạn trong', 'Expires In')}</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 600 }}>{tr('Hành động', 'Actions')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -124,10 +127,10 @@ const TrashTab = () => {
                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                   <DeleteIcon sx={{ fontSize: 48, color: 'text.secondary', opacity: 0.4, mb: 1 }} />
                   <Typography variant="h6" sx={{ color: 'text.secondary' }}>
-                    Thùng rác trống
+                    {tr('Thùng rác trống', 'Trash is empty')}
                   </Typography>
                   <Typography variant="body2" sx={{ color: 'text.disabled' }}>
-                    Không có board hoặc mục nào bị xóa trong thùng rác.
+                    {tr('Không có board hoặc mục nào bị xóa trong thùng rác.', 'There are no deleted boards or items in trash.')}
                   </Typography>
                 </TableCell>
               </TableRow>
@@ -141,7 +144,7 @@ const TrashTab = () => {
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={board.type === 'public' ? 'Công khai' : 'Riêng tư'}
+                      label={board.type === 'public' ? tr('Công khai', 'Public') : tr('Riêng tư', 'Private')}
                       size="small"
                       sx={{
                         borderRadius: '999px',
@@ -164,9 +167,10 @@ const TrashTab = () => {
                   <TableCell>
                     <Chip
                       icon={<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'warning.main', ml: '10px !important' }} />}
-                      label={`Còn ${moment(board.deletedAt)
-                        .add(30, 'days')
-                        .diff(moment(), 'days')} ngày`}
+                      label={tr(
+                        `Còn ${moment(board.deletedAt).add(30, 'days').diff(moment(), 'days')} ngày`,
+                        `${moment(board.deletedAt).add(30, 'days').diff(moment(), 'days')} days left`
+                      )}
                       size="small"
                       sx={{
                         borderRadius: '999px',
@@ -178,7 +182,7 @@ const TrashTab = () => {
                     />
                   </TableCell>
                   <TableCell align="right">
-                    <Tooltip title="Khôi phục">
+                    <Tooltip title={tr('Khôi phục', 'Restore')}>
                       <IconButton
                         onClick={() => handleRestore(board)}
                         size="small"
@@ -194,7 +198,7 @@ const TrashTab = () => {
                         <ReplayIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
-                    <Tooltip title="Xóa vĩnh viễn">
+                    <Tooltip title={tr('Xóa vĩnh viễn', 'Delete permanently')}>
                       <IconButton
                         onClick={() => handleDeletePermanently(board)}
                         size="small"
@@ -220,19 +224,22 @@ const TrashTab = () => {
       {/* Confirmation Dialog for Empty Trash */}
       <Dialog open={openEmptyConfirm} onClose={() => setOpenEmptyConfirm(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ fontWeight: 700, color: 'error.main' }}>
-          Dọn sạch thùng rác?
+          {tr('Dọn sạch thùng rác?', 'Empty trash?')}
         </DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Hành động này sẽ xóa vĩnh viễn tất cả các mục trong thùng rác và không thể hoàn tác. Bạn có chắc chắn muốn tiếp tục?
+            {tr(
+              'Hành động này sẽ xóa vĩnh viễn tất cả các mục trong thùng rác và không thể hoàn tác. Bạn có chắc chắn muốn tiếp tục?',
+              'This action will permanently delete all items in the trash and cannot be undone. Are you sure you want to continue?'
+            )}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={() => setOpenEmptyConfirm(false)} variant="outlined" size="small">
-            Hủy
+            {tr('Hủy', 'Cancel')}
           </Button>
           <Button onClick={handleEmptyTrash} variant="contained" color="error" size="small">
-            Xóa vĩnh viễn tất cả
+            {tr('Xóa vĩnh viễn tất cả', 'Delete all permanently')}
           </Button>
         </DialogActions>
       </Dialog>

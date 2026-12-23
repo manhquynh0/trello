@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box'
+﻿import Box from '@mui/material/Box'
 import Popover from '@mui/material/Popover'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
@@ -18,10 +18,13 @@ import { useDispatch } from 'react-redux'
 import { updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
 import { createdLabelApi, activeLabelApi, fetchLabelsApi } from '~/apis'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
+import { useLanguage } from '~/i18n'
 const presetColors = ['#EF4444', '#F97316', '#EAB308', '#22C55E', '#3B82F6', '#A855F7', '#EC4899', '#6B7280']
 
 function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const dispatch = useDispatch()
   const [selectedColor, setSelectedColor] = useState(presetColors[0])
   const [labelName, setLabelName] = useState('')
@@ -54,7 +57,7 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
 
   const onHandleAddLabel = async () => {
     if (!labelName.trim()) {
-      toast.error('Nhãn không được để trống!')
+      toast.error(tr('Nhãn không được để trống!', 'Label name cannot be empty!'))
       return
     }
     const newLabel = {
@@ -63,14 +66,14 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
     }
     toast.promise(
       createdLabelApi(card._id, newLabel), {
-      pending: 'Đang xử lý'
-    }
+        pending: tr('Đang xử lý...', 'Processing...')
+      }
     ).then((data) => {
       dispatch(updateCardInCurrentActiveBoard(data))
       dispatch(updateCurrentActiveCard(data))
-      toast.success('Thêm nhãn thành công!')
+      toast.success(tr('Thêm nhãn thành công!', 'Label added successfully!'))
     }).catch(() => {
-      toast.error('Thêm nhãn thất bại!')
+      toast.error(tr('Thêm nhãn thất bại!', 'Failed to add label!'))
     })
   }
   const onActiveLabel = (label) => {
@@ -78,14 +81,14 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
       activeLabelApi(card._id, label._id, {
         isActive: !label.isActive
       }), {
-      pending: 'Đang xử lý'
-    }
+        pending: tr('Đang xử lý...', 'Processing...')
+      }
     ).then((data) => {
       dispatch(updateCardInCurrentActiveBoard(data))
       dispatch(updateCurrentActiveCard(data))
-      toast.success('Nhãn đã được kích hoạt!')
+      toast.success(tr('Nhãn đã được kích hoạt!', 'Label updated!'))
     }).catch(() => {
-      toast.error('Kích hoạt nhãn thất bại!')
+      toast.error(tr('Kích hoạt nhãn thất bại!', 'Failed to update label!'))
     })
   }
   const onUpdateLabelName = (labelId, newTitle) => {
@@ -93,14 +96,14 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
       activeLabelApi(card._id, labelId, {
         name: newTitle
       }), {
-      pending: 'Đang xử lý'
-    }
+        pending: tr('Đang xử lý...', 'Processing...')
+      }
     ).then((data) => {
       dispatch(updateCardInCurrentActiveBoard(data))
       dispatch(updateCurrentActiveCard(data))
-      toast.success('Cập nhật nhãn thành công!')
+      toast.success(tr('Cập nhật nhãn thành công!', 'Label updated successfully!'))
     }).catch(() => {
-      toast.error('Cập nhật nhãn thất bại!')
+      toast.error(tr('Cập nhật nhãn thất bại!', 'Failed to update label!'))
     })
   }
   return (
@@ -124,19 +127,19 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
       <Box sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
-            <LocalOfferOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Labels
+            <LocalOfferOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Nhãn', 'Labels')}
           </Typography>
           <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
         <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 2 }}>
-          Sử dụng nhãn để phân loại và ưu tiên công việc của bạn.
+          {tr('Sử dụng nhãn để phân loại và ưu tiên công việc của bạn.', 'Use labels to categorize and prioritize your tasks.')}
         </Typography>
 
         <TextField
           fullWidth
-          placeholder="Tìm nhãn..."
+          placeholder={tr('Tìm nhãn...', 'Search labels...')}
           variant="outlined"
           size="small"
           onChange={(e) => debouncedHandleInputSearchChange(e.target.value)}
@@ -195,7 +198,7 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
                     }
                   }}
                 >
-                  {label.isActive ? 'Gỡ' : 'Sử dụng'}
+                  {label.isActive ? tr('Gỡ', 'Remove') : tr('Sử dụng', 'Apply')}
                 </Button>
                 {/* <IconButton size="small" onClick={onDeleteLabel} sx={{ color:  '#9CA3AF', p: '2px' }}><DeleteOutlineIcon fontSize="small" /></IconButton> */}
 
@@ -204,12 +207,12 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
           ))}
         </Box>
 
-        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1, color: 'text.primary' }}>Tạo nhãn mới</Typography>
+        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1, color: 'text.primary' }}>{tr('Tạo nhãn mới', 'Create a new label')}</Typography>
         <TextField
           fullWidth
           value={labelName}
           onChange={(e) => setLabelName(e.target.value)}
-          placeholder="Nhãn mới"
+          placeholder={tr('Nhãn mới', 'New label')}
           variant="outlined"
           size="small"
           sx={{
@@ -259,7 +262,7 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button variant="contained" onClick={onHandleAddLabel} sx={{ px: 3, fontWeight: 600 }}>
-            Thêm
+            {tr('Thêm', 'Add')}
           </Button>
         </Box>
       </Box>

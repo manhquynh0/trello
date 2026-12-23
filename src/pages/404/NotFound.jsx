@@ -4,8 +4,11 @@ import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
 import { Link } from 'react-router-dom'
 
 import page404 from '~/assets/test404.gif'
+import { useLanguage } from '~/i18n'
 
 export default function NotFound() {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   return (
     <Box
       sx={{
@@ -18,7 +21,7 @@ export default function NotFound() {
       <Box
         component="img"
         src={page404}
-        alt="404"
+        alt={tr('Không tìm thấy trang 404', '404 Not Found')}
         sx={{
           width: '100%',
           height: '100%',
@@ -48,7 +51,7 @@ export default function NotFound() {
           }
         }}
       >
-        Back to Home
+        {tr('Quay về trang chủ', 'Back to Home')}
       </Button>
     </Box>
   )

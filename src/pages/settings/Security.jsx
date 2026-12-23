@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
@@ -18,15 +18,16 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Visibility from '@mui/icons-material/Visibility'
 import VisibilityOff from '@mui/icons-material/VisibilityOff'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { updateUserApi } from '~/redux/user/userSlice'
 import { useDispatch } from 'react-redux'
 import {
-  PASSWORD_RULE,
-  PASSWORD_RULE_MESSAGE,
-  FILED_REQUIRED_MESSAGE
+  PASSWORD_RULE
 } from '~/utils/validators'
+import { useLanguage } from '~/i18n'
 const Security = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const { register, handleSubmit, watch, formState: { errors } } = useForm()
   const [showPassword, setShowPassword] = useState(false)
   const password = watch('newPassword')
@@ -38,10 +39,10 @@ const Security = () => {
 
     try {
       await toast.promise(dispatch(updateUserApi({ password, newPassword })), {
-        pending: 'Đang cập nhật...'
+        pending: tr('Đang cập nhật...', 'Updating...')
       }).then(res => {
         if (!res.error) {
-          toast.success('Cập nhật thành công')
+          toast.success(tr('Cập nhật thành công', 'Updated successfully'))
         }
       })
 
@@ -76,7 +77,7 @@ const Security = () => {
                   fontWeight: 600
                 }}
               >
-                Bảo mật tài khoản
+                {tr('Bảo mật tài khoản', 'Account Security')}
               </Typography>
             </Box>
             <Typography
@@ -86,7 +87,7 @@ const Security = () => {
                 ml: 4.5
               }}
             >
-              Quản lý mật khẩu và cài đặt bảo mật
+              {tr('Quản lý mật khẩu và cài đặt bảo mật', 'Manage your password and security settings')}
             </Typography>
           </Box>
 
@@ -103,7 +104,7 @@ const Security = () => {
                   fontWeight: 600
                 }}
               >
-                Đổi mật khẩu
+                {tr('Đổi mật khẩu', 'Change Password')}
               </Typography>
             </Box>
 
@@ -119,7 +120,7 @@ const Security = () => {
                     fontSize: '0.875rem'
                   }}
                 >
-                  Mật khẩu hiện tại
+                  {tr('Mật khẩu hiện tại', 'Current Password')}
                 </Typography>
                 <TextField
                   fullWidth
@@ -127,12 +128,12 @@ const Security = () => {
                   name='currentPassword'
                   type={showPassword ? 'text' : 'password'}
                   // value={passwords.currentPassword}
-                  placeholder='Nhập mật khẩu hiện tại'
+                  placeholder={tr('Nhập mật khẩu hiện tại', 'Enter current password')}
                   {...register('password', {
-                    required: FILED_REQUIRED_MESSAGE,
+                    required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                     pattern: {
                       value: PASSWORD_RULE,
-                      message: PASSWORD_RULE_MESSAGE
+                      message: tr('Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt, 1 chữ cái in hoa và có ít nhất 8 ký tự', 'Password must contain at least 8 characters, 1 uppercase letter, and 1 special character')
                     }
                   })}
                   InputProps={{
@@ -192,18 +193,18 @@ const Security = () => {
                     fontSize: '0.875rem'
                   }}
                 >
-                  Mật khẩu mới
+                  {tr('Mật khẩu mới', 'New Password')}
                 </Typography>
                 <TextField
                   fullWidth
                   type={showPassword ? 'text' : 'password'}
                   name='newPassword'
-                  placeholder='Nhập mật khẩu mới'
+                  placeholder={tr('Nhập mật khẩu mới', 'Enter new password')}
                   {...register('newPassword', {
-                    required: FILED_REQUIRED_MESSAGE,
+                    required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                     pattern: {
                       value: PASSWORD_RULE,
-                      message: PASSWORD_RULE_MESSAGE
+                      message: tr('Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt, 1 chữ cái in hoa và có ít nhất 8 ký tự', 'Password must contain at least 8 characters, 1 uppercase letter, and 1 special character')
                     }
                   })}
                   InputProps={{
@@ -263,20 +264,20 @@ const Security = () => {
                     fontSize: '0.875rem'
                   }}
                 >
-                  Xác nhận mật khẩu mới
+                  {tr('Xác nhận mật khẩu mới', 'Confirm New Password')}
                 </Typography>
                 <TextField
                   fullWidth
                   type={showPassword ? 'text' : 'password'}
                   name='confirmPassword'
-                  placeholder='Xác nhận mật khẩu mới'
+                  placeholder={tr('Xác nhận mật khẩu mới', 'Confirm new password')}
                   {...register('confirmNewPassword', {
-                    required: FILED_REQUIRED_MESSAGE,
+                    required: tr('Bạn chưa nhập dữ liệu!', 'This field is required!'),
                     validate: value =>
-                      value === password || 'Mật khẩu xác nhận không khớp',
+                      value === password || tr('Mật khẩu xác nhận không khớp', 'Passwords do not match'),
                     pattern: {
                       value: PASSWORD_RULE,
-                      message: PASSWORD_RULE_MESSAGE
+                      message: tr('Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt, 1 chữ cái in hoa và có ít nhất 8 ký tự', 'Password must contain at least 8 characters, 1 uppercase letter, and 1 special character')
                     }
                   })}
                   InputProps={{
@@ -344,10 +345,10 @@ const Security = () => {
               {isLoading ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <CircularProgress size={18} sx={{ color: 'primary.contrastText' }} />
-                  Đang cập nhật...
+                  {tr('Đang cập nhật...', 'Updating...')}
                 </Box>
               ) : (
-                'Đổi mật khẩu'
+                tr('Đổi mật khẩu', 'Change Password')
               )}
             </Button>
           </Box>
@@ -363,25 +364,25 @@ const Security = () => {
                   fontWeight: 600
                 }}
               >
-                Lời khuyên bảo mật
+                {tr('Lời khuyên bảo mật', 'Security Tips')}
               </Typography>
             </Box>
             <Stack spacing={1.2}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
                 <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
-                <Typography variant='body2'>Sử dụng mật khẩu mạnh tối thiểu 8 ký tự.</Typography>
+                <Typography variant='body2'>{tr('Sử dụng mật khẩu mạnh tối thiểu 8 ký tự.', 'Use a strong password with at least 8 characters.')}</Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
                 <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
-                <Typography variant='body2'>Kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt.</Typography>
+                <Typography variant='body2'>{tr('Kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt.', 'Combine uppercase, lowercase, numbers, and special characters.')}</Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
                 <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
-                <Typography variant='body2'>Tránh dùng thông tin cá nhân dễ đoán.</Typography>
+                <Typography variant='body2'>{tr('Tránh dùng thông tin cá nhân dễ đoán.', 'Avoid using easily guessable personal information.')}</Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: 'text.secondary' }}>
                 <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'text.disabled', flexShrink: 0 }} />
-                <Typography variant='body2'>Thay đổi mật khẩu định kỳ mỗi 3–6 tháng.</Typography>
+                <Typography variant='body2'>{tr('Thay đổi mật khẩu định kỳ mỗi 3–6 tháng.', 'Change your password periodically every 3–6 months.')}</Typography>
               </Box>
             </Stack>
           </Box>

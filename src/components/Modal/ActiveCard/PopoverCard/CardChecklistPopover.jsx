@@ -1,4 +1,4 @@
-import Box from '@mui/material/Box'
+﻿import Box from '@mui/material/Box'
 import Popover from '@mui/material/Popover'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
@@ -21,13 +21,16 @@ import {
   updateChecklistItem,
   deleteChecklistItem
 } from '~/apis'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import { useDispatch } from 'react-redux'
 import { updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
 import { fetchBoardDetailsAPI, updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { confirm } from '~/utils/ConfirmDialog'
+import { useLanguage } from '~/i18n'
 
 function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const dispatch = useDispatch()
   const [checkListName, setCheckListName] = useState('')
   const [checkListNameItem, setCheckListNameItem] = useState('')
@@ -68,11 +71,11 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
     try {
       const updatedCard = await createChecklist(card._id, { name })
       syncCardState(updatedCard)
-      toast.success('Thêm thành công')
+      toast.success(tr('Thêm thành công', 'Added successfully'))
       setCheckListName('')
       toggleOpen(openNewCheckList, setOpenNewCheckList)
     } catch {
-      toast.error('Không thể tạo danh sách kiểm tra')
+      toast.error(tr('Không thể tạo danh sách kiểm tra', 'Could not create checklist'))
     }
   }
 
@@ -94,9 +97,9 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
     try {
       const updatedCard = await updateChecklist(card._id, item._id, { name })
       syncCardState(updatedCard)
-      toast.success('Đã cập nhật tên danh sách')
+      toast.success(tr('Đã cập nhật tên danh sách', 'Checklist name updated'))
     } catch {
-      toast.error('Không thể đổi tên danh sách kiểm tra')
+      toast.error(tr('Không thể đổi tên danh sách kiểm tra', 'Could not rename checklist'))
     }
   }
 
@@ -106,11 +109,11 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
     try {
       const updatedCard = await createChecklistItem(card._id, checkListId, { name })
       syncCardState(updatedCard)
-      toast.success('Thêm thành công')
+      toast.success(tr('Thêm thành công', 'Added successfully'))
       setCheckListNameItem('')
       setOpenId(null)
     } catch {
-      toast.error('Không thể thêm công việc')
+      toast.error(tr('Không thể thêm công việc', 'Could not add task'))
     }
   }
 
@@ -122,10 +125,10 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
         if (card?.boardId) {
           dispatch(fetchBoardDetailsAPI(card.boardId))
         }
-        toast.info('Checklist hoàn tất — thẻ đã tự động chuyển cột!')
+        toast.info(tr('Checklist hoàn tất — thẻ đã tự động chuyển cột!', 'Checklist completed — card automatically moved to another column!'))
       }
     } catch {
-      toast.error('Không thể cập nhật trạng thái công việc')
+      toast.error(tr('Không thể cập nhật trạng thái công việc', 'Could not update task status'))
     }
   }
 
@@ -148,33 +151,39 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
       const updatedCard = await updateChecklistItem(card._id, checkListId, subItem._id, { name })
       syncCardState(updatedCard)
     } catch {
-      toast.error('Không thể đổi tên công việc')
+      toast.error(tr('Không thể đổi tên công việc', 'Could not rename task'))
     }
   }
 
   const handleDeleteCheckList = async (checkListId) => {
-    const result = await confirm('Bạn có chắc muốn xóa danh sách kiểm tra này?', 'Xóa')
+    const result = await confirm(
+      tr('Bạn có chắc muốn xóa danh sách kiểm tra này?', 'Are you sure you want to delete this checklist?'),
+      tr('Xóa', 'Delete')
+    )
     if (!result.isConfirmed) return
 
     try {
       const updatedCard = await deleteChecklist(card._id, checkListId)
       syncCardState(updatedCard)
-      toast.success('Đã xóa danh sách kiểm tra')
+      toast.success(tr('Đã xóa danh sách kiểm tra', 'Checklist deleted'))
     } catch {
-      toast.error('Không thể xóa danh sách kiểm tra')
+      toast.error(tr('Không thể xóa danh sách kiểm tra', 'Could not delete checklist'))
     }
   }
 
   const handleDeleteCheckListItem = async (checkListId, checkListItemId) => {
-    const result = await confirm('Bạn có chắc muốn xóa công việc này?', 'Xóa')
+    const result = await confirm(
+      tr('Bạn có chắc muốn xóa công việc này?', 'Are you sure you want to delete this task?'),
+      tr('Xóa', 'Delete')
+    )
     if (!result.isConfirmed) return
 
     try {
       const updatedCard = await deleteChecklistItem(card._id, checkListId, checkListItemId)
       syncCardState(updatedCard)
-      toast.success('Đã xóa công việc')
+      toast.success(tr('Đã xóa công việc', 'Task deleted'))
     } catch {
-      toast.error('Không thể xóa công việc')
+      toast.error(tr('Không thể xóa công việc', 'Could not delete task'))
     }
   }
 
@@ -199,14 +208,14 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
       <Box sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
-            <CheckCircleIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Danh sách công việc
+            <CheckCircleIcon fontSize="small" sx={{ color: 'text.secondary' }} /> {tr('Danh sách công việc', 'Checklists')}
           </Typography>
           <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
         <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 2 }}>
-          Chia nhỏ công việc thành các bước nhỏ hơn và theo dõi tiến độ.
+          {tr('Chia nhỏ công việc thành các bước nhỏ hơn và theo dõi tiến độ.', 'Break work into smaller steps and track progress.')}
         </Typography>
 
         {card?.checkList?.map((item) => {
@@ -278,7 +287,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                     size="small"
                     onClick={() => handleStartRenameChecklist(item)}
                     sx={{ color: 'text.secondary', p: 0.5, '&:hover': { color: 'text.primary' } }}
-                    aria-label="Đổi tên danh sách kiểm tra"
+                    aria-label={tr('Đổi tên danh sách kiểm tra', 'Rename checklist')}
                   >
                     <EditOutlinedIcon sx={{ fontSize: '16px' }} />
                   </IconButton>
@@ -286,7 +295,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                     size="small"
                     onClick={() => handleDeleteCheckList(item._id)}
                     sx={{ color: 'text.secondary', p: 0.5, '&:hover': { color: 'error.main' } }}
-                    aria-label="Xóa danh sách kiểm tra"
+                    aria-label={tr('Xóa danh sách kiểm tra', 'Delete checklist')}
                   >
                     <DeleteOutlineIcon fontSize="small" />
                   </IconButton>
@@ -368,7 +377,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                         size="small"
                         onClick={() => handleStartRenameItem(subItem)}
                         sx={{ color: 'text.secondary', p: 0.25, '&:hover': { color: 'text.primary' } }}
-                        aria-label="Đổi tên công việc"
+                        aria-label={tr('Đổi tên công việc', 'Rename task')}
                       >
                         <EditOutlinedIcon sx={{ fontSize: '15px' }} />
                       </IconButton>
@@ -376,7 +385,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                         size="small"
                         onClick={() => handleDeleteCheckListItem(item._id, subItem._id)}
                         sx={{ color: 'text.secondary', p: 0.25, '&:hover': { color: 'error.main' } }}
-                        aria-label="Xóa công việc"
+                        aria-label={tr('Xóa công việc', 'Delete task')}
                       >
                         <DeleteOutlineIcon sx={{ fontSize: '16px' }} />
                       </IconButton>
@@ -391,7 +400,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                   onClick={() => { toggleOpenId(item._id) }}
                   sx={{ color: 'text.primary', pl: 1.5, pr: 2, mt: 0.5, '&:hover': { backgroundColor: 'obsidian.chipHover' } }}
                 >
-                  Thêm nhiệm vụ
+                  {tr('Thêm nhiệm vụ', 'Add an item')}
                 </Button>
               ) : (
                 <Box
@@ -410,14 +419,14 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                       mb: 1
                     }}
                   >
-                    Tạo nhiệm vụ
+                    {tr('Tạo nhiệm vụ', 'Add item')}
                   </Typography>
 
                   <TextField
                     autoFocus
                     fullWidth
                     size="small"
-                    placeholder="Tên nhiệm vụ..."
+                    placeholder={tr('Tên nhiệm vụ...', 'Item name...')}
                     value={checkListNameItem}
                     onChange={(e) => setCheckListNameItem(e.target.value)}
                     onKeyDown={(e) => {
@@ -450,7 +459,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                       onClick={() => handleCreateCheckListItem(item._id)}
                       disabled={!checkListNameItem.trim()}
                     >
-                      Tạo
+                      {tr('Tạo', 'Create')}
                     </Button>
 
                     <Button
@@ -464,7 +473,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                         }
                       }}
                     >
-                      Hủy
+                      {tr('Hủy', 'Cancel')}
                     </Button>
                   </Stack>
                 </Box>
@@ -489,7 +498,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
               }
             }}
           >
-            Thêm danh sách kiểm tra
+            {tr('Thêm danh sách kiểm tra', 'Add checklist')}
           </Button>
         ) : (
           <Box
@@ -508,14 +517,14 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                 mb: 1
               }}
             >
-              Tạo danh sách kiểm tra
+              {tr('Tạo danh sách kiểm tra', 'Create checklist')}
             </Typography>
 
             <TextField
               autoFocus
               fullWidth
               size="small"
-              placeholder="Tên danh sách kiểm tra..."
+              placeholder={tr('Tên danh sách kiểm tra...', 'Checklist title...')}
               value={checkListName}
               onChange={(e) => setCheckListName(e.target.value)}
               onKeyDown={(e) => {
@@ -548,7 +557,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                 onClick={handleCreateCheckList}
                 disabled={!checkListName.trim()}
               >
-                Tạo
+                {tr('Tạo', 'Create')}
               </Button>
 
               <Button
@@ -562,7 +571,7 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                   }
                 }}
               >
-                Hủy
+                {tr('Hủy', 'Cancel')}
               </Button>
             </Stack>
           </Box>

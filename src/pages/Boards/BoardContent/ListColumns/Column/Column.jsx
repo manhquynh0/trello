@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
@@ -21,7 +21,7 @@ import TextField from '@mui/material/TextField'
 import CloseIcon from '@mui/icons-material/Close'
 import InputAdornment from '@mui/material/InputAdornment'
 import QueueIcon from '@mui/icons-material/Queue'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import { confirm } from '~/utils/ConfirmDialog'
 import { cloneDeep } from 'lodash'
@@ -35,7 +35,10 @@ import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 import { usePermission } from '~/customHooks/usePermission'
 import { permission } from '~/config/rabcConfig'
 import { selectCurrentUser } from '~/redux/user/userSlice'
+import { useLanguage } from '~/i18n'
 function Column({ column }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const board = useSelector(selectCurrentActiveBoard)
   const user = useSelector(selectCurrentUser)
   const dispatch = useDispatch()
@@ -47,7 +50,16 @@ function Column({ column }) {
     setOpenNewCardFormmset(!openNewCardForm)
   }
   const [newCardTitle, setNewCardTitle] = React.useState('')
+  const MAX_CARDS_PER_COLUMN = 10
+  const realCardCount = column.cards?.filter(card => !card.FE_PlaceholderCard).length || 0
+  const isColumnFull = realCardCount >= MAX_CARDS_PER_COLUMN
+
   const addNewCard = async () => {
+    if (isColumnFull) {
+      toast.warning(tr(`Mỗi cột chỉ được tối đa ${MAX_CARDS_PER_COLUMN} thẻ!`, `Maximum ${MAX_CARDS_PER_COLUMN} cards per column!`))
+      return
+    }
+    if (!newCardTitle.trim()) return
     const newBoard = cloneDeep(board)
     const newCard = {
       title: newCardTitle,
@@ -67,7 +79,7 @@ function Column({ column }) {
     }
     targetColumn.cards.push(createdCard)
     targetColumn.cardOrderIds.push(createdCard._id)
-    toast.success('Created Successfully')
+    toast.success(tr('Tạo thẻ thành công', 'Created Successfully'))
     dispatch(updateCurrentActiveBoard(newBoard))
     toggleOpenNewCardForm()
     setNewCardTitle('')
@@ -76,7 +88,8 @@ function Column({ column }) {
   const deleteItem = async () => {
     handleClose()
     const result = await confirm(
-      'Bạn có chắc muốn xóa cột này?', 'Xóa'
+      tr('Bạn có chắc muốn xóa cột này?', 'Are you sure you want to delete this column?'),
+      tr('Xóa', 'Delete')
     )
 
     if (result.isConfirmed) {
@@ -89,7 +102,7 @@ function Column({ column }) {
       )
       await deleteColumnApi(column._id)
       dispatch(updateCurrentActiveBoard(newBoard))
-      toast.success('Deleted Successfully')
+      toast.success(tr('Xóa cột thành công', 'Deleted Successfully'))
     }
 
   }
@@ -180,8 +193,9 @@ function Column({ column }) {
             />
             <Typography
               sx={{
-                color: 'text.secondary',
+                color: isColumnFull ? 'warning.main' : 'text.secondary',
                 bgcolor: 'obsidian.chip',
+                border: (theme) => `1px solid ${isColumnFull ? theme.palette.warning.main : theme.palette.obsidian.border}`,
                 borderRadius: '999px',
                 px: 1,
                 py: 0.25,
@@ -191,14 +205,14 @@ function Column({ column }) {
                 flexShrink: 0
               }}
             >
-              {column.cards?.filter(card => !card.FE_PlaceholderCard).length || 0}
+              {realCardCount}/{MAX_CARDS_PER_COLUMN}
             </Typography>
             <Box>
-              <Tooltip title="More" placement="top">
+              <Tooltip title={tr('Tùy chọn', 'More')} placement="top">
                 <IconButton
                   size="small"
                   onClick={handleClick}
-                  aria-label="show more"
+                  aria-label={tr('Xem thêm', 'Show more')}
                   sx={{
                     color: 'text.secondary',
                     '&:hover': {
@@ -225,14 +239,14 @@ function Column({ column }) {
                   <ListItemIcon>
                     <ContentCopy fontSize="small" />
                   </ListItemIcon>
-                  <ListItemText>Copy</ListItemText>
+                  <ListItemText>{tr('Sao chép', 'Copy')}</ListItemText>
 
                 </MenuItem>
                 <MenuItem>
                   <ListItemIcon>
                     <ContentPaste fontSize="small" />
                   </ListItemIcon>
-                  <ListItemText>Paste</ListItemText>
+                  <ListItemText>{tr('Dán', 'Paste')}</ListItemText>
 
                 </MenuItem>
                 <Divider />
@@ -257,7 +271,7 @@ function Column({ column }) {
                     <ListItemIcon>
                       <DeleteRoundedIcon className='delete-item-icon' fontSize="small" />
                     </ListItemIcon>
-                    <ListItemText>Delete Column</ListItemText>
+                    <ListItemText>{tr('Xóa cột', 'Delete Column')}</ListItemText>
                   </MenuItem>
                 )}
               </Menu>
@@ -284,27 +298,42 @@ function Column({ column }) {
           {!openNewCardForm
             ?
             hasPermission(permission.CREATE_CARD) && (
-              <Button
-                onClick={toggleOpenNewCardForm}
-                startIcon={<QueueIcon sx={{ color: 'inherit', fontSize: '16px !important' }} />}
-                variant="text"
-                fullWidth
-                sx={{
-                  justifyContent: 'flex-start',
-                  px: 1.5,
-                  py: 0.75,
-                  borderRadius: '999px',
-                  color: 'text.secondary',
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  '&:hover': {
-                    bgcolor: 'obsidian.chipHover',
-                    color: 'text.primary'
-                  }
-                }}
-              >
-                Thêm thẻ
-              </Button>
+              isColumnFull ? (
+                <Typography
+                  sx={{
+                    width: '100%',
+                    textAlign: 'center',
+                    py: 0.75,
+                    fontSize: '0.75rem',
+                    fontWeight: 500,
+                    color: 'warning.main'
+                  }}
+                >
+                  {tr(`Đã đạt tối đa ${MAX_CARDS_PER_COLUMN} thẻ/cột`, `Maximum ${MAX_CARDS_PER_COLUMN} cards/column reached`)}
+                </Typography>
+              ) : (
+                <Button
+                  onClick={toggleOpenNewCardForm}
+                  startIcon={<QueueIcon sx={{ color: 'inherit', fontSize: '16px !important' }} />}
+                  variant="text"
+                  fullWidth
+                  sx={{
+                    justifyContent: 'flex-start',
+                    px: 1.5,
+                    py: 0.75,
+                    borderRadius: '999px',
+                    color: 'text.secondary',
+                    fontSize: '0.8125rem',
+                    fontWeight: 500,
+                    '&:hover': {
+                      bgcolor: 'obsidian.chipHover',
+                      color: 'text.primary'
+                    }
+                  }}
+                >
+                  {tr('Thêm thẻ', 'Add card')}
+                </Button>
+              )
             )
             :
             <Box sx={{
@@ -323,7 +352,7 @@ function Column({ column }) {
                   data-no-dnd="true"
                   size="small"
                   id="outlined-basic"
-                  label="Enter Card Title"
+                  label={tr('Nhập tiêu đề thẻ...', 'Enter Card Title')}
                   variant="outlined"
                   autoFocus
                   fullWidth
@@ -365,7 +394,7 @@ function Column({ column }) {
                     fontWeight: 600
                   }}
                 >
-                  ADD
+                  {tr('Thêm', 'ADD')}
                 </Button>
               </Box>
 

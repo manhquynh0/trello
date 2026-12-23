@@ -4,8 +4,11 @@ import Avatar from '@mui/material/Avatar'
 import Tooltip from '@mui/material/Tooltip'
 import Popover from '@mui/material/Popover'
 import { usePopover } from '~/customHooks/usePopover'
+import { useLanguage } from '~/i18n'
 
 function BoardUserGroup({ boardUsers = [], limit = 8 }) {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   /**
    * Xử lý Popover để ẩn hoặc hiện toàn bộ user trên một cái popup, tương tự docs để tham khảo ở đây:
    * https://mui.com/material-ui/react-popover/
@@ -33,7 +36,7 @@ function BoardUserGroup({ boardUsers = [], limit = 8 }) {
 
       {/* Nếu số lượng users nhiều hơn limit thì hiện thêm +number */}
       {boardUsers.length > limit &&
-        <Tooltip title="Show more">
+        <Tooltip title={tr('Xem thêm', 'Show more')}>
           <Box
             aria-describedby={popoverId}
             onClick={handleTogglePopover}

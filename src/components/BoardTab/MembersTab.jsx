@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+﻿import React, { useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -26,7 +26,8 @@ import Dialog from '@mui/material/Dialog'
 import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
-import { toast } from 'react-toastify'
+import { appToast as toast } from '~/utils/toast'
+import { useLanguage } from '~/i18n'
 
 const initialMembers = [
   { id: 1, name: 'Quỳnh Mạnh', email: 'quynh.manh@qllo.com', role: 'Owner', joined: 'Jan 5, 2024', status: 'Active', avatar: 'https://i.pravatar.cc/150?img=11' },
@@ -45,6 +46,8 @@ const getRoleDotColor = (role) => {
 }
 
 const MembersTab = () => {
+  const { lang } = useLanguage()
+  const tr = (vi, en) => (lang === 'en' ? en : vi)
   const [members, setMembers] = useState(initialMembers)
   const [searchTerm, setSearchTerm] = useState('')
   const [roleFilter, setRoleFilter] = useState('All')
@@ -64,13 +67,31 @@ const MembersTab = () => {
     setSelectedMember(null)
   }
 
+  const getRoleLabel = (role) => {
+    switch (role) {
+    case 'Owner': return tr('Chủ sở hữu', 'Owner')
+    case 'Admin': return tr('Quản trị viên', 'Admin')
+    case 'Member': return tr('Thành viên', 'Member')
+    case 'Viewer': return tr('Người xem', 'Viewer')
+    default: return role
+    }
+  }
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+    case 'Active': return tr('Đang hoạt động', 'Active')
+    case 'Invited': return tr('Đã mời', 'Invited')
+    default: return status
+    }
+  }
+
   const handleRemoveMember = () => {
     if (selectedMember) {
       if (selectedMember.role === 'Owner') {
-        toast.error('Không thể xóa Workspace Owner!')
+        toast.error(tr('Không thể xóa Workspace Owner!', 'Cannot remove Workspace Owner!'))
       } else {
         setMembers(prev => prev.filter(m => m.id !== selectedMember.id))
-        toast.success(`Đã xóa ${selectedMember.name} khỏi workspace`)
+        toast.success(tr(`Đã xóa ${selectedMember.name} khỏi workspace`, `Removed ${selectedMember.name} from workspace`))
       }
     }
     handleMenuClose()
@@ -78,7 +99,7 @@ const MembersTab = () => {
 
   const handleInviteSubmit = () => {
     if (!inviteEmail.trim()) {
-      toast.error('Vui lòng nhập Email!')
+      toast.error(tr('Vui lòng nhập Email!', 'Please enter an email!'))
       return
     }
     const newMember = {
@@ -86,12 +107,12 @@ const MembersTab = () => {
       name: inviteEmail.split('@')[0],
       email: inviteEmail,
       role: inviteRole,
-      joined: 'Just now',
+      joined: tr('Vừa xong', 'Just now'),
       status: 'Invited',
       avatar: `https://i.pravatar.cc/150?u=${inviteEmail}`
     }
     setMembers(prev => [newMember, ...prev])
-    toast.success(`Đã gửi lời mời tới ${inviteEmail}`)
+    toast.success(tr(`Đã gửi lời mời tới ${inviteEmail}`, `Sent invitation to ${inviteEmail}`))
     setOpenInviteModal(false)
     setInviteEmail('')
   }
@@ -109,10 +130,10 @@ const MembersTab = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700, marginBottom: 0.5 }}>
-            Members
+            {tr('Thành viên', 'Members')}
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            Manage members in your workspace and assign roles
+            {tr('Quản lý thành viên trong không gian làm việc và phân quyền', 'Manage members in your workspace and assign roles')}
           </Typography>
         </Box>
         {/* <Button
@@ -134,7 +155,7 @@ const MembersTab = () => {
       {/* Filter and Search Bar */}
       <Box sx={{ display: 'flex', gap: 2, marginBottom: 3, flexWrap: 'wrap' }}>
         <TextField
-          placeholder="Search members by name or email..."
+          placeholder={tr('Tìm thành viên theo tên hoặc email...', 'Search members by name or email...')}
           size="small"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -161,11 +182,11 @@ const MembersTab = () => {
             onChange={(e) => setRoleFilter(e.target.value)}
             sx={{ borderRadius: '999px', bgcolor: (theme) => theme.palette.obsidian.soft }}
           >
-            <MenuItem value="All">All Roles</MenuItem>
-            <MenuItem value="Owner">Owner</MenuItem>
-            <MenuItem value="Admin">Admin</MenuItem>
-            <MenuItem value="Member">Member</MenuItem>
-            <MenuItem value="Viewer">Viewer</MenuItem>
+            <MenuItem value="All">{tr('Tất cả vai trò', 'All Roles')}</MenuItem>
+            <MenuItem value="Owner">{getRoleLabel('Owner')}</MenuItem>
+            <MenuItem value="Admin">{getRoleLabel('Admin')}</MenuItem>
+            <MenuItem value="Member">{getRoleLabel('Member')}</MenuItem>
+            <MenuItem value="Viewer">{getRoleLabel('Viewer')}</MenuItem>
           </Select>
         </FormControl>
       </Box>
@@ -185,19 +206,19 @@ const MembersTab = () => {
         <Table sx={{ minWidth: 650 }}>
           <TableHead sx={{ backgroundColor: (theme) => theme.palette.obsidian.soft }}>
             <TableRow>
-              <TableCell sx={{ fontWeight: 600 }}>Member</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Role</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Joined Date</TableCell>
-              <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-              <TableCell align="right" sx={{ fontWeight: 600 }}>Actions</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Thành viên', 'Member')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Email', 'Email')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Vai trò', 'Role')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Ngày tham gia', 'Joined Date')}</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>{tr('Trạng thái', 'Status')}</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 600 }}>{tr('Hành động', 'Actions')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {filteredMembers.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                  Không tìm thấy thành viên nào
+                  {tr('Không tìm thấy thành viên nào', 'No members found')}
                 </TableCell>
               </TableRow>
             ) : (
@@ -219,7 +240,7 @@ const MembersTab = () => {
                     <TableCell>
                       <Chip
                         icon={<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: roleDotColor, ml: '10px !important' }} />}
-                        label={member.role}
+                        label={getRoleLabel(member.role)}
                         size="small"
                         sx={{
                           bgcolor: (theme) => theme.palette.obsidian.chip,
@@ -246,7 +267,7 @@ const MembersTab = () => {
                             }}
                           />
                         }
-                        label={member.status}
+                        label={getStatusLabel(member.status)}
                         size="small"
                         sx={{
                           bgcolor: (theme) => theme.palette.obsidian.chip,
@@ -276,11 +297,11 @@ const MembersTab = () => {
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
       >
-        <MenuItem onClick={() => { toast.info('Tính năng đổi vai trò đang phát triển'); handleMenuClose() }}>
-          Change Role
+        <MenuItem onClick={() => { toast.info(tr('Tính năng đổi vai trò đang phát triển', 'Change role feature is under development')); handleMenuClose() }}>
+          {tr('Đổi vai trò', 'Change Role')}
         </MenuItem>
         <MenuItem onClick={handleRemoveMember} sx={{ color: 'error.main' }}>
-          Remove Member
+          {tr('Xóa thành viên', 'Remove Member')}
         </MenuItem>
       </Menu>
 
@@ -291,11 +312,11 @@ const MembersTab = () => {
 
       {/* Invite Member Modal */}
       <Dialog open={openInviteModal} onClose={() => setOpenInviteModal(false)} maxWidth="xs" fullWidth>
-        <DialogTitle sx={{ fontWeight: 700 }}>Invite Member to Workspace</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 700 }}>{tr('Mời thành viên vào Workspace', 'Invite Member to Workspace')}</DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, pt: 1 }}>
             <TextField
-              label="Email Address"
+              label={tr('Địa chỉ Email', 'Email Address')}
               fullWidth
               variant="outlined"
               size="small"
@@ -304,24 +325,24 @@ const MembersTab = () => {
               placeholder="user@example.com"
             />
             <FormControl fullWidth size="small">
-              <Typography variant="caption" sx={{ mb: 0.5, color: 'text.secondary' }}>Role</Typography>
+              <Typography variant="caption" sx={{ mb: 0.5, color: 'text.secondary' }}>{tr('Vai trò', 'Role')}</Typography>
               <Select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value)}
               >
-                <MenuItem value="Admin">Admin</MenuItem>
-                <MenuItem value="Member">Member</MenuItem>
-                <MenuItem value="Viewer">Viewer</MenuItem>
+                <MenuItem value="Admin">{getRoleLabel('Admin')}</MenuItem>
+                <MenuItem value="Member">{getRoleLabel('Member')}</MenuItem>
+                <MenuItem value="Viewer">{getRoleLabel('Viewer')}</MenuItem>
               </Select>
             </FormControl>
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={() => setOpenInviteModal(false)} variant="outlined" size="small">
-            Cancel
+            {tr('Hủy', 'Cancel')}
           </Button>
           <Button onClick={handleInviteSubmit} variant="contained" color="primary" size="small">
-            Send Invitation
+            {tr('Gửi lời mời', 'Send Invitation')}
           </Button>
         </DialogActions>
       </Dialog>
