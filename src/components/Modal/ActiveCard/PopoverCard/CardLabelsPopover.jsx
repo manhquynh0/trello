@@ -8,6 +8,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import SearchIcon from '@mui/icons-material/Search'
 import Button from '@mui/material/Button'
 import CheckIcon from '@mui/icons-material/Check'
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined'
 import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 import CircularProgress from '@mui/material/CircularProgress'
 import { createSearchParams } from 'react-router-dom'
@@ -108,18 +109,28 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
       anchorEl={anchorEl}
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      sx={{ '& .MuiPaper-root': { backgroundColor: '#111827', color: 'white', borderRadius: '12px', width: '360px', border: '1px solid #374151' } }}
+      sx={{
+        '& .MuiPaper-root': {
+          backgroundColor: 'obsidian.card',
+          color: 'text.primary',
+          borderRadius: '18px',
+          width: '360px',
+          maxWidth: 'calc(100vw - 24px)',
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: (theme) => theme.palette.obsidian.shadowModal
+        }
+      }}
     >
       <Box sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1 }}>
-            <span style={{ transform: 'rotate(45deg)', display: 'inline-block' }}>🏷️</span> Labels
+          <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
+            <LocalOfferOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Labels
           </Typography>
-          <IconButton size="small" onClick={onClose} sx={{ color: '#9CA3AF' }}>
+          <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
-        <Typography sx={{ color: '#9CA3AF', fontSize: '14px', mb: 2 }}>
+        <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 2 }}>
           Sử dụng nhãn để phân loại và ưu tiên công việc của bạn.
         </Typography>
 
@@ -132,22 +143,21 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
           sx={{
             mb: 2,
             '& .MuiOutlinedInput-root': {
-              backgroundColor: '#1F2937', color: 'white',
-              '& fieldset': { borderColor: '#374151' },
-              '&:hover fieldset': { borderColor: '#4B5563' },
-              '&.Mui-focused fieldset': { borderColor: '#3B82F6' }
+              backgroundColor: 'obsidian.soft',
+              color: 'text.primary',
+              borderRadius: '12px'
             },
-            '& .MuiInputBase-input::placeholder': { color: '#6B7280', opacity: 1 }
+            '& .MuiInputBase-input::placeholder': { color: 'text.disabled', opacity: 1 }
           }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: '#6B7280' }} fontSize="small" />
+                <SearchIcon sx={{ color: 'text.secondary' }} fontSize="small" />
               </InputAdornment>
             ),
             endAdornment: (
               <InputAdornment position="end">
-                {loading ? <CircularProgress sx={{ color: '#6B7280' }} size={20} /> : null}
+                {loading ? <CircularProgress sx={{ color: 'text.secondary' }} size={20} /> : null}
               </InputAdornment>
             )
           }}
@@ -156,27 +166,32 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 3 }}>
           {listLabels?.map((label) => (
             <Box key={label._id} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box sx={{ flex: 1, backgroundColor: '#1F2937', display: 'flex', alignItems: 'center', padding: '6px 12px', borderRadius: '6px' }}>
-                <Box sx={{ width: '32px', height: '16px', borderRadius: '4px', backgroundColor: label.color, mr: 2 }} />
+              <Box sx={{
+                flex: 1,
+                backgroundColor: 'obsidian.soft',
+                border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                display: 'flex',
+                alignItems: 'center',
+                padding: '6px 12px',
+                borderRadius: '12px'
+              }}>
+                <Box sx={{ width: '28px', height: '14px', borderRadius: '999px', backgroundColor: label.color, mr: 2 }} />
                 <ToggleFocusInput sx={{ fontSize: '14px', flex: 1 }} value={label.name} onChangedValue={(newName) => onUpdateLabelName(label._id, newName)} />
 
                 <Button
                   onClick={() => onActiveLabel(label)}
                   sx={{
                     minWidth: 'fit-content',
-                    p: '6px 12px',
-                    color: 'white',
-                    textTransform: 'none',
-                    fontSize: 'small',
+                    px: 1.5,
+                    py: 0.5,
+                    borderRadius: '999px',
+                    fontSize: '12px',
                     fontWeight: 600,
-                    backgroundColor: label.isActive
-                      ? '#EF4444'
-                      : '#0EA5E9',
-
+                    backgroundColor: label.isActive ? 'error.main' : 'primary.main',
+                    color: label.isActive ? 'error.contrastText' : 'primary.contrastText',
                     '&:hover': {
-                      backgroundColor: label.isActive
-                        ? '#DC2626'
-                        : '#0284C7'
+                      backgroundColor: label.isActive ? 'error.main' : 'primary.main',
+                      opacity: 0.88
                     }
                   }}
                 >
@@ -189,7 +204,7 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
           ))}
         </Box>
 
-        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1 }}>Tạo nhãn mới</Typography>
+        <Typography sx={{ fontSize: '14px', fontWeight: 600, mb: 1, color: 'text.primary' }}>Tạo nhãn mới</Typography>
         <TextField
           fullWidth
           value={labelName}
@@ -200,12 +215,11 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
           sx={{
             mb: 2,
             '& .MuiOutlinedInput-root': {
-              backgroundColor: '#1F2937', color: 'white',
-              '& fieldset': { borderColor: '#374151' },
-              '&:hover fieldset': { borderColor: '#4B5563' },
-              '&.Mui-focused fieldset': { borderColor: '#3B82F6' }
+              backgroundColor: 'obsidian.soft',
+              color: 'text.primary',
+              borderRadius: '12px'
             },
-            '& .MuiInputBase-input::placeholder': { color: '#6B7280', opacity: 1 }
+            '& .MuiInputBase-input::placeholder': { color: 'text.disabled', opacity: 1 }
           }}
         />
 
@@ -217,19 +231,15 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
               sx={{
                 width: '30px',
                 height: '30px',
-                borderRadius: '6px',
+                borderRadius: '999px',
                 backgroundColor: color,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-
-                // màu đang được chọn
-                border: selectedColor === color
-                  ? '2px solid white'
-                  : '2px solid transparent',
-
-                // hiệu ứng hover
+                outline: (theme) => selectedColor === color ? `2px solid ${theme.palette.text.primary}` : '2px solid transparent',
+                outlineOffset: '2px',
+                transition: 'transform 0.15s ease',
                 '&:hover': {
                   transform: 'scale(1.1)'
                 }
@@ -248,7 +258,7 @@ function CardLabelsPopover({ card, anchorEl, isOpen, onClose }) {
         </Box>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button variant="contained" onClick={onHandleAddLabel} sx={{ backgroundColor: '#0EA5E9', textTransform: 'none', fontWeight: 600, '&:hover': { backgroundColor: '#0284C7' } }}>
+          <Button variant="contained" onClick={onHandleAddLabel} sx={{ px: 3, fontWeight: 600 }}>
             Thêm
           </Button>
         </Box>

@@ -73,6 +73,17 @@ function AutoCompleteSearchBoard() {
     <Autocomplete
       sx={{ width: 220 }}
       id="asynchronous-search-board"
+      componentsProps={{
+        paper: {
+          sx: {
+            mt: 1,
+            borderRadius: '16px',
+            backgroundColor: (theme) => theme.palette.obsidian.card,
+            border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+            boxShadow: (theme) => theme.palette.obsidian.shadowModal
+          }
+        }
+      }}
       // Cái text này hiện ra khi boards là null hoặc sau khi đã fetch boards nhưng rỗng - không có kết quả
       noOptionsText={!boards ? 'Type to search board...' : 'No board found!'}
 
@@ -110,28 +121,29 @@ function AutoCompleteSearchBoard() {
           InputProps={{
             ...params.InputProps,
             startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#526782' }} />
+              <InputAdornment position="start" sx={{ pl: 0.5 }}>
+                <SearchIcon sx={{ color: 'text.secondary', fontSize: '1.1rem' }} />
               </InputAdornment>
             ),
             endAdornment: (
               <>
-                {loading ? <CircularProgress sx={{ color: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#2563EB' }} size={20} /> : null}
+                {loading ? <CircularProgress sx={{ color: 'text.secondary' }} size={18} /> : null}
                 {params.InputProps.endAdornment}
               </>
             )
           }}
           sx={{
-            '& label': { color: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#526782' },
-            '& input': { color: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#172B4D' },
-            '& label.Mui-focused': { color: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#2563EB' },
+            '& label': { color: 'text.secondary', fontSize: '0.85rem' },
+            '& input': { color: 'text.primary', fontSize: '0.875rem' },
+            '& label.Mui-focused': { color: 'text.primary' },
             '& .MuiOutlinedInput-root': {
-              backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'transparent' : '#F8FAFD',
-              '& fieldset': { borderColor: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#C9D8EC' },
-              '&:hover fieldset': { borderColor: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#7FA7E5' },
-              '&.Mui-focused fieldset': { borderColor: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#2563EB' }
+              borderRadius: '999px',
+              backgroundColor: (theme) => theme.palette.obsidian.soft,
+              '& fieldset': { borderColor: (theme) => theme.palette.obsidian.border },
+              '&:hover fieldset': { borderColor: (theme) => theme.palette.obsidian.borderStrong },
+              '&.Mui-focused fieldset': { borderColor: 'text.primary', borderWidth: '1px' }
             },
-            '.MuiSvgIcon-root': { color: (theme) => theme.palette.mode === 'dark' ? '#FFFFFF' : '#526782' }
+            '& .MuiSvgIcon-root': { color: 'text.secondary' }
           }}
         />
       )}

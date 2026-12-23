@@ -43,7 +43,13 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMember }) {
       {FE_CardMembers?.map((user, index) =>
         <Tooltip title={user?.displayName} key={index}>
           <Avatar
-            sx={{ width: 38, height: 38, cursor: 'pointer', border: '2px solid #2D568E', boxShadow: '0 3px 10px rgba(0, 8, 28, 0.35)' }}
+            sx={{
+              width: 38,
+              height: 38,
+              cursor: 'pointer',
+              border: (theme) => `1.5px solid ${theme.palette.obsidian.card}`,
+              boxShadow: (theme) => theme.palette.obsidian.shadowCard
+            }}
             alt={user?.displayName}
             src={user?.avatar}
           />
@@ -64,13 +70,13 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMember }) {
             justifyContent: 'center',
             fontSize: '14px',
             fontWeight: '600',
-            borderRadius: '50%',
-            color: (theme) => theme.palette.mode === 'dark' ? '#B9D0FF' : '#172b4d',
-            border: '1px solid #315B98',
-            bgcolor: (theme) => theme.palette.mode === 'dark' ? '#173564' : theme.palette.grey[200],
+            borderRadius: '999px',
+            color: 'text.secondary',
+            border: (theme) => `1px solid ${theme.palette.obsidian.borderStrong}`,
+            bgcolor: 'obsidian.card',
             '&:hover': {
-              color: (theme) => theme.palette.mode === 'dark' ? '#000000de' : '#0c66e4',
-              bgcolor: (theme) => theme.palette.mode === 'dark' ? '#245193' : '#e9f2ff'
+              color: 'text.primary',
+              bgcolor: 'obsidian.chipHover'
             }
           }}
         >
@@ -103,7 +109,7 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMember }) {
                 overlap="rectangular"
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                 onClick={() => handleUpdateCardMember(user)}
-                badgeContent={cardMemberIds.includes(user._id) ? <CheckCircleIcon fontSize="small" sx={{ color: '#27ae60' }} /> : null}
+                badgeContent={cardMemberIds.includes(user._id) ? <CheckCircleIcon fontSize="small" sx={{ color: 'success.main', bgcolor: 'obsidian.card', borderRadius: '50%' }} /> : null}
               >
                 <Avatar
                   sx={{ width: 34, height: 34 }}

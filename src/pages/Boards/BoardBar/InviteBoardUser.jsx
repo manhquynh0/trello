@@ -50,13 +50,14 @@ function InviteBoardUser({ boardId }) {
           <Button
             aria-describedby={popoverId}
             onClick={handleTogglePopover}
-            variant="outlined"
+            variant="contained"
+            color="primary"
+            size="small"
             startIcon={<PersonAddIcon />}
             sx={{
-              backgroundColor: '#16A34A', // màu mặc định khi chưa hover
-              '&:hover': {
-                backgroundColor: '#22C55E'// sáng hơn khi hover
-              }
+              borderRadius: '999px',
+              px: 2,
+              py: 0.75
             }}
           >
             Invite
@@ -75,11 +76,12 @@ function InviteBoardUser({ boardId }) {
       >
         <form onSubmit={handleSubmit(submitInviteUserToBoard)} style={{ width: '320px' }}>
           <Box sx={{ p: '15px 20px 20px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Typography variant="span" sx={{ fontWeight: 'bold', fontSize: '16px' }}>Invite User To This Board!</Typography>
+            <Typography variant="span" sx={{ fontWeight: 600, fontSize: '16px', color: 'text.primary' }}>Invite User To This Board!</Typography>
             <Box>
               <TextField
                 autoFocus
                 fullWidth
+                size="small"
                 label="Enter email to invite..."
                 type="text"
                 variant="outlined"
@@ -98,11 +100,11 @@ function InviteBoardUser({ boardId }) {
                 className="interceptor-loading"
                 type="submit"
                 variant="contained"
+                color="primary"
+                size="small"
                 sx={{
-                  backgroundColor: '#16A34A', // màu mặc định khi chưa hover
-                  '&:hover': {
-                    backgroundColor: '#22C55E'// sáng hơn khi hover
-                  }
+                  borderRadius: '999px',
+                  px: 2.5
                 }}
               >
                 Invite

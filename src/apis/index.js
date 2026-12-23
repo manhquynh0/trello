@@ -7,6 +7,19 @@ export {
 export { updateCardDetaislApi, createdNewCardAPI, archiveCardApi } from './cardApi'
 export { deleteColumnApi, updateColumnDetaislApi, createdNewColumnAPI } from './columnApi'
 export { createdAttachmentApi, deleteAttachmentApi } from './attachmemtApi'
-export { createChecklist, createChecklistItem } from './checklistApi'
+export {
+  createChecklist,
+  updateChecklist,
+  deleteChecklist,
+  createChecklistItem,
+  updateChecklistItem,
+  deleteChecklistItem
+} from './checklistApi'
+export {
+  fetchBoardAutomationsApi,
+  createBoardAutomationApi,
+  updateBoardAutomationApi,
+  deleteBoardAutomationApi
+} from './automationApi'
 export { createdLabelApi, activeLabelApi, deleteLabelApi, fetchLabelsApi } from './labelAPI'
 export { forgotPasswordApi, registerAPI, verifyAccountApi, refreshTokenApi } from './userApi'

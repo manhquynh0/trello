@@ -36,13 +36,11 @@ const initialMembers = [
   { id: 5, name: 'Khoa Đỗ', email: 'khoa.do@qllo.com', role: 'Viewer', joined: 'Apr 2, 2024', status: 'Invited', avatar: 'https://i.pravatar.cc/150?img=60' }
 ]
 
-const getRoleColor = (role) => {
+const getRoleDotColor = (role) => {
   switch (role) {
-    case 'Owner': return { bg: 'rgba(236, 72, 153, 0.15)', color: '#ec4899' }
-    case 'Admin': return { bg: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }
-    case 'Member': return { bg: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }
-    case 'Viewer': return { bg: 'rgba(156, 163, 175, 0.15)', color: '#9ca3af' }
-    default: return { bg: 'rgba(156, 163, 175, 0.15)', color: '#9ca3af' }
+  case 'Owner': return 'text.primary'
+  case 'Admin': return 'text.secondary'
+  default: return 'text.disabled'
   }
 }
 
@@ -119,16 +117,14 @@ const MembersTab = () => {
         </Box>
         {/* <Button
           variant="contained"
+          color="primary"
           startIcon={<PersonAddIcon />}
           onClick={() => setOpenInviteModal(true)}
           sx={{
-            borderRadius: 2,
-            textTransform: 'none',
-            fontWeight: 600,
+            borderRadius: '999px',
+            fontWeight: 500,
             px: 3,
-            py: 1.2,
-            background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-            boxShadow: '0 4px 14px rgba(99, 102, 241, 0.4)'
+            py: 1
           }}
         >
           Invite Member
@@ -144,18 +140,26 @@ const MembersTab = () => {
           onChange={(e) => setSearchTerm(e.target.value)}
           InputProps={{
             startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: 'text.secondary' }} />
+              <InputAdornment position="start" sx={{ pl: 0.5 }}>
+                <SearchIcon sx={{ color: 'text.secondary', fontSize: '1.1rem' }} />
               </InputAdornment>
             )
           }}
-          sx={{ minWidth: 320, flex: 1 }}
+          sx={{
+            minWidth: 320,
+            flex: 1,
+            '& .MuiOutlinedInput-root': {
+              borderRadius: '999px',
+              bgcolor: (theme) => theme.palette.obsidian.soft
+            }
+          }}
         />
 
         <FormControl size="small" sx={{ minWidth: 160 }}>
           <Select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
+            sx={{ borderRadius: '999px', bgcolor: (theme) => theme.palette.obsidian.soft }}
           >
             <MenuItem value="All">All Roles</MenuItem>
             <MenuItem value="Owner">Owner</MenuItem>
@@ -167,9 +171,19 @@ const MembersTab = () => {
       </Box>
 
       {/* Members Table */}
-      <TableContainer component={Paper} sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: '16px',
+          bgcolor: (theme) => theme.palette.obsidian.card,
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: (theme) => theme.palette.obsidian.shadowCard,
+          overflow: 'hidden'
+        }}
+      >
         <Table sx={{ minWidth: 650 }}>
-          <TableHead sx={{ backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' }}>
+          <TableHead sx={{ backgroundColor: (theme) => theme.palette.obsidian.soft }}>
             <TableRow>
               <TableCell sx={{ fontWeight: 600 }}>Member</TableCell>
               <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
@@ -188,12 +202,12 @@ const MembersTab = () => {
               </TableRow>
             ) : (
               filteredMembers.map((member) => {
-                const roleStyle = getRoleColor(member.role)
+                const roleDotColor = getRoleDotColor(member.role)
                 return (
                   <TableRow key={member.id} hover sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
                     <TableCell>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Avatar src={member.avatar} alt={member.name} sx={{ width: 38, height: 38 }} />
+                        <Avatar src={member.avatar} alt={member.name} sx={{ width: 36, height: 36 }} />
                         <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                           {member.name}
                         </Typography>
@@ -204,13 +218,15 @@ const MembersTab = () => {
                     </TableCell>
                     <TableCell>
                       <Chip
+                        icon={<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: roleDotColor, ml: '10px !important' }} />}
                         label={member.role}
                         size="small"
                         sx={{
-                          backgroundColor: roleStyle.bg,
-                          color: roleStyle.color,
-                          fontWeight: 600,
-                          borderRadius: '8px'
+                          bgcolor: (theme) => theme.palette.obsidian.chip,
+                          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                          color: 'text.primary',
+                          fontWeight: 500,
+                          borderRadius: '999px'
                         }}
                       />
                     </TableCell>
@@ -219,11 +235,26 @@ const MembersTab = () => {
                     </TableCell>
                     <TableCell>
                       <Chip
+                        icon={
+                          <Box
+                            sx={{
+                              width: 6,
+                              height: 6,
+                              borderRadius: '50%',
+                              bgcolor: member.status === 'Active' ? 'success.main' : 'warning.main',
+                              ml: '10px !important'
+                            }}
+                          />
+                        }
                         label={member.status}
                         size="small"
-                        variant={member.status === 'Active' ? 'filled' : 'outlined'}
-                        color={member.status === 'Active' ? 'success' : 'warning'}
-                        sx={{ borderRadius: '8px', fontWeight: 500 }}
+                        sx={{
+                          bgcolor: (theme) => theme.palette.obsidian.chip,
+                          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                          color: 'text.primary',
+                          borderRadius: '999px',
+                          fontWeight: 500
+                        }}
                       />
                     </TableCell>
                     <TableCell align="right">
@@ -285,11 +316,11 @@ const MembersTab = () => {
             </FormControl>
           </Box>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setOpenInviteModal(false)} color="inherit">
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setOpenInviteModal(false)} variant="outlined" size="small">
             Cancel
           </Button>
-          <Button onClick={handleInviteSubmit} variant="contained" color="primary">
+          <Button onClick={handleInviteSubmit} variant="contained" color="primary" size="small">
             Send Invitation
           </Button>
         </DialogActions>

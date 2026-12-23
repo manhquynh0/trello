@@ -39,13 +39,6 @@ const LoginForm = () => {
       dispatch(loginUserApi({ email, password })),
       {
         pending: 'Logging in...'
-      },
-      {
-        style: {
-          borderRadius: '12px',
-          background: '#1e293b',
-          color: '#fff'
-        }
       }
     ).then((res) => {
       if (!res.error) {
@@ -69,43 +62,42 @@ const LoginForm = () => {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-
             p: 0
           }}
         >
           <Paper
-            elevation={8}
+            elevation={0}
             sx={{
               width: '100%',
               maxWidth: 'none',
               p: { xs: 3, sm: 4.5 },
-              borderRadius: '18px',
+              borderRadius: '24px',
               overflow: 'hidden',
-              bgcolor: '#0B2045',
-              color: '#F4F7FF',
-              border: '1px solid rgba(99, 148, 240, .40)',
-              boxShadow: '0 24px 70px rgba(0, 5, 28, .45)'
+              bgcolor: 'obsidian.card',
+              color: 'text.primary',
+              border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+              boxShadow: (theme) => theme.palette.obsidian.shadowModal
             }}
           >
-            <Box sx={{ pb: 2.5, color: '#F4F7FF' }}>
-              <Typography variant='h4' component='h1' sx={{ fontWeight: 800 }}>
+            <Box sx={{ pb: 2.5 }}>
+              <Typography variant='h4' component='h1' sx={{ fontWeight: 700 }}>
                 Đăng nhập
               </Typography>
-              <Typography variant='body2' sx={{ mt: 1, color: '#B8C9F2' }}>
+              <Typography variant='body2' sx={{ mt: 1, color: 'text.secondary' }}>
                 Nhập thông tin để truy cập tài khoản của bạn.
               </Typography>
               {registeredEmail && <Alert
                 severity="info"
-                variant="filled"
+                variant="outlined"
                 sx={{
-                  mt: 1,
-                  mb: 1,
-                  borderRadius: 2,
-                  bgcolor: 'rgba(33, 150, 243, 0.18)',
-                  color: '#E3F2FD',
-                  border: '1px solid rgba(33,150,243,.4)',
+                  mt: 2,
+                  mb: 0.5,
+                  borderRadius: '14px',
+                  bgcolor: 'obsidian.soft',
+                  color: 'text.primary',
+                  borderColor: 'obsidian.borderStrong',
                   '& .MuiAlert-icon': {
-                    color: 'yellow'
+                    color: 'text.primary'
                   },
                   '& .MuiAlert-message': {
                     fontWeight: 500
@@ -117,16 +109,16 @@ const LoginForm = () => {
               </Alert>}
               {verifiedEmail && <Alert
                 severity="success"
-                variant="filled"
+                variant="outlined"
                 sx={{
-                  mt: 1,
-                  mb: 1,
-                  borderRadius: 2,
-                  bgcolor: 'rgba(76, 175, 80, 0.18)',
-                  color: '#E8F5E9',
-                  border: '1px solid rgba(76,175,80,.4)',
+                  mt: 2,
+                  mb: 0.5,
+                  borderRadius: '14px',
+                  bgcolor: 'obsidian.soft',
+                  color: 'text.primary',
+                  borderColor: 'obsidian.borderStrong',
                   '& .MuiAlert-icon': {
-                    color: '#66BB6A'
+                    color: 'success.main'
                   },
                   '& .MuiAlert-message': {
                     fontWeight: 500
@@ -160,21 +152,25 @@ const LoginForm = () => {
                 InputLabelProps={{
                   shrink: true,
                   sx: {
-                    color: 'black',
+                    color: 'text.secondary',
                     '&.Mui-focused': {
-                      color: '#90caf9'
+                      color: 'text.primary'
                     }
                   }
                 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position='start'>
-                      <EmailIcon />
+                      <EmailIcon sx={{ color: 'text.secondary' }} />
                     </InputAdornment>
                   )
                 }}
-                sx={{ '& .MuiInputLabel-root': { color: '#AFC2EA' }, '& .MuiInputBase-input': { color: '#F4F7FF' }, '& .MuiOutlinedInput-root': { borderRadius: '10px', bgcolor: '#0E2A59', '& fieldset': { borderColor: '#315B98' } } }}
-
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '12px',
+                    bgcolor: 'obsidian.soft'
+                  }
+                }}
               />
               <FieldErrorAlert errors={errors} fieldName='email' />
               <TextField
@@ -194,16 +190,16 @@ const LoginForm = () => {
                 InputLabelProps={{
                   shrink: true,
                   sx: {
-                    color: 'black',
+                    color: 'text.secondary',
                     '&.Mui-focused': {
-                      color: '#90caf9'
+                      color: 'text.primary'
                     }
                   }
                 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position='start'>
-                      <LockIcon />
+                      <LockIcon sx={{ color: 'text.secondary' }} />
                     </InputAdornment>
                   ),
                   endAdornment: (
@@ -214,14 +210,34 @@ const LoginForm = () => {
                     </InputAdornment>
                   )
                 }}
-                sx={{ mt: 2, '& .MuiInputLabel-root': { color: '#AFC2EA' }, '& .MuiInputBase-input': { color: '#F4F7FF' }, '& .MuiOutlinedInput-root': { borderRadius: '10px', bgcolor: '#0E2A59', '& fieldset': { borderColor: '#315B98' } } }}
-
+                sx={{
+                  mt: 2,
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '12px',
+                    bgcolor: 'obsidian.soft'
+                  }
+                }}
               />
 
               <FieldErrorAlert errors={errors} fieldName='password' />
 
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
-                <Link to='/forgotPassword' style={{ color: '#B9AFFF', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>Quên mật khẩu?</Link>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1.25 }}>
+                <Typography
+                  component={Link}
+                  to='/forgotPassword'
+                  sx={{
+                    color: 'text.secondary',
+                    fontSize: '0.8125rem',
+                    fontWeight: 500,
+                    textDecoration: 'none',
+                    '&:hover': {
+                      color: 'text.primary',
+                      textDecoration: 'underline'
+                    }
+                  }}
+                >
+                  Quên mật khẩu?
+                </Typography>
               </Box>
 
               <Button
@@ -230,28 +246,54 @@ const LoginForm = () => {
                 variant='contained'
                 color='primary'
                 size='large'
-                sx={{ mt: 3, py: 1, borderRadius: '10px', fontWeight: 800, background: 'linear-gradient(90deg, #7259FF, #397BFF)' }}
+                sx={{ mt: 3, py: 1.25, borderRadius: '999px', fontWeight: 600 }}
                 type='submit'
               >
                 Đăng nhập
               </Button>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, my: 2.5 }}>
-                <Divider sx={{ flex: 1, borderColor: '#244879' }} />
-                <Typography sx={{ color: '#91A7D7', fontSize: 12 }}>Hoặc</Typography>
-                <Divider sx={{ flex: 1, borderColor: '#244879' }} />
+                <Divider sx={{ flex: 1, borderColor: 'divider' }} />
+                <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>Hoặc</Typography>
+                <Divider sx={{ flex: 1, borderColor: 'divider' }} />
               </Box>
-              <Button type="button" fullWidth variant="outlined" startIcon={<GoogleIcon />}
-                sx={{ py: 1.1, borderRadius: '10px', color: '#F4F7FF', borderColor: '#315B98', fontWeight: 700, textTransform: 'none', '&:hover': { borderColor: '#5B8DDB', bgcolor: 'rgba(46, 91, 166, .20)' }, '& .MuiButton-startIcon': { color: '#EA4335' } }}>
+              <Button
+                type="button"
+                fullWidth
+                variant="outlined"
+                startIcon={<GoogleIcon />}
+                sx={{
+                  py: 1.15,
+                  borderRadius: '999px',
+                  color: 'text.primary',
+                  borderColor: 'obsidian.borderStrong',
+                  fontWeight: 500,
+                  textTransform: 'none',
+                  '&:hover': {
+                    borderColor: 'text.primary',
+                    bgcolor: 'action.hover'
+                  }
+                }}
+              >
                 Đăng nhập với Google
               </Button>
             </Box>
 
             <Box sx={{ pt: 3, textAlign: 'center' }}>
-              <Typography variant='body2' sx={{ color: '#AFC2EA' }}>
+              <Typography variant='body2' sx={{ color: 'text.secondary' }}>
                 Chưa có tài khoản?{' '}
-                <Link to='/register' style={{ textDecoration: 'none', color: '#1976d2', fontWeight: 500 }}>
+                <Typography
+                  component={Link}
+                  to='/register'
+                  variant='body2'
+                  sx={{
+                    textDecoration: 'none',
+                    color: 'text.primary',
+                    fontWeight: 600,
+                    '&:hover': { textDecoration: 'underline' }
+                  }}
+                >
                   Đăng ký ngay
-                </Link>
+                </Typography>
               </Typography>
             </Box>
           </Paper>

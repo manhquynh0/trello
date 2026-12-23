@@ -57,36 +57,44 @@ const RegisterForm = () => {
           }}
         >
           <Paper
-            elevation={8}
+            elevation={0}
             sx={{
               width: '100%',
               maxWidth: 'none',
               p: { xs: 3, sm: 4.5 },
-              borderRadius: '18px',
+              borderRadius: '24px',
               overflow: 'hidden',
-              bgcolor: '#0B2045',
-              color: '#F4F7FF',
-              border: '1px solid rgba(99, 148, 240, .40)',
-              boxShadow: '0 24px 70px rgba(0, 5, 28, .45)'
+              bgcolor: 'obsidian.card',
+              color: 'text.primary',
+              border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+              boxShadow: (theme) => theme.palette.obsidian.shadowModal
             }}
           >
             <Box
               sx={{
-                pb: 2.5,
-                color: '#F4F7FF'
+                pb: 2.5
               }}
             >
-              <Typography variant="h4" sx={{ fontWeight: 800 }}>
+              <Typography variant="h4" sx={{ fontWeight: 700 }}>
                 Đăng ký
               </Typography>
 
-              <Typography variant="body2" sx={{ mt: 1, color: '#B8C9F2' }}>
+              <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
                 Tạo tài khoản mới để bắt đầu.
               </Typography>
 
             </Box>
 
-            <Box sx={{ '& .MuiInputLabel-root': { color: '#AFC2EA' }, '& .MuiInputBase-input': { color: '#F4F7FF' }, '& .MuiOutlinedInput-root': { borderRadius: '10px', bgcolor: '#0E2A59', '& fieldset': { borderColor: '#315B98' } } }}>
+            <Box
+              sx={{
+                '& .MuiInputLabel-root': { color: 'text.secondary' },
+                '& .MuiInputLabel-root.Mui-focused': { color: 'text.primary' },
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '12px',
+                  bgcolor: 'obsidian.soft'
+                }
+              }}
+            >
 
               <TextField
                 fullWidth
@@ -104,7 +112,7 @@ const RegisterForm = () => {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <EmailIcon />
+                      <EmailIcon sx={{ color: 'text.secondary' }} />
                     </InputAdornment>
                   )
                 }}
@@ -127,7 +135,7 @@ const RegisterForm = () => {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <LockIcon />
+                      <LockIcon sx={{ color: 'text.secondary' }} />
                     </InputAdornment>
                   ),
                   endAdornment: (
@@ -158,7 +166,7 @@ const RegisterForm = () => {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <LockIcon />
+                      <LockIcon sx={{ color: 'text.secondary' }} />
                     </InputAdornment>
                   ),
                   endAdornment: (
@@ -179,7 +187,9 @@ const RegisterForm = () => {
                 fullWidth
                 type="submit"
                 variant="contained"
-                sx={{ mt: 3, py: 1, borderRadius: '10px', fontWeight: 800, background: 'linear-gradient(90deg, #7259FF, #397BFF)' }}
+                color="primary"
+                size="large"
+                sx={{ mt: 3, py: 1.25, borderRadius: '999px', fontWeight: 600 }}
               >
                 Đăng ký
               </Button>
@@ -191,11 +201,21 @@ const RegisterForm = () => {
                 textAlign: 'center'
               }}
             >
-              <Typography variant="body2">
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 Đã có tài khoản?{' '}
-                <Link to='/login' style={{ textDecoration: 'none', color: '#1976d2', fontWeight: 500 }}>
+                <Typography
+                  component={Link}
+                  to='/login'
+                  variant="body2"
+                  sx={{
+                    textDecoration: 'none',
+                    color: 'text.primary',
+                    fontWeight: 600,
+                    '&:hover': { textDecoration: 'underline' }
+                  }}
+                >
                   Đăng nhập ngay
-                </Link>
+                </Typography>
               </Typography>
             </Box>
 

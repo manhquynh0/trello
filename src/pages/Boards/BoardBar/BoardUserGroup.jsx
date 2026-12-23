@@ -38,17 +38,22 @@ function BoardUserGroup({ boardUsers = [], limit = 8 }) {
             aria-describedby={popoverId}
             onClick={handleTogglePopover}
             sx={{
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '14px',
-              fontWeight: '500',
-              borderRadius: '50%',
-              color: 'white',
-              backgroundColor: '#a4b0be'
+              fontSize: '13px',
+              fontWeight: 500,
+              borderRadius: '999px',
+              color: 'text.primary',
+              backgroundColor: (theme) => theme.palette.obsidian.chip,
+              border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+              transition: 'background-color 0.2s ease',
+              '&:hover': {
+                backgroundColor: (theme) => theme.palette.obsidian.chipHover
+              }
             }}
           >
             +{boardUsers.length - limit}

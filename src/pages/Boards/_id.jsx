@@ -38,6 +38,15 @@ function Board() {
   const { boardId } = useParams()
   const [filters, setFilters] = React.useState(EMPTY_FILTERS)
   const [filteredBoard, setFilteredBoard] = React.useState(null)
+  const dragSyncTimerRef = React.useRef(null)
+
+  React.useEffect(() => {
+    return () => {
+      if (dragSyncTimerRef.current) {
+        clearTimeout(dragSyncTimerRef.current)
+      }
+    }
+  }, [])
   React.useEffect(() => {
     // const boardId = '6a6db6b04a357c43f9e82a9f'
     // Call API
@@ -148,6 +157,11 @@ function Board() {
   }
 
   const moveCardBetweenDifferentColumns = async (prevColumnId, nextColumnId, currentCardId, dndOrderedColumns) => {
+    if (dragSyncTimerRef.current) {
+      clearTimeout(dragSyncTimerRef.current)
+      dragSyncTimerRef.current = null
+    }
+
     const dndOrderedColumnsIds = dndOrderedColumns.map(c => c._id)
     const newBoard = { ...board }
     newBoard.columns = dndOrderedColumns
@@ -167,6 +181,11 @@ function Board() {
       nextColumnId,
       nextCardOrderIds: dndOrderedColumns.find(c => c._id === nextColumnId)?.cardOrderIds.filter(id => !id.includes('-placeholder-card'))
     })
+
+    dragSyncTimerRef.current = setTimeout(() => {
+      dispatch(fetchBoardDetailsAPI(boardId))
+      dragSyncTimerRef.current = null
+    }, 800)
   }
   // const deleteColumn = async (columnId) => {
   // }
@@ -177,9 +196,7 @@ function Board() {
   return (
     <Container disableGutters maxWidth={false} sx={{
       height: '100vh',
-      background: (theme) => theme.palette.mode === 'dark'
-        ? 'radial-gradient(circle at 90% 95%, rgba(139, 92, 246, 0.25) 0%, rgba(99, 102, 241, 0.12) 30%, #080b13 70%)'
-        : 'radial-gradient(circle at 90% 95%, #E0EAFE 0%, #F1F5FF 34%, #F7F9FD 74%)',
+      bgcolor: 'background.default',
       overflow: 'hidden'
     }}>
       {card && < ActiveCard />}

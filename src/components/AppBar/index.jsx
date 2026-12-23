@@ -19,22 +19,24 @@ function AppBar() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      backgroundColor: 'background.paper',
-      padding: '10px',
+      height: (theme) => theme.trello.appBarHeight,
+      backgroundColor: (theme) => theme.palette.obsidian.bar,
+      borderBottom: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+      px: 2.5,
       overflowX: 'auto'
     }}>
 
-      <Link to='/' style={{ textDecoration: 'none ' }}>
+      <Link to='/' style={{ textDecoration: 'none' }}>
         <Box sx={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          ml: 4,
-          gap: 0.5,
+          ml: 1.5,
+          gap: 1,
           color: 'text.primary'
         }}>
-          <SvgIcon component={trello} sx={{ color: 'text.primary' }} inheritViewBox />
-          <Typography variant='span' sx={{ display: { xs: 'none', sm: 'block' }, fontSize: '1.2rem', fontWeight: 'bold', color: 'text.primary' }}>QLLO</Typography>
+          <SvgIcon component={trello} sx={{ color: 'text.primary', fontSize: '1.35rem' }} inheritViewBox />
+          <Typography variant='span' sx={{ display: { xs: 'none', sm: 'block' }, fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.02em', color: 'text.primary' }}>QLLO</Typography>
         </Box>
       </Link>
       <Box sx={{

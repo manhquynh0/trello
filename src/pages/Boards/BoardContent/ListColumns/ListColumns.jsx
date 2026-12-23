@@ -58,16 +58,7 @@ function ListColumns({ columns }) {
     // newBoard.columns = newBoard.columns.concat([createdColumn])
     // newBoard.columnOrderIds = newBoard.columnOrderIds.concat([createdColumn._id])
 
-    toast.success('Created Successfully', {
-      style: {
-        borderRadius: '12px',
-        background: '#16A34A',
-        color: '#fff'
-      },
-      icon: () => (
-        <span style={{ color: '#fff', fontSize: '20px' }}>✓</span>
-      )
-    })
+    toast.success('Created Successfully')
     // setBoard(newBoard)
     dispatch(updateCurrentActiveBoard(newBoard))
     toggleOpenNewColumnForm()
@@ -95,58 +86,78 @@ function ListColumns({ columns }) {
         {columns?.map(column => <Column key={column._id} column={column} />)}
         {!openNewColumnForm ?
           <Box onClick={toggleOpenNewColumnForm} sx={{
-            maxWidth: '250px',
-            bgcolor: 'background.paper',
+            minWidth: '272px',
+            maxWidth: '272px',
             height: 'fit-content',
-            borderRadius: '8px',
-            p: '5px',
             flexShrink: 0
           }}>
             {hasPermission(permission.CREATE_COLUMN) && (
               <Button
-
-                startIcon={<QueueIcon sx={{ color: 'inherit' }} />}
-                variant="contained"
+                fullWidth
+                startIcon={<QueueIcon sx={{ color: 'inherit', fontSize: '18px !important' }} />}
+                variant="outlined"
                 sx={{
-                  backgroundColor: '#16A34A', // màu mặc định khi chưa hover
+                  justifyContent: 'flex-start',
+                  py: 1.35,
+                  px: 2,
+                  borderRadius: '22px',
+                  bgcolor: 'obsidian.column',
+                  borderColor: 'obsidian.border',
+                  color: 'text.secondary',
+                  fontWeight: 500,
                   '&:hover': {
-                    backgroundColor: '#22C55E'// sáng hơn khi hover
+                    bgcolor: 'obsidian.chipHover',
+                    borderColor: 'obsidian.borderStrong',
+                    color: 'text.primary'
                   }
                 }}
               >
-                ADD NEW COLUMN
+                Add new column
               </Button>
             )}
           </Box> :
           <Box sx={{
-            maxWidth: '250px',
-            mx: 2,
-            gap: 1,
-            bgcolor: 'background.paper',
+            minWidth: '282px',
+            maxWidth: '282px',
+            gap: 1.25,
+            display: 'flex',
+            flexDirection: 'column',
+            bgcolor: 'obsidian.column',
+            border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
             height: 'fit-content',
-            borderRadius: '8px',
-            p: '10px',
+            borderRadius: '22px',
+            p: 1.5,
             flexShrink: 0
           }}>
             <Box sx={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center',
-              mb: 1
+              alignItems: 'center'
             }}>
               <TextField
                 id="outlined-basic"
+                size="small"
+                fullWidth
                 label="Enter Column Title"
                 variant="outlined"
                 autoFocus
                 value={newColumnTitle}
                 onChange={(e) => setNewColumnTitle(e.target.value)}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    bgcolor: 'obsidian.card'
+                  }
+                }}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
                       <CloseIcon
                         fontSize="small"
-                        sx={{ cursor: 'pointer' }}
+                        sx={{
+                          cursor: 'pointer',
+                          color: 'text.secondary',
+                          '&:hover': { color: 'text.primary' }
+                        }}
                         onClick={toggleOpenNewColumnForm}
                       />
                     </InputAdornment>
@@ -160,14 +171,14 @@ function ListColumns({ columns }) {
               onClick={addNewColumn}
               startIcon={<QueueIcon sx={{ color: 'inherit' }} />}
               variant="contained"
+              color="primary"
               sx={{
-                backgroundColor: '#16A34A', // màu mặc định khi chưa hover
-                '&:hover': {
-                  backgroundColor: '#22C55E'// sáng hơn khi hover
-                }
+                borderRadius: '999px',
+                fontWeight: 600,
+                py: 0.9
               }}
             >
-              ADD NEW COLUMN
+              Add new column
             </Button>
           </Box>}
 

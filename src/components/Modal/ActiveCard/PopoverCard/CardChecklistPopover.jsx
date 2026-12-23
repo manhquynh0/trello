@@ -6,17 +6,25 @@ import CloseIcon from '@mui/icons-material/Close'
 import Button from '@mui/material/Button'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import Checkbox from '@mui/material/Checkbox'
 import LinearProgress from '@mui/material/LinearProgress'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import TextField from '@mui/material/TextField'
 import Stack from '@mui/material/Stack'
-import { createChecklist, createChecklistItem, updateCardDetaislApi } from '~/apis'
+import {
+  createChecklist,
+  updateChecklist,
+  deleteChecklist,
+  createChecklistItem,
+  updateChecklistItem,
+  deleteChecklistItem
+} from '~/apis'
 import { toast } from 'react-toastify'
 import { useDispatch } from 'react-redux'
 import { updateCurrentActiveCard } from '~/redux/activeCard/activeCardSlice'
-import { updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
+import { fetchBoardDetailsAPI, updateCardInCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
 import { confirm } from '~/utils/ConfirmDialog'
 
 function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
@@ -25,6 +33,15 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
   const [checkListNameItem, setCheckListNameItem] = useState('')
   const [openNewCheckList, setOpenNewCheckList] = useState(false)
   const [openId, setOpenId] = useState(null)
+
+  const [editingChecklistId, setEditingChecklistId] = useState(null)
+  const [editingChecklistName, setEditingChecklistName] = useState('')
+  const cancelChecklistEditRef = useRef(false)
+
+  const [editingItemId, setEditingItemId] = useState(null)
+  const [editingItemName, setEditingItemName] = useState('')
+  const cancelItemEditRef = useRef(false)
+
   const toggleOpen = (value, setValue) => {
     setValue(!value)
   }
@@ -32,263 +49,443 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
     setOpenId(prev => prev === id ? null : id)
   }
 
+  const syncCardState = (updatedCard) => {
+    const mergedCard = {
+      ...card,
+      ...updatedCard,
+      labels: updatedCard?.labels ?? card?.labels,
+      members: updatedCard?.members ?? card?.members,
+      activities: updatedCard?.activities ?? card?.activities
+    }
+    dispatch(updateCurrentActiveCard(mergedCard))
+    dispatch(updateCardInCurrentActiveBoard(mergedCard))
+    return mergedCard
+  }
+
   const handleCreateCheckList = async () => {
     const name = checkListName.trim()
-
     if (!name) return
-    await createChecklist(card._id, { name }).then((res) => {
-      dispatch(updateCurrentActiveCard(res))
-      dispatch(updateCardInCurrentActiveBoard(res))
+    try {
+      const updatedCard = await createChecklist(card._id, { name })
+      syncCardState(updatedCard)
       toast.success('Thêm thành công')
-    })
-    setCheckListName('')
-    toggleOpen(openNewCheckList, setOpenNewCheckList)
+      setCheckListName('')
+      toggleOpen(openNewCheckList, setOpenNewCheckList)
+    } catch {
+      toast.error('Không thể tạo danh sách kiểm tra')
+    }
   }
+
+  const handleStartRenameChecklist = (item) => {
+    cancelChecklistEditRef.current = false
+    setEditingChecklistId(item._id)
+    setEditingChecklistName(item.name || '')
+  }
+
+  const handleSaveRenameChecklist = async (item) => {
+    if (cancelChecklistEditRef.current) {
+      cancelChecklistEditRef.current = false
+      setEditingChecklistId(null)
+      return
+    }
+    const name = editingChecklistName.trim()
+    setEditingChecklistId(null)
+    if (!name || name === item.name) return
+    try {
+      const updatedCard = await updateChecklist(card._id, item._id, { name })
+      syncCardState(updatedCard)
+      toast.success('Đã cập nhật tên danh sách')
+    } catch {
+      toast.error('Không thể đổi tên danh sách kiểm tra')
+    }
+  }
+
   const handleCreateCheckListItem = async (checkListId) => {
     const name = checkListNameItem.trim()
     if (!name) return
-    await createChecklistItem(card._id, checkListId, { name }).then((res) => {
-      dispatch(updateCurrentActiveCard(res))
-      dispatch(updateCardInCurrentActiveBoard(res))
-      toast.success('Thêm thành công')
-    })
-
-
-    setCheckListNameItem('')
-    setOpenId(null)
-  }
-  const handleToggleCheckListItem = async (checkListId, checkListItemId, isSuccess) => {
-    const checkList = card.checkList.map(checkListItem => {
-      if (checkListItem._id !== checkListId) return checkListItem
-
-      return {
-        ...checkListItem,
-        subItems: checkListItem.subItems.map(subItem =>
-          subItem._id === checkListItemId ? { ...subItem, isSuccess } : subItem
-        )
-      }
-    })
     try {
-      const updatedCard = await updateCardDetaislApi(card._id, { checkList })
-      dispatch(updateCurrentActiveCard(updatedCard))
-      dispatch(updateCardInCurrentActiveBoard(updatedCard))
+      const updatedCard = await createChecklistItem(card._id, checkListId, { name })
+      syncCardState(updatedCard)
+      toast.success('Thêm thành công')
+      setCheckListNameItem('')
+      setOpenId(null)
+    } catch {
+      toast.error('Không thể thêm công việc')
+    }
+  }
+
+  const handleToggleCheckListItem = async (checkListId, checkListItemId, isSuccess) => {
+    try {
+      const updatedCard = await updateChecklistItem(card._id, checkListId, checkListItemId, { isSuccess })
+      syncCardState(updatedCard)
+      if (updatedCard?.columnId && updatedCard.columnId !== card.columnId) {
+        if (card?.boardId) {
+          dispatch(fetchBoardDetailsAPI(card.boardId))
+        }
+        toast.info('Checklist hoàn tất — thẻ đã tự động chuyển cột!')
+      }
     } catch {
       toast.error('Không thể cập nhật trạng thái công việc')
     }
   }
+
+  const handleStartRenameItem = (subItem) => {
+    cancelItemEditRef.current = false
+    setEditingItemId(subItem._id)
+    setEditingItemName(subItem.name || '')
+  }
+
+  const handleSaveRenameItem = async (checkListId, subItem) => {
+    if (cancelItemEditRef.current) {
+      cancelItemEditRef.current = false
+      setEditingItemId(null)
+      return
+    }
+    const name = editingItemName.trim()
+    setEditingItemId(null)
+    if (!name || name === subItem.name) return
+    try {
+      const updatedCard = await updateChecklistItem(card._id, checkListId, subItem._id, { name })
+      syncCardState(updatedCard)
+    } catch {
+      toast.error('Không thể đổi tên công việc')
+    }
+  }
+
   const handleDeleteCheckList = async (checkListId) => {
     const result = await confirm('Bạn có chắc muốn xóa danh sách kiểm tra này?', 'Xóa')
     if (!result.isConfirmed) return
 
-    const checkList = card.checkList.filter(checkListItem => checkListItem._id !== checkListId)
-
     try {
-      const updatedCard = await updateCardDetaislApi(card._id, { checkList })
-      dispatch(updateCurrentActiveCard(updatedCard))
-      dispatch(updateCardInCurrentActiveBoard(updatedCard))
+      const updatedCard = await deleteChecklist(card._id, checkListId)
+      syncCardState(updatedCard)
       toast.success('Đã xóa danh sách kiểm tra')
     } catch {
       toast.error('Không thể xóa danh sách kiểm tra')
     }
   }
+
   const handleDeleteCheckListItem = async (checkListId, checkListItemId) => {
     const result = await confirm('Bạn có chắc muốn xóa công việc này?', 'Xóa')
     if (!result.isConfirmed) return
 
-    const checkList = card.checkList.map(checkListItem => {
-      if (checkListItem._id !== checkListId) return checkListItem
-
-      return {
-        ...checkListItem,
-        subItems: checkListItem.subItems.filter(subItem => subItem._id !== checkListItemId)
-      }
-    })
-
     try {
-      const updatedCard = await updateCardDetaislApi(card._id, { checkList })
-      dispatch(updateCurrentActiveCard(updatedCard))
-      dispatch(updateCardInCurrentActiveBoard(updatedCard))
+      const updatedCard = await deleteChecklistItem(card._id, checkListId, checkListItemId)
+      syncCardState(updatedCard)
       toast.success('Đã xóa công việc')
     } catch {
       toast.error('Không thể xóa công việc')
     }
   }
+
   return (
     <Popover
       open={isOpen}
       anchorEl={anchorEl}
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      sx={{ '& .MuiPaper-root': { backgroundColor: '#111827', color: 'white', borderRadius: '12px', width: '380px', border: '1px solid #374151' } }}
+      sx={{
+        '& .MuiPaper-root': {
+          backgroundColor: 'obsidian.card',
+          color: 'text.primary',
+          borderRadius: '18px',
+          width: '380px',
+          maxWidth: 'calc(100vw - 24px)',
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: (theme) => theme.palette.obsidian.shadowModal
+        }
+      }}
     >
       <Box sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1 }}>
-            <CheckCircleIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Danh sách công việc
+          <Typography sx={{ fontWeight: 600, fontSize: '18px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
+            <CheckCircleIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Danh sách công việc
           </Typography>
-          <IconButton size="small" onClick={onClose} sx={{ color: '#9CA3AF' }}>
+          <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
-        <Typography sx={{ color: '#9CA3AF', fontSize: '14px', mb: 2 }}>
+        <Typography sx={{ color: 'text.secondary', fontSize: '13.5px', mb: 2 }}>
           Chia nhỏ công việc thành các bước nhỏ hơn và theo dõi tiến độ.
         </Typography>
 
-        {/* Development Checklist */}
+        {card?.checkList?.map((item) => {
+          const totalSub = item?.subItems?.length || 0
+          const doneSub = item?.subItems?.filter(subItem => subItem.isSuccess).length || 0
+          const pct = totalSub ? Math.round((doneSub / totalSub) * 100) : 0
 
-        {card?.checkList?.map((item) => (
-          <Box key={item._id} sx={{ backgroundColor: '#1F2937', borderRadius: '8px', p: 2, mb: 2 }}>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                {/* <RadioButtonUncheckedIcon sx={{ color: '#6B7280', fontSize: '20px', mr: 1 }} /> */}
-                <Typography sx={{ fontWeight: 600, flex: 1 }}>{item.name}</Typography>
-                <Typography sx={{ color: '#9CA3AF', fontSize: '12px', mr: 1 }}>{item?.subItems?.filter(subItem => subItem.isSuccess).length || 0}/{item?.subItems?.length || 0}</Typography>
-                <IconButton size="small" onClick={() => handleDeleteCheckList(item._id)} sx={{ color: '#F87171', p: 0.5 }} aria-label="Xóa danh sách kiểm tra">
-                  <DeleteOutlineIcon fontSize="small" />
-                </IconButton>
-              </Box>
-
-
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-
-                <LinearProgress variant="determinate" value={item?.subItems?.length ? (item.subItems.filter(subItem => subItem.isSuccess).length / item.subItems.length) * 100 : 0} sx={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: '#374151', '& .MuiLinearProgress-bar': { backgroundColor: '#22C55E' } }} />
-                <Typography sx={{ fontSize: '12px', color: '#9CA3AF' }}>{item?.subItems?.length ? (item.subItems.filter(subItem => subItem.isSuccess).length / item.subItems.length) * 100 : 0} %</Typography>
-              </Box>
-              <Box sx={{
-                display: 'flex', gap: 1, mb: 1, flexDirection: 'column'
-              }}>
-                {item?.subItems?.length > 0 && item?.subItems?.map((subItem) => (
-                  <Box key={subItem._id} sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Checkbox
-                      checked={Boolean(subItem.isSuccess)}
-                      onChange={(event) => handleToggleCheckListItem(item._id, subItem._id, event.target.checked)}
-                      sx={{ color: '#9CA3AF', '&.Mui-checked': { color: '#22C55E' } }}
+          return (
+            <Box key={item._id} sx={{
+              backgroundColor: 'obsidian.soft',
+              border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+              borderRadius: '14px',
+              p: 2,
+              mb: 2
+            }}>
+              <Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
+                  {editingChecklistId === item._id ? (
+                    <TextField
+                      autoFocus
+                      fullWidth
+                      size="small"
+                      value={editingChecklistName}
+                      onChange={(e) => setEditingChecklistName(e.target.value)}
+                      onBlur={() => handleSaveRenameChecklist(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          handleSaveRenameChecklist(item)
+                        }
+                        if (e.key === 'Escape') {
+                          cancelChecklistEditRef.current = true
+                          setEditingChecklistId(null)
+                        }
+                      }}
+                      sx={{
+                        flex: 1,
+                        '& .MuiOutlinedInput-root': {
+                          fontSize: '14px',
+                          fontWeight: 600,
+                          backgroundColor: 'obsidian.card',
+                          borderRadius: '10px'
+                        },
+                        '& .MuiOutlinedInput-input': {
+                          py: 0.5,
+                          px: 1
+                        }
+                      }}
                     />
-                    <Typography sx={{ fontSize: '14px', color: 'white', flex: 1 }}>{subItem.name} </Typography>
-                    <IconButton size="small" onClick={() => handleDeleteCheckListItem(item._id, subItem._id)} sx={{ color: '#9CA3AF', p: 0.25 }} aria-label="Xóa công việc">
-                      <DeleteOutlineIcon sx={{ fontSize: '16px' }} />
-                    </IconButton>
-                  </Box>
-                ))}
+                  ) : (
+                    <Typography
+                      onClick={() => handleStartRenameChecklist(item)}
+                      sx={{
+                        fontWeight: 600,
+                        flex: 1,
+                        color: 'text.primary',
+                        cursor: 'pointer',
+                        borderRadius: '8px',
+                        px: 0.5,
+                        py: 0.25,
+                        '&:hover': { bgcolor: 'obsidian.chip' }
+                      }}
+                    >
+                      {item.name}
+                    </Typography>
+                  )}
+                  <Typography sx={{ color: 'text.secondary', fontSize: '12px', flexShrink: 0 }}>{doneSub}/{totalSub}</Typography>
+                  <IconButton
+                    size="small"
+                    onClick={() => handleStartRenameChecklist(item)}
+                    sx={{ color: 'text.secondary', p: 0.5, '&:hover': { color: 'text.primary' } }}
+                    aria-label="Đổi tên danh sách kiểm tra"
+                  >
+                    <EditOutlinedIcon sx={{ fontSize: '16px' }} />
+                  </IconButton>
+                  <IconButton
+                    size="small"
+                    onClick={() => handleDeleteCheckList(item._id)}
+                    sx={{ color: 'text.secondary', p: 0.5, '&:hover': { color: 'error.main' } }}
+                    aria-label="Xóa danh sách kiểm tra"
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                  <LinearProgress
+                    variant="determinate"
+                    value={pct}
+                    sx={{
+                      flex: 1,
+                      height: 6,
+                      borderRadius: 3,
+                      backgroundColor: 'obsidian.chip',
+                      '& .MuiLinearProgress-bar': { borderRadius: 3, backgroundColor: 'success.main' }
+                    }}
+                  />
+                  <Typography sx={{ fontSize: '12px', color: 'text.secondary', minWidth: 34, textAlign: 'right' }}>{pct}%</Typography>
+                </Box>
+
+                <Box sx={{ display: 'flex', gap: 0.5, mb: 1, flexDirection: 'column' }}>
+                  {totalSub > 0 && item?.subItems?.map((subItem) => (
+                    <Box key={subItem._id} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <Checkbox
+                        checked={Boolean(subItem.isSuccess)}
+                        onChange={(event) => handleToggleCheckListItem(item._id, subItem._id, event.target.checked)}
+                        sx={{ color: 'text.secondary', p: 0.5, '&.Mui-checked': { color: 'success.main' } }}
+                      />
+                      {editingItemId === subItem._id ? (
+                        <TextField
+                          autoFocus
+                          fullWidth
+                          size="small"
+                          value={editingItemName}
+                          onChange={(e) => setEditingItemName(e.target.value)}
+                          onBlur={() => handleSaveRenameItem(item._id, subItem)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault()
+                              handleSaveRenameItem(item._id, subItem)
+                            }
+                            if (e.key === 'Escape') {
+                              cancelItemEditRef.current = true
+                              setEditingItemId(null)
+                            }
+                          }}
+                          sx={{
+                            flex: 1,
+                            '& .MuiOutlinedInput-root': {
+                              fontSize: '13.5px',
+                              backgroundColor: 'obsidian.card',
+                              borderRadius: '10px'
+                            },
+                            '& .MuiOutlinedInput-input': {
+                              py: 0.4,
+                              px: 1
+                            }
+                          }}
+                        />
+                      ) : (
+                        <Typography
+                          onClick={() => handleStartRenameItem(subItem)}
+                          sx={{
+                            fontSize: '14px',
+                            color: subItem.isSuccess ? 'text.secondary' : 'text.primary',
+                            textDecoration: subItem.isSuccess ? 'line-through' : 'none',
+                            flex: 1,
+                            cursor: 'pointer',
+                            borderRadius: '8px',
+                            px: 0.5,
+                            py: 0.25,
+                            '&:hover': { bgcolor: 'obsidian.chip' }
+                          }}
+                        >
+                          {subItem.name}
+                        </Typography>
+                      )}
+                      <IconButton
+                        size="small"
+                        onClick={() => handleStartRenameItem(subItem)}
+                        sx={{ color: 'text.secondary', p: 0.25, '&:hover': { color: 'text.primary' } }}
+                        aria-label="Đổi tên công việc"
+                      >
+                        <EditOutlinedIcon sx={{ fontSize: '15px' }} />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        onClick={() => handleDeleteCheckListItem(item._id, subItem._id)}
+                        sx={{ color: 'text.secondary', p: 0.25, '&:hover': { color: 'error.main' } }}
+                        aria-label="Xóa công việc"
+                      >
+                        <DeleteOutlineIcon sx={{ fontSize: '16px' }} />
+                      </IconButton>
+                    </Box>
+                  ))}
+                </Box>
               </Box>
-            </Box>
 
-
-            {openId !== item._id ? <Button startIcon={<AddIcon />} onClick={() => { toggleOpenId(item._id) }} sx={{ color: '#0EA5E9', textTransform: 'none', pl: 3, mt: 1, '&:hover': { backgroundColor: 'transparent', textDecoration: 'underline' } }}>
-              Thêm nhiệm vụ
-            </Button> : (
-              <Box
-                sx={{
-                  p: 1.5,
-                  borderRadius: 2,
-                  backgroundColor: '#1F2937',
-                  border: '1px solid #374151'
-                }}
-              >
-                <Typography
+              {openId !== item._id ? (
+                <Button
+                  startIcon={<AddIcon />}
+                  onClick={() => { toggleOpenId(item._id) }}
+                  sx={{ color: 'text.primary', pl: 1.5, pr: 2, mt: 0.5, '&:hover': { backgroundColor: 'obsidian.chipHover' } }}
+                >
+                  Thêm nhiệm vụ
+                </Button>
+              ) : (
+                <Box
                   sx={{
-                    color: '#F3F4F6',
-                    fontSize: 14,
-                    fontWeight: 600,
-                    mb: 1
+                    p: 1.5,
+                    borderRadius: '14px',
+                    backgroundColor: 'obsidian.card',
+                    border: (theme) => `1px solid ${theme.palette.obsidian.border}`
                   }}
                 >
-                  Tạo nhiệm vụ
-                </Typography>
-
-                <TextField
-                  autoFocus
-                  fullWidth
-                  size="small"
-                  placeholder="Tên nhiệm vụ..."
-                  value={checkListNameItem}
-                  onChange={(e) => setCheckListNameItem(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      handleCreateCheckListItem(item._id)
-                    }
-
-                    if (e.key === 'Escape') {
-                      toggleOpenId(item._id)
-                    }
-                  }}
-                  sx={{
-                    mb: 1.5,
-
-                    '& .MuiOutlinedInput-root': {
-                      color: '#F9FAFB',
-                      backgroundColor: '#111827',
-
-                      '& fieldset': {
-                        borderColor: '#4B5563'
-                      },
-
-                      '&:hover fieldset': {
-                        borderColor: '#6B7280'
-                      },
-
-                      '&.Mui-focused fieldset': {
-                        borderColor: '#818CF8'
-                      }
-                    },
-
-                    '& input::placeholder': {
-                      color: '#6B7280',
-                      opacity: 1
-                    }
-                  }}
-                />
-
-                <Stack direction="row" spacing={1}>
-
-                  <Button
-                    className='interceptor-loading'
-                    variant="contained"
-                    size="small"
-                    onClick={() => handleCreateCheckListItem(item._id)}
-                    disabled={!checkListNameItem.trim()}
+                  <Typography
                     sx={{
-                      backgroundColor: '#16A34A', // màu mặc định khi chưa hover
-                      '&:hover': {
-                        backgroundColor: '#22C55E'// sáng hơn khi hover
-                      }
-                    }}
-
-                  >
-                    Tạo
-                  </Button>
-
-                  <Button
-                    size="small"
-                    onClick={() => { toggleOpenId(item._id) }}
-                    sx={{
-                      color: '#9CA3AF',
-                      textTransform: 'none',
-                      '&:hover': {
-                        backgroundColor: '#374151'
-                      }
+                      color: 'text.primary',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      mb: 1
                     }}
                   >
-                    Hủy
-                  </Button>
-                </Stack>
-              </Box>
-            )}
+                    Tạo nhiệm vụ
+                  </Typography>
 
-          </Box>
-        ))}
+                  <TextField
+                    autoFocus
+                    fullWidth
+                    size="small"
+                    placeholder="Tên nhiệm vụ..."
+                    value={checkListNameItem}
+                    onChange={(e) => setCheckListNameItem(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleCreateCheckListItem(item._id)
+                      }
+                      if (e.key === 'Escape') {
+                        toggleOpenId(item._id)
+                      }
+                    }}
+                    sx={{
+                      mb: 1.5,
+                      '& .MuiOutlinedInput-root': {
+                        color: 'text.primary',
+                        backgroundColor: 'obsidian.soft',
+                        borderRadius: '12px'
+                      },
+                      '& input::placeholder': {
+                        color: 'text.disabled',
+                        opacity: 1
+                      }
+                    }}
+                  />
+
+                  <Stack direction="row" spacing={1}>
+                    <Button
+                      className='interceptor-loading'
+                      variant="contained"
+                      size="small"
+                      onClick={() => handleCreateCheckListItem(item._id)}
+                      disabled={!checkListNameItem.trim()}
+                    >
+                      Tạo
+                    </Button>
+
+                    <Button
+                      size="small"
+                      onClick={() => { toggleOpenId(item._id) }}
+                      sx={{
+                        color: 'text.secondary',
+                        '&:hover': {
+                          backgroundColor: 'obsidian.chipHover',
+                          color: 'text.primary'
+                        }
+                      }}
+                    >
+                      Hủy
+                    </Button>
+                  </Stack>
+                </Box>
+              )}
+            </Box>
+          )
+        })}
+
         {!openNewCheckList ? (
           <Button
             fullWidth
             startIcon={<AddIcon />}
             onClick={() => { toggleOpen(openNewCheckList, setOpenNewCheckList) }}
             sx={{
-              color: '#9CA3AF',
-              backgroundColor: '#1F2937',
-              textTransform: 'none',
+              color: 'text.primary',
+              backgroundColor: 'obsidian.soft',
+              border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
               justifyContent: 'flex-start',
+              px: 2,
               '&:hover': {
-                backgroundColor: '#374151'
+                backgroundColor: 'obsidian.chipHover'
               }
             }}
           >
@@ -298,14 +495,14 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
           <Box
             sx={{
               p: 1.5,
-              borderRadius: 2,
-              backgroundColor: '#1F2937',
-              border: '1px solid #374151'
+              borderRadius: '14px',
+              backgroundColor: 'obsidian.soft',
+              border: (theme) => `1px solid ${theme.palette.obsidian.border}`
             }}
           >
             <Typography
               sx={{
-                color: '#F3F4F6',
+                color: 'text.primary',
                 fontSize: 14,
                 fontWeight: 600,
                 mb: 1
@@ -325,53 +522,31 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                 if (e.key === 'Enter') {
                   handleCreateCheckList()
                 }
-
                 if (e.key === 'Escape') {
                   toggleOpen(openNewCheckList, setOpenNewCheckList)
                 }
               }}
               sx={{
                 mb: 1.5,
-
                 '& .MuiOutlinedInput-root': {
-                  color: '#F9FAFB',
-                  backgroundColor: '#111827',
-
-                  '& fieldset': {
-                    borderColor: '#4B5563'
-                  },
-
-                  '&:hover fieldset': {
-                    borderColor: '#6B7280'
-                  },
-
-                  '&.Mui-focused fieldset': {
-                    borderColor: '#818CF8'
-                  }
+                  color: 'text.primary',
+                  backgroundColor: 'obsidian.card',
+                  borderRadius: '12px'
                 },
-
                 '& input::placeholder': {
-                  color: '#6B7280',
+                  color: 'text.disabled',
                   opacity: 1
                 }
               }}
             />
 
             <Stack direction="row" spacing={1}>
-
               <Button
                 className='interceptor-loading'
                 variant="contained"
                 size="small"
                 onClick={handleCreateCheckList}
                 disabled={!checkListName.trim()}
-                sx={{
-                  backgroundColor: '#16A34A', // màu mặc định khi chưa hover
-                  '&:hover': {
-                    backgroundColor: '#22C55E'// sáng hơn khi hover
-                  }
-                }}
-
               >
                 Tạo
               </Button>
@@ -380,10 +555,10 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
                 size="small"
                 onClick={() => { toggleOpen(openNewCheckList, setOpenNewCheckList) }}
                 sx={{
-                  color: '#9CA3AF',
-                  textTransform: 'none',
+                  color: 'text.secondary',
                   '&:hover': {
-                    backgroundColor: '#374151'
+                    backgroundColor: 'obsidian.chipHover',
+                    color: 'text.primary'
                   }
                 }}
               >
@@ -392,7 +567,6 @@ function CardChecklistPopover({ card, anchorEl, isOpen, onClose }) {
             </Stack>
           </Box>
         )}
-
       </Box>
     </Popover>
   )

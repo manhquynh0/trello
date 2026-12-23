@@ -23,8 +23,9 @@ import { toast } from 'react-toastify'
 import { undoBoardApi, deleteBoardApi } from '~/apis'
 import { useSelector, useDispatch } from 'react-redux'
 import { selectCurrentBoards, fetchBoardsAPI } from '~/redux/activeBoard/activeBoardSlice'
-import ReplayIcon from '@mui/icons-material/Replay';
+import ReplayIcon from '@mui/icons-material/Replay'
 import moment from 'moment'
+import { alpha } from '@mui/material/styles'
 import { confirm } from '~/utils/ConfirmDialog'
 
 const TrashTab = () => {
@@ -75,10 +76,19 @@ const TrashTab = () => {
         {boards.length > 0 && (
           <Button
             variant="outlined"
-            color="error"
             startIcon={<DeleteForeverIcon />}
             onClick={() => setOpenEmptyConfirm(true)}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+            sx={{
+              borderRadius: '999px',
+              fontWeight: 500,
+              borderColor: (theme) => theme.palette.obsidian.borderStrong,
+              color: 'text.primary',
+              '&:hover': {
+                borderColor: 'error.main',
+                color: 'error.main',
+                bgcolor: (theme) => alpha(theme.palette.error.main, 0.08)
+              }
+            }}
           >
             Xóa tất cả
           </Button>
@@ -86,9 +96,19 @@ const TrashTab = () => {
       </Box>
 
       {/* Trash Table */}
-      <TableContainer component={Paper} sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: '16px',
+          bgcolor: (theme) => theme.palette.obsidian.card,
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: (theme) => theme.palette.obsidian.shadowCard,
+          overflow: 'hidden'
+        }}
+      >
         <Table sx={{ minWidth: 650 }}>
-          <TableHead sx={{ backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)' }}>
+          <TableHead sx={{ backgroundColor: (theme) => theme.palette.obsidian.soft }}>
             <TableRow>
               <TableCell sx={{ fontWeight: 600 }}>Tên</TableCell>
               <TableCell sx={{ fontWeight: 600 }}>Loại</TableCell>
@@ -102,7 +122,7 @@ const TrashTab = () => {
             {boards.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                  <DeleteIcon sx={{ fontSize: 50, color: 'text.secondary', opacity: 0.4, mb: 1 }} />
+                  <DeleteIcon sx={{ fontSize: 48, color: 'text.secondary', opacity: 0.4, mb: 1 }} />
                   <Typography variant="h6" sx={{ color: 'text.secondary' }}>
                     Thùng rác trống
                   </Typography>
@@ -120,7 +140,17 @@ const TrashTab = () => {
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Chip label={board.type === 'public' ? 'Công khai' : 'Riêng tư'} size="small" variant="outlined" sx={{ borderRadius: '8px', fontWeight: 500 }} />
+                    <Chip
+                      label={board.type === 'public' ? 'Công khai' : 'Riêng tư'}
+                      size="small"
+                      sx={{
+                        borderRadius: '999px',
+                        fontWeight: 500,
+                        bgcolor: (theme) => theme.palette.obsidian.chip,
+                        border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                        color: 'text.secondary'
+                      }}
+                    />
                   </TableCell>
                   <TableCell>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -132,18 +162,50 @@ const TrashTab = () => {
                     {moment(board.deletedAt).format('DD/MM/YYYY')}
                   </TableCell>
                   <TableCell>
-                    <Chip label={`Còn ${moment(board.deletedAt)
-                      .add(30, 'days')
-                      .diff(moment(), 'days')} ngày`} size="small" color="warning" sx={{ borderRadius: '8px', fontWeight: 600 }} />
+                    <Chip
+                      icon={<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'warning.main', ml: '10px !important' }} />}
+                      label={`Còn ${moment(board.deletedAt)
+                        .add(30, 'days')
+                        .diff(moment(), 'days')} ngày`}
+                      size="small"
+                      sx={{
+                        borderRadius: '999px',
+                        fontWeight: 500,
+                        bgcolor: (theme) => theme.palette.obsidian.chip,
+                        border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                        color: 'text.primary'
+                      }}
+                    />
                   </TableCell>
                   <TableCell align="right">
                     <Tooltip title="Khôi phục">
-                      <IconButton color="primary" onClick={() => handleRestore(board)} size="small" sx={{ mr: 1 }}>
+                      <IconButton
+                        onClick={() => handleRestore(board)}
+                        size="small"
+                        sx={{
+                          mr: 1,
+                          color: 'text.secondary',
+                          '&:hover': {
+                            color: 'text.primary',
+                            bgcolor: 'action.hover'
+                          }
+                        }}
+                      >
                         <ReplayIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
                     <Tooltip title="Xóa vĩnh viễn">
-                      <IconButton color="error" onClick={() => handleDeletePermanently(board)} size="small">
+                      <IconButton
+                        onClick={() => handleDeletePermanently(board)}
+                        size="small"
+                        sx={{
+                          color: 'text.secondary',
+                          '&:hover': {
+                            color: 'error.main',
+                            bgcolor: (theme) => alpha(theme.palette.error.main, 0.08)
+                          }
+                        }}
+                      >
                         <DeleteForeverIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
@@ -161,15 +223,15 @@ const TrashTab = () => {
           Dọn sạch thùng rác?
         </DialogTitle>
         <DialogContent>
-          <Typography variant="body2">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Hành động này sẽ xóa vĩnh viễn tất cả các mục trong thùng rác và không thể hoàn tác. Bạn có chắc chắn muốn tiếp tục?
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setOpenEmptyConfirm(false)} color="inherit">
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setOpenEmptyConfirm(false)} variant="outlined" size="small">
             Hủy
           </Button>
-          <Button onClick={handleEmptyTrash} variant="contained" color="error">
+          <Button onClick={handleEmptyTrash} variant="contained" color="error" size="small">
             Xóa vĩnh viễn tất cả
           </Button>
         </DialogActions>

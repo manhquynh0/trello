@@ -50,7 +50,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Paper
-        elevation={8}
+        elevation={0}
         sx={{
           position: 'absolute',
           top: '50%',
@@ -59,16 +59,12 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
           zIndex: 9999,
           width: 'calc(100% - 32px)',
           maxWidth: 520,
-          borderRadius: 2.5,
+          borderRadius: '24px',
           overflow: 'hidden',
-          bgcolor: 'background.paper',
+          bgcolor: (theme) => theme.palette.obsidian.card,
           backgroundImage: 'none',
-          border: '1px solid',
-          borderColor: 'divider',
-          boxShadow: (theme) =>
-            theme.palette.mode === 'dark'
-              ? '0 20px 60px rgba(0, 0, 0, 0.6)'
-              : '0 20px 60px rgba(0, 0, 0, 0.15)'
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: (theme) => theme.palette.obsidian.shadowModal
         }}
       >
         {/* HEADER */}
@@ -79,12 +75,8 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
             justifyContent: 'space-between',
             px: 3,
             py: 2.5,
-            background: (theme) =>
-              theme.palette.mode === 'dark'
-                ? 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%)'
-                : 'linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(139, 92, 246, 0.06) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider'
+            bgcolor: (theme) => theme.palette.obsidian.soft,
+            borderBottom: (theme) => `1px solid ${theme.palette.obsidian.border}`
           }}
         >
           <Box
@@ -101,20 +93,21 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 justifyContent: 'center',
                 width: 40,
                 height: 40,
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
-                color: 'white'
+                borderRadius: '12px',
+                bgcolor: (theme) => theme.palette.obsidian.chip,
+                border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                color: 'text.primary'
               }}
             >
-              <DashboardIcon sx={{ fontSize: 22 }} />
+              <DashboardIcon sx={{ fontSize: 20 }} />
             </Box>
 
             <Box>
               <Typography
                 variant="h6"
                 sx={{
-                  fontWeight: 700,
-                  fontSize: '1.1rem',
+                  fontWeight: 600,
+                  fontSize: '1.05rem',
                   color: 'text.primary'
                 }}
               >
@@ -139,11 +132,9 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
             onClick={onClose}
             sx={{
               color: 'text.secondary',
-              transition: 'all 0.2s ease',
               '&:hover': {
-                backgroundColor: (theme) =>
-                  theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
-                color: 'error.main'
+                backgroundColor: 'action.hover',
+                color: 'text.primary'
               }
             }}
           >
@@ -162,7 +153,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 sx={{
                   fontWeight: 600,
                   mb: 1.5,
-                  fontSize: '0.85rem',
+                  fontSize: '0.8rem',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px',
                   color: 'text.secondary'
@@ -197,24 +188,23 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start" sx={{ mr: 1 }}>
-                      <DashboardIcon sx={{ fontSize: 20, color: 'primary.main' }} />
+                      <DashboardIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                     </InputAdornment>
                   )
                 }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    backgroundColor: (theme) =>
-                      theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : '#f8f9fa',
-                    borderRadius: '8px',
-                    transition: 'all 0.2s ease',
+                    backgroundColor: (theme) => theme.palette.obsidian.soft,
+                    borderRadius: '12px',
                     '& fieldset': {
-                      borderColor: 'divider'
+                      borderColor: (theme) => theme.palette.obsidian.border
                     },
                     '&:hover fieldset': {
-                      borderColor: 'primary.main'
+                      borderColor: (theme) => theme.palette.obsidian.borderStrong
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: 'primary.main'
+                      borderColor: 'text.primary',
+                      borderWidth: '1px'
                     }
                   },
                   '& .MuiInputBase-input': {
@@ -263,7 +253,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                         alignSelf: 'flex-start',
                         mt: 1,
                         mr: 1,
-                        color: 'primary.main'
+                        color: 'text.secondary'
                       }}
                     >
                       <DescriptionIcon fontSize="small" />
@@ -272,18 +262,17 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
-                    backgroundColor: (theme) =>
-                      theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : '#f8f9fa',
-                    borderRadius: '8px',
-                    transition: 'all 0.2s ease',
+                    backgroundColor: (theme) => theme.palette.obsidian.soft,
+                    borderRadius: '12px',
                     '& fieldset': {
-                      borderColor: 'divider'
+                      borderColor: (theme) => theme.palette.obsidian.border
                     },
                     '&:hover fieldset': {
-                      borderColor: 'primary.main'
+                      borderColor: (theme) => theme.palette.obsidian.borderStrong
                     },
                     '&.Mui-focused fieldset': {
-                      borderColor: 'primary.main'
+                      borderColor: 'text.primary',
+                      borderWidth: '1px'
                     }
                   },
                   '& .MuiInputBase-input': {
@@ -299,7 +288,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
             </Box>
 
             {/* DIVIDER */}
-            <Divider />
+            <Divider sx={{ borderColor: (theme) => theme.palette.obsidian.border }} />
 
             {/* VISIBILITY SECTION */}
             <Box>
@@ -308,7 +297,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 sx={{
                   fontWeight: 600,
                   mb: 1.5,
-                  fontSize: '0.85rem',
+                  fontSize: '0.8rem',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px',
                   color: 'text.secondary'
@@ -336,7 +325,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                           <Radio
                             size="small"
                             sx={{
-                              color: 'primary.main',
+                              color: 'text.secondary',
                               '&.Mui-checked': {
                                 color: 'primary.main'
                               }
@@ -345,10 +334,10 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                         }
                         label="Public"
                         sx={{
-                          p: 1.5,
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          borderRadius: '8px',
+                          p: 1.25,
+                          bgcolor: (theme) => theme.palette.obsidian.soft,
+                          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                          borderRadius: '14px',
                           m: 0,
                           flex: 1
                         }}
@@ -360,7 +349,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                           <Radio
                             size="small"
                             sx={{
-                              color: 'primary.main',
+                              color: 'text.secondary',
                               '&.Mui-checked': {
                                 color: 'primary.main'
                               }
@@ -369,10 +358,10 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                         }
                         label="Private"
                         sx={{
-                          p: 1.5,
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          borderRadius: '8px',
+                          p: 1.25,
+                          bgcolor: (theme) => theme.palette.obsidian.soft,
+                          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+                          borderRadius: '14px',
                           m: 0,
                           flex: 1
                         }}
@@ -390,7 +379,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
             </Box>
 
             {/* DIVIDER */}
-            <Divider />
+            <Divider sx={{ borderColor: (theme) => theme.palette.obsidian.border }} />
 
             {/* ACTION BUTTONS */}
             <Box
@@ -398,7 +387,7 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 display: 'flex',
                 gap: 1.5,
                 justifyContent: 'flex-end',
-                pt: 1
+                pt: 0.5
               }}
             >
               <Button
@@ -407,17 +396,10 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
                 size="small"
                 onClick={onClose}
                 sx={{
-                  textTransform: 'none',
+                  borderRadius: '999px',
                   px: 2.5,
-                  fontWeight: 600,
-                  color: 'text.primary',
-                  borderColor: 'divider',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    backgroundColor: (theme) =>
-                      theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)',
-                    borderColor: 'text.secondary'
-                  }
+                  py: 0.85,
+                  fontWeight: 500
                 }}
               >
                 Hủy
@@ -425,19 +407,13 @@ const CreatedBoard = ({ onClose, afterCreate }) => {
               <Button
                 type="submit"
                 variant="contained"
+                color="primary"
                 size="small"
                 sx={{
-                  textTransform: 'none',
+                  borderRadius: '999px',
                   px: 3,
-                  fontWeight: 600,
-                  background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
-                  color: '#ffffff',
-                  boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    boxShadow: '0 6px 20px rgba(59, 130, 246, 0.4)',
-                    transform: 'translateY(-2px)'
-                  }
+                  py: 0.85,
+                  fontWeight: 500
                 }}
               >
                 Tạo bảng

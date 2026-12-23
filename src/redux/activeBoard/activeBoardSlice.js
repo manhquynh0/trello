@@ -39,6 +39,14 @@ const initialState = {
     totalPrivateBoards: 0
   }
 }
+const sortCardsByCompletion = (cards = []) => {
+  const placeholderCards = cards.filter(c => c?.FE_PlaceholderCard)
+  const realCards = cards.filter(c => !c?.FE_PlaceholderCard)
+  const incompleteCards = realCards.filter(c => !c?.isComplete)
+  const completedCards = realCards.filter(c => !!c?.isComplete)
+  return [...incompleteCards, ...completedCards, ...placeholderCards]
+}
+
 //Khoi tao 1 Silce trong kho luu tru - Redux store
 export const activeBoardSlice = createSlice({
   name: 'activeBoard',
@@ -58,11 +66,32 @@ export const activeBoardSlice = createSlice({
       const updateCard = action.payload
 
       // Tìm column chứa card và cập nhật card trong column đó
-      const columnToUpdate = state.currentActiveBoard.columns.find(column => column._id === updateCard.columnId)
+      const columnToUpdate = state.currentActiveBoard?.columns?.find(column => column._id === updateCard.columnId)
       if (columnToUpdate) {
         const cardIndex = columnToUpdate.cards.findIndex(card => card._id === updateCard._id)
         if (cardIndex !== -1) {
-          columnToUpdate.cards[cardIndex] = updateCard
+          const prevCard = columnToUpdate.cards[cardIndex]
+          const mergedCard = {
+            ...prevCard,
+            ...updateCard,
+            // Giữ lại labels / members nếu API trả về bản ghi chưa populate
+            labels: updateCard.labels ?? prevCard.labels,
+            members: updateCard.members ?? prevCard.members
+          }
+          const wasComplete = !!prevCard?.isComplete
+          const isNowComplete = !!mergedCard?.isComplete
+
+          columnToUpdate.cards[cardIndex] = mergedCard
+
+          // Khi card vừa chuyển sang hoàn thành -> đẩy xuống cuối cùng của cột
+          if (!wasComplete && isNowComplete) {
+            const [moved] = columnToUpdate.cards.splice(cardIndex, 1)
+            columnToUpdate.cards.push(moved)
+          }
+
+          // Luôn đảm bảo các card hoàn thành nằm dưới cùng cột (stable order)
+          columnToUpdate.cards = sortCardsByCompletion(columnToUpdate.cards)
+          columnToUpdate.cardOrderIds = columnToUpdate.cards.map(c => c._id)
         }
       }
     },
@@ -90,7 +119,8 @@ export const activeBoardSlice = createSlice({
           column.cardOrderIds = [placeholderCard._id]
 
         } else {
-          column.cards = mapOrder(column.cards, column.cardOrderIds, '_id')
+          column.cards = sortCardsByCompletion(mapOrder(column.cards, column.cardOrderIds, '_id'))
+          column.cardOrderIds = column.cards.map(c => c._id)
         }
       })
       // Update lai du lieu cua currenActiveBoard

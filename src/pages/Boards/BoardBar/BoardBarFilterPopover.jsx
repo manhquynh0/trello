@@ -48,22 +48,33 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
       anchorEl={anchorEl}
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      sx={{ '& .MuiPaper-root': { backgroundColor: '#111827', color: 'white', borderRadius: '12px', width: '640px', border: '1px solid #374151', padding: '16px' } }}
+      sx={{
+        '& .MuiPaper-root': {
+          backgroundColor: 'obsidian.card',
+          color: 'text.primary',
+          borderRadius: '18px',
+          width: '640px',
+          maxWidth: 'calc(100vw - 24px)',
+          border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+          boxShadow: (theme) => theme.palette.obsidian.shadowModal,
+          padding: '16px'
+        }
+      }}
     >
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 2 }}>
         <Box>
-          <Typography sx={{ fontWeight: 600, fontSize: '20px', display: 'flex', alignItems: 'center', gap: 1 }}>
-            <FilterAltOutlinedIcon /> Lọc thẻ
+          <Typography sx={{ fontWeight: 600, fontSize: '20px', display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary' }}>
+            <FilterAltOutlinedIcon sx={{ color: 'text.secondary' }} /> Lọc thẻ
           </Typography>
-          <Typography sx={{ color: '#9CA3AF', fontSize: '14px', mt: 0.5 }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: '14px', mt: 0.5 }}>
             Tìm các thẻ phù hợp với điều kiện bạn chọn.
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Button variant="outlined" onClick={clearFilters} sx={{ color: 'white', borderColor: '#4B5563', textTransform: 'none', '&:hover': { backgroundColor: '#374151', borderColor: '#4B5563' } }}>
+          <Button variant="outlined" onClick={clearFilters}>
             Xóa tất cả
           </Button>
-          <IconButton size="small" onClick={onClose} sx={{ color: '#9CA3AF' }}>
+          <IconButton size="small" onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
@@ -71,7 +82,7 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
 
       {/* Search */}
       <Box sx={{ mb: 3 }}>
-        <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 1 }}>Tìm kiếm</Typography>
+        <Typography sx={{ fontWeight: 600, fontSize: '14px', mb: 1, color: 'text.primary' }}>Tìm kiếm</Typography>
         <TextField
           fullWidth
           placeholder="Tìm thẻ..."
@@ -82,22 +93,21 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
           sx={{
             mb: 0.5,
             '& .MuiOutlinedInput-root': {
-              backgroundColor: '#1F2937', color: 'white', borderRadius: '6px',
-              '& fieldset': { borderColor: '#374151' },
-              '&:hover fieldset': { borderColor: '#4B5563' },
-              '&.Mui-focused fieldset': { borderColor: '#3B82F6' }
+              backgroundColor: 'obsidian.soft',
+              color: 'text.primary',
+              borderRadius: '12px'
             },
-            '& .MuiInputBase-input::placeholder': { color: '#6B7280', opacity: 1 }
+            '& .MuiInputBase-input::placeholder': { color: 'text.disabled', opacity: 1 }
           }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: '#6B7280' }} fontSize="small" />
+                <SearchIcon sx={{ color: 'text.secondary' }} fontSize="small" />
               </InputAdornment>
             )
           }}
         />
-        <Typography sx={{ color: '#9CA3AF', fontSize: '12px' }}>Tìm theo tiêu đề hoặc mô tả.</Typography>
+        <Typography sx={{ color: 'text.secondary', fontSize: '12px' }}>Tìm theo tiêu đề hoặc mô tả.</Typography>
       </Box>
 
       {/* Grid of filters */}
@@ -105,22 +115,49 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
         {/* Column 1 */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {/* Members */}
-          <Box sx={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', p: 2 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-              <PersonOutlineIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Thành viên
+          <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
+              <PersonOutlineIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Thành viên
             </Typography>
-            <Select value={draftFilters.memberId} onChange={event => updateFilter('memberId', event.target.value)} size="small" fullWidth sx={{ backgroundColor: '#111827', color: 'white', borderRadius: '6px', mb: 1.5, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' }, '& .MuiSvgIcon-root': { color: '#9CA3AF' } }}>
+            <Select
+              value={draftFilters.memberId}
+              onChange={event => updateFilter('memberId', event.target.value)}
+              size="small"
+              fullWidth
+              sx={{
+                backgroundColor: 'obsidian.card',
+                color: 'text.primary',
+                borderRadius: '12px',
+                mb: 0.5,
+                '& .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.border' },
+                '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.borderStrong' },
+                '& .MuiSvgIcon-root': { color: 'text.secondary' }
+              }}
+            >
               <MenuItem value="all">Tất cả thành viên</MenuItem>
               {members.map(member => <MenuItem key={member._id} value={member._id}>{member.displayName || member.username || member.email}</MenuItem>)}
             </Select>
           </Box>
 
           {/* Due date */}
-          <Box sx={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', p: 2 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-              <CalendarMonthIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Ngày hết hạn
+          <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
+              <CalendarMonthIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Ngày hết hạn
             </Typography>
-            <Select value={draftFilters.dueDate} onChange={event => updateFilter('dueDate', event.target.value)} size="small" fullWidth sx={{ backgroundColor: '#111827', color: 'white', borderRadius: '6px', '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' }, '& .MuiSvgIcon-root': { color: '#9CA3AF' } }}>
+            <Select
+              value={draftFilters.dueDate}
+              onChange={event => updateFilter('dueDate', event.target.value)}
+              size="small"
+              fullWidth
+              sx={{
+                backgroundColor: 'obsidian.card',
+                color: 'text.primary',
+                borderRadius: '12px',
+                '& .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.border' },
+                '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.borderStrong' },
+                '& .MuiSvgIcon-root': { color: 'text.secondary' }
+              }}
+            >
               <MenuItem value="any">Bất kỳ thời điểm nào</MenuItem>
               <MenuItem value="none">Chưa có ngày hạn</MenuItem>
               <MenuItem value="overdue">Đã quá hạn</MenuItem>
@@ -130,9 +167,9 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
           </Box>
 
           {/* Card content */}
-          <Box sx={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', p: 2 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-              <DescriptionOutlinedIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Nội dung thẻ
+          <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
+              <DescriptionOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Nội dung thẻ
             </Typography>
             <TextField
               fullWidth
@@ -143,10 +180,11 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
               size="small"
               sx={{
                 '& .MuiOutlinedInput-root': {
-                  backgroundColor: '#111827', color: 'white', borderRadius: '6px',
-                  '& fieldset': { borderColor: '#374151' }
+                  backgroundColor: 'obsidian.card',
+                  color: 'text.primary',
+                  borderRadius: '12px'
                 },
-                '& .MuiInputBase-input::placeholder': { color: '#6B7280', opacity: 1, fontSize: '13px' }
+                '& .MuiInputBase-input::placeholder': { color: 'text.disabled', opacity: 1, fontSize: '13px' }
               }}
             />
           </Box>
@@ -155,22 +193,49 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
         {/* Column 2 */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {/* Labels */}
-          <Box sx={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', p: 2 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-              <LocalOfferOutlinedIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Nhãn
+          <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
+              <LocalOfferOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Nhãn
             </Typography>
-            <Select value={draftFilters.labelId} onChange={event => updateFilter('labelId', event.target.value)} size="small" fullWidth sx={{ backgroundColor: '#111827', color: 'white', borderRadius: '6px', mb: 1.5, '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' }, '& .MuiSvgIcon-root': { color: '#9CA3AF' } }}>
+            <Select
+              value={draftFilters.labelId}
+              onChange={event => updateFilter('labelId', event.target.value)}
+              size="small"
+              fullWidth
+              sx={{
+                backgroundColor: 'obsidian.card',
+                color: 'text.primary',
+                borderRadius: '12px',
+                mb: 0.5,
+                '& .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.border' },
+                '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.borderStrong' },
+                '& .MuiSvgIcon-root': { color: 'text.secondary' }
+              }}
+            >
               <MenuItem value="all">Tất cả nhãn</MenuItem>
               {labels.map(label => <MenuItem key={label._id} value={label._id}>{label.name}</MenuItem>)}
             </Select>
           </Box>
 
           {/* Checklist */}
-          <Box sx={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', p: 2 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-              <TaskAltOutlinedIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Checklist
+          <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
+              <TaskAltOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Checklist
             </Typography>
-            <Select value={draftFilters.checklist} onChange={event => updateFilter('checklist', event.target.value)} size="small" fullWidth sx={{ backgroundColor: '#111827', color: 'white', borderRadius: '6px', '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' }, '& .MuiSvgIcon-root': { color: '#9CA3AF' } }}>
+            <Select
+              value={draftFilters.checklist}
+              onChange={event => updateFilter('checklist', event.target.value)}
+              size="small"
+              fullWidth
+              sx={{
+                backgroundColor: 'obsidian.card',
+                color: 'text.primary',
+                borderRadius: '12px',
+                '& .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.border' },
+                '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.borderStrong' },
+                '& .MuiSvgIcon-root': { color: 'text.secondary' }
+              }}
+            >
               <MenuItem value="any">Bất kỳ trạng thái nào</MenuItem>
               <MenuItem value="with">Có checklist</MenuItem>
               <MenuItem value="without">Không có checklist</MenuItem>
@@ -180,11 +245,24 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
           </Box>
 
           {/* Attachments */}
-          <Box sx={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', p: 2 }}>
-            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-              <AttachFileOutlinedIcon fontSize="small" sx={{ color: '#9CA3AF', transform: 'rotate(45deg)' }} /> Tệp đính kèm
+          <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2 }}>
+            <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
+              <AttachFileOutlinedIcon fontSize="small" sx={{ color: 'text.secondary', transform: 'rotate(45deg)' }} /> Tệp đính kèm
             </Typography>
-            <Select value={draftFilters.attachments} onChange={event => updateFilter('attachments', event.target.value)} size="small" fullWidth sx={{ backgroundColor: '#111827', color: 'white', borderRadius: '6px', '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' }, '& .MuiSvgIcon-root': { color: '#9CA3AF' } }}>
+            <Select
+              value={draftFilters.attachments}
+              onChange={event => updateFilter('attachments', event.target.value)}
+              size="small"
+              fullWidth
+              sx={{
+                backgroundColor: 'obsidian.card',
+                color: 'text.primary',
+                borderRadius: '12px',
+                '& .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.border' },
+                '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.borderStrong' },
+                '& .MuiSvgIcon-root': { color: 'text.secondary' }
+              }}
+            >
               <MenuItem value="any">Bất kỳ</MenuItem>
               <MenuItem value="with">Có tệp đính kèm</MenuItem>
               <MenuItem value="without">Không có tệp đính kèm</MenuItem>
@@ -194,15 +272,39 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
       </Box>
 
       {/* Custom fields */}
-      <Box sx={{ backgroundColor: '#1F2937', border: '1px solid #374151', borderRadius: '8px', p: 2, mb: 3 }}>
-        <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-          <TuneOutlinedIcon fontSize="small" sx={{ color: '#9CA3AF' }} /> Trường tùy chỉnh
+      <Box sx={{ backgroundColor: 'obsidian.soft', border: (theme) => `1px solid ${theme.palette.obsidian.border}`, borderRadius: '14px', p: 2, mb: 3 }}>
+        <Typography sx={{ fontWeight: 600, fontSize: '14px', display: 'flex', alignItems: 'center', gap: 1, mb: 1, color: 'text.primary' }}>
+          <TuneOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} /> Trường tùy chỉnh
         </Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
-          <Select value="any" size="small" sx={{ flex: 1, backgroundColor: '#111827', color: 'white', borderRadius: '6px', '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' }, '& .MuiSvgIcon-root': { color: '#9CA3AF' } }}>
+          <Select
+            value="any"
+            size="small"
+            sx={{
+              flex: 1,
+              backgroundColor: 'obsidian.card',
+              color: 'text.primary',
+              borderRadius: '12px',
+              '& .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.border' },
+              '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.borderStrong' },
+              '& .MuiSvgIcon-root': { color: 'text.secondary' }
+            }}
+          >
             <MenuItem value="any">Bất kỳ trường nào</MenuItem>
           </Select>
-          <Select value="any" size="small" sx={{ flex: 1, backgroundColor: '#111827', color: 'white', borderRadius: '6px', '& .MuiOutlinedInput-notchedOutline': { borderColor: '#374151' }, '& .MuiSvgIcon-root': { color: '#9CA3AF' } }}>
+          <Select
+            value="any"
+            size="small"
+            sx={{
+              flex: 1,
+              backgroundColor: 'obsidian.card',
+              color: 'text.primary',
+              borderRadius: '12px',
+              '& .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.border' },
+              '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'obsidian.borderStrong' },
+              '& .MuiSvgIcon-root': { color: 'text.secondary' }
+            }}
+          >
             <MenuItem value="any">Bất kỳ giá trị nào</MenuItem>
           </Select>
           <TextField
@@ -212,25 +314,26 @@ function BoardBarFilterPopover({ board, filters, anchorEl, isOpen, onClose, onAp
             sx={{
               flex: 1.5,
               '& .MuiOutlinedInput-root': {
-                backgroundColor: '#111827', color: 'white', borderRadius: '6px',
-                '& fieldset': { borderColor: '#374151' }
+                backgroundColor: 'obsidian.card',
+                color: 'text.primary',
+                borderRadius: '12px'
               },
-              '& .MuiInputBase-input::placeholder': { color: '#6B7280', opacity: 1, fontSize: '13px' }
+              '& .MuiInputBase-input::placeholder': { color: 'text.disabled', opacity: 1, fontSize: '13px' }
             }}
           />
         </Box>
       </Box>
 
       {/* Footer */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 1, borderTop: '1px solid #374151' }}>
-        <Button variant="outlined" startIcon={<BookmarkBorderOutlinedIcon />} sx={{ color: 'white', borderColor: '#4B5563', textTransform: 'none', '&:hover': { backgroundColor: '#374151', borderColor: '#4B5563' } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 2, borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}` }}>
+        <Button variant="outlined" startIcon={<BookmarkBorderOutlinedIcon />}>
           Lưu bộ lọc
         </Button>
         <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button variant="outlined" onClick={onClose} sx={{ color: 'white', borderColor: '#4B5563', textTransform: 'none', '&:hover': { backgroundColor: '#374151', borderColor: '#4B5563' } }}>
+          <Button variant="outlined" onClick={onClose}>
             Hủy
           </Button>
-          <Button variant="contained" onClick={() => { onApply(draftFilters); onClose() }} startIcon={<FilterAltOutlinedIcon />} sx={{ backgroundColor: '#0EA5E9', textTransform: 'none', '&:hover': { backgroundColor: '#0284C7' } }}>
+          <Button variant="contained" onClick={() => { onApply(draftFilters); onClose() }} startIcon={<FilterAltOutlinedIcon />}>
             Áp dụng
           </Button>
         </Box>

@@ -9,6 +9,7 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Settings from '@mui/icons-material/Settings'
 import Logout from '@mui/icons-material/Logout'
+import { alpha } from '@mui/material/styles'
 import { useDispatch, useSelector } from 'react-redux'
 import { confirm } from '~/utils/ConfirmDialog'
 import { selectCurrentUser, logoutUserApi } from '~/redux/user/userSlice'
@@ -56,33 +57,18 @@ export default function AccountMenu() {
         PaperProps={{
           elevation: 0,
           sx: {
-            width: 240,
+            width: 230,
             overflow: 'visible',
             mt: 1.5,
-
-            backgroundColor: '#1e293b',
-            color: '#fff',
-
-            '& .MuiMenuItem-root': {
-              color: '#fff',
-              borderRadius: '6px',
-              margin: '4px 6px',
-
-              '&:hover': {
-                backgroundColor: '#334155'
-              },
-
-              '&.Mui-focusVisible': {
-                backgroundColor: '#334155'
-              }
-            },
+            borderRadius: '16px',
+            backgroundColor: (theme) => theme.palette.obsidian.card,
+            color: 'text.primary',
+            border: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+            boxShadow: (theme) => theme.palette.obsidian.shadowModal,
 
             '& .MuiDivider-root': {
-              borderColor: 'rgba(255,255,255,0.2)'
-            },
-
-            '& .MuiListItemIcon-root': {
-              color: '#fff'
+              borderColor: (theme) => theme.palette.obsidian.border,
+              my: 0.5
             },
 
             '&::before': {
@@ -93,7 +79,9 @@ export default function AccountMenu() {
               right: 14,
               width: 10,
               height: 10,
-              backgroundColor: '#1e293b',
+              backgroundColor: (theme) => theme.palette.obsidian.card,
+              borderTop: (theme) => `1px solid ${theme.palette.obsidian.border}`,
+              borderLeft: (theme) => `1px solid ${theme.palette.obsidian.border}`,
               transform: 'translateY(-50%) rotate(45deg)',
               zIndex: 0
             }
@@ -108,38 +96,18 @@ export default function AccountMenu() {
           vertical: 'bottom'
         }}
       >
-        <MenuItem
-          onClick={handleClose}
-          sx={{
-            borderRadius: 1,
-            mx: 0.5,
-
-            '&:hover': {
-              backgroundColor: '#334155'
-            }
-          }}
-        >
+        <MenuItem onClick={handleClose}>
           <Avatar
             src={currentUser?.avatar}
-            sx={{ mr: 2 }}
+            sx={{ mr: 1.5, width: 28, height: 28 }}
           />
           Profile
         </MenuItem>
 
         <Divider />
-        <Link to='/settings/account' style={{ textDecoration: 'none ' }}>
-          <MenuItem
-            onClick={handleClose}
-            sx={{
-              borderRadius: 1,
-              mx: 0.5,
-
-              '&:hover': {
-                backgroundColor: '#334155'
-              }
-            }}
-          >
-            <ListItemIcon sx={{ color: '#fff' }}>
+        <Link to='/settings/account' style={{ textDecoration: 'none', color: 'inherit' }}>
+          <MenuItem onClick={handleClose}>
+            <ListItemIcon>
               <Settings fontSize="small" />
             </ListItemIcon>
             Settings
@@ -150,18 +118,16 @@ export default function AccountMenu() {
           onClick={handleLogout}
           onClose={handleClose}
           sx={{
-            borderRadius: 1,
-            mx: 0.5,
             '&.MuiMenuItem-root:hover': {
-              backgroundColor: '#7f1d1d',
-              color: '#fff',
+              backgroundColor: (theme) => alpha(theme.palette.error.main, 0.1),
+              color: 'error.main',
               '& .MuiListItemIcon-root': {
-                color: '#fff'
+                color: 'error.main'
               }
             }
           }}
         >
-          <ListItemIcon sx={{ color: '#fff' }}>
+          <ListItemIcon>
             <Logout fontSize="small" />
           </ListItemIcon>
           Logout
